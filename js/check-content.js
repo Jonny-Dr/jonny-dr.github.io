@@ -110,7 +110,11 @@ if (generatedCheck) {
             const target = pathname.startsWith('/')
                 ? path.resolve(ROOT, `.${path.posix.normalize(pathname)}`)
                 : path.resolve(path.dirname(file), pathname);
-            if (!target.startsWith(ROOT + path.sep) && target !== ROOT) continue;
+            // 本地引用必须落在项目内；越界通常意味着路径前缀被重复改写。
+            if (!target.startsWith(ROOT + path.sep) && target !== ROOT) {
+                errors.push(`${path.relative(ROOT, file)}: 本地引用越出项目根目录：${raw}`);
+                continue;
+            }
             if (!fs.existsSync(target)) errors.push(`${path.relative(ROOT, file)}: 本地引用不存在：${raw}`);
         }
     }

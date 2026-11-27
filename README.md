@@ -154,7 +154,7 @@ excerpt: 说明锁的获取、续期、释放及故障处理方式。
 
 ### 本地图片
 
-推荐将图片保存在 `posts/<模块>/md/assets/`，正文使用 `assets/文件名.png`。使用 Typora 等编辑器产生本机绝对路径时，可先预览再迁移：
+推荐将图片保存在文章同级的 `assets/` 目录：顶层文章为 `posts/<模块>/md/assets/`，系列文章为 `posts/<模块>/md/<系列>/assets/`，正文统一使用 `assets/文件名.png` 引用。图片迁移工具会递归扫描系列子目录，并把图片复制到对应文章的 `assets/` 目录。使用 Typora 等编辑器产生本机绝对路径时，可先预览再迁移：
 
 ```bash
 node js/transfer-images.js --dry-run --category=skill

@@ -102,9 +102,10 @@ function showHelp() {
 
 目录结构：
   posts/
-    ├── skill/md/assets/     # skill 分类的图片目录
-    ├── daily/md/assets/     # daily 分类的图片目录
-    └── project/md/assets/   # project 分类的图片目录
+    ├── skill/md/assets/          # skill 分类的图片目录
+    ├── daily/md/assets/          # daily 分类的图片目录
+    └── project/md/assets/        # project 分类的图片目录
+    # 会递归扫描 md/ 下的系列子目录，系列文章的图片放 md/<系列>/assets/
 `);
 }
 
@@ -257,11 +258,27 @@ function processMarkdownFile(filePath, assetsDir, options) {
     console.log(`  完成: 复制 ${copiedCount}/${images.length} 张图片`);
 }
 
+// 递归列出 md 目录下的 Markdown 文件（支持系列文章子目录），返回相对路径。
+function listMarkdownFiles(mdDir) {
+    const files = [];
+    const walk = currentDir => {
+        fs.readdirSync(currentDir, { withFileTypes: true })
+            .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+            .forEach(entry => {
+                const fullPath = path.join(currentDir, entry.name);
+                if (entry.isDirectory()) walk(fullPath);
+                else if (entry.name.endsWith(CONFIG.markdownExtension)) {
+                    files.push(path.relative(mdDir, fullPath));
+                }
+            });
+    };
+    walk(mdDir);
+    return files;
+}
+
 function processCategory(category, options) {
     const mdPath = path.join(CONFIG.postsPath, category, 'md');
-    const assetsPath = path.join(mdPath, 'assets');
     const htmlPath = path.join(CONFIG.postsPath, category, 'html');
-    const htmlAssetsPath = path.join(htmlPath, 'assets');
 
     console.log(`\n${'='.repeat(60)}`);
     console.log(`处理分类: ${category}`);
@@ -272,22 +289,28 @@ function processCategory(category, options) {
         return;
     }
 
-    const mdFiles = fs.readdirSync(mdPath)
-        .filter(file => file.endsWith(CONFIG.markdownExtension))
-        .map(file => path.join(mdPath, file));
+    const mdFiles = listMarkdownFiles(mdPath);
 
     if (mdFiles.length === 0) {
         console.log(`跳过: ${category} 没有 Markdown 文件`);
         return;
     }
 
-    console.log(`找到 ${mdFiles.length} 个 Markdown 文件`);
+    console.log(`找到 ${mdFiles.length} 个 Markdown 文件（含系列子目录）`);
 
-    mdFiles.forEach(filePath => {
-        processMarkdownFile(filePath, assetsPath, options);
+    // 图片放在文章自己的 assets/ 目录中（顶层文章为 md/assets/，
+    // 系列文章为 md/<系列>/assets/），与生成页面解析图片路径的方式一致。
+    const assetsDirs = new Set();
+    mdFiles.forEach(relativePath => {
+        const filePath = path.join(mdPath, relativePath);
+        const assetsDir = path.join(path.dirname(filePath), 'assets');
+        assetsDirs.add(assetsDir);
+        processMarkdownFile(filePath, assetsDir, options);
     });
 
-    if (fs.existsSync(assetsPath)) {
+    // 同步每个 assets 目录到 html/ 下的镜像位置。
+    assetsDirs.forEach(assetsPath => {
+        if (!fs.existsSync(assetsPath)) return;
         const assetFiles = fs.readdirSync(assetsPath)
             .filter(file => {
                 const ext = path.extname(file).toLowerCase();
@@ -295,7 +318,10 @@ function processCategory(category, options) {
             });
 
         if (assetFiles.length > 0) {
-            console.log(`\n  同步 assets 到 html 目录...`);
+            // assets 目录相对 md/ 的位置，映射到 html/ 下的同名目录。
+            const htmlAssetsPath = path.join(htmlPath, path.relative(mdPath, assetsPath));
+            const label = path.relative(mdPath, assetsPath) || 'assets';
+            console.log(`\n  同步 ${label} 到 html 目录...`);
             ensureDir(htmlAssetsPath);
 
             let copiedToHtml = 0;
@@ -312,9 +338,9 @@ function processCategory(category, options) {
                 }
             });
 
-            console.log(`  完成: 同步 ${copiedToHtml} 张图片到 html/assets`);
+            console.log(`  完成: 同步 ${copiedToHtml} 张图片到 html/${label}`);
         }
-    }
+    });
 }
 
 function main() {

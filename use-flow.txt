@@ -29,7 +29,9 @@ npm ci
 
 # 3. 如果有本地绝对路径图片，先预览，再运行迁移工具
 # 将 skill 换成文章所在模块，如 ai、project、daily 或 archives。
-# 图片通常保存到 posts/<模块>/md/assets/，正文引用 assets/文件名.png。
+# 图片保存到文章同级的 assets/ 目录（顶层文章为 posts/<模块>/md/assets/，
+# 系列文章为 posts/<模块>/md/<系列>/assets/），正文引用 assets/文件名.png。
+# 图片迁移工具会递归扫描系列子目录。
 node js/transfer-images.js --dry-run --category=skill
 node js/transfer-images.js --category=skill
 # 处理所有模块时省略 --category；指定图片目录可使用：

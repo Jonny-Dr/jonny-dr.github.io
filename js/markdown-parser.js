@@ -196,15 +196,15 @@ class MarkdownParser {
             const htmlDir = path.dirname(htmlPath);
             const relativePath = path.relative(htmlDir, mdDir).replace(/\\/g, '/') || '.';
 
-            html = html.replace(/<img([^>]+)src="assets\/([^"]+)"([^>]*)>/g, (match, before, fileName, after) => {
-                return `<img${before}src="${relativePath}/assets/${fileName}"${after}>`;
-            });
-
+            // 图片路径统一在一次遍历中改写，避免规则叠加导致前缀重复。
+            // assets/x.png：图片随文章目录存放（md/assets/ 或 md/<系列>/assets/）。
+            // 其他相对路径：按站点根目录解析。
             html = html.replace(/<img([^>]+)src="([^"]+)"([^>]*)>/g, (match, before, imgPath, after) => {
-                if (!imgPath.startsWith('http') && !imgPath.startsWith('https') && !imgPath.startsWith('/')) {
-                    return `<img${before}src="${basePath}/${imgPath}"${after}>`;
+                if (/^(?:https?:|\/\/|data:|\/)/.test(imgPath)) return match;
+                if (imgPath.startsWith('assets/')) {
+                    return `<img${before}src="${relativePath}/${imgPath}"${after}>`;
                 }
-                return match;
+                return `<img${before}src="${basePath}/${imgPath}"${after}>`;
             });
         }
 

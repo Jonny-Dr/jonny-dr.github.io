@@ -304,7 +304,7 @@
         <h1 id="ai-智能体工具调用">AI 智能体工具调用</h1>
 <h2 id="背景需求定义">背景（需求定义）</h2>
 <p>使用智能客服进行业务操作，本次示例为担保预约功能。</p>
-<p><img src="../../../../md/assets/image-20260519161001980.png" alt="image-20260519161001980"></p>
+<p><img src="../md/assets/image-20260519161001980.png" alt="image-20260519161001980"></p>
 <h2 id="一定义智能体bean">一、定义智能体（bean）</h2>
 <pre><code class="language-java">  /**
      * 配置 ChatClient Bean（用于客服）
@@ -469,7 +469,7 @@ public class ProductQuery {
 }
 </code></pre>
 <h2 id="四调用流程">四、调用流程</h2>
-<p><img src="../../../../md/assets/image-20260519163041644.png" alt="image-20260519163041644"></p>
+<p><img src="../md/assets/image-20260519163041644.png" alt="image-20260519163041644"></p>
 <h2 id="五spring-ai-工具调用机制详解">五、Spring AI 工具调用机制详解</h2>
 <h3 id="核心设计理念">核心设计理念</h3>
 <p>Spring AI 的工具调用机制遵循 <strong>&quot;智能体（Agent）+ 工具（Tools）&quot;</strong> 的范式，让大语言模型能够按需调用后端业务能力，实现真正的<strong>工具增强型智能体</strong>。这种设计将 LLM 的自然语言理解能力与业务系统的执行能力解耦，通过标准化接口实现协同工作。</p>
