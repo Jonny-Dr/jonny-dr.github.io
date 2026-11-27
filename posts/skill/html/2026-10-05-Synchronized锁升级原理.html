@@ -301,13 +301,13 @@
         
       </div>
       <div class="post-body">
-        <h1>Synchronized 锁升级原理与实战</h1>
+        <h1 id="synchronized-锁升级原理与实战">Synchronized 锁升级原理与实战</h1>
 <blockquote class="markdown-blockquote">
 <p>本文重点以 <strong>JDK 8 HotSpot</strong> 的经典实现为主，解释 <code>synchronized</code> 的对象头、偏向锁、轻量级锁、重量级锁、锁撤销、锁膨胀、JVM 参数、Demo 与调优。</p>
 <p><strong>重要版本说明：</strong> 偏向锁属于历史性的 HotSpot 优化机制。JDK 15 开始偏向锁默认禁用并弃用相关参数，JDK 18 的迁移文档已将其列为移除/弃用组件。因此，本文中“无锁 → 偏向锁 → 轻量级锁 → 重量级锁”的完整链路主要用于理解 JDK 8 等历史版本；现代 JDK 应重点关注轻量级快速路径、Monitor、锁膨胀以及 JIT 对同步代码的优化。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>1. synchronized 到底是什么？</h2>
+<h2 id="1-synchronized-到底是什么">1. synchronized 到底是什么？</h2>
 <p><code>synchronized</code> 是 Java 提供的内置同步机制，用来保证同一时刻只有符合规则的线程进入某段临界区，同时提供与监视器锁相关的内存语义。</p>
 <p>最简单的代码：</p>
 <pre><code class="language-java">public void increment() {
@@ -346,7 +346,7 @@ Mark Word
 <li>为什么重量级锁会和阻塞/唤醒联系起来。</li>
 </ul>
 <hr class="markdown-hr">
-<h1>2. 先建立整体认知：经典 JDK 8 锁升级模型</h1>
+<h1 id="2-先建立整体认知经典-jdk-8-锁升级模型">2. 先建立整体认知：经典 JDK 8 锁升级模型</h1>
 <p>经典 JDK 8 HotSpot 的学习模型可以记成：</p>
 <pre><code class="language-text">                    synchronized
                          │
@@ -386,8 +386,8 @@ Mark Word
 </blockquote>
 <p>而且这个图是<strong>学习模型</strong>，不能理解成任何情况下都必须严格、机械地依次经过每一个状态。</p>
 <hr class="markdown-hr">
-<h1>3. 对象头：理解锁升级的入口</h1>
-<h2>3.1 Java 对象的大致结构</h2>
+<h1 id="3-对象头理解锁升级的入口">3. 对象头：理解锁升级的入口</h1>
+<h2 id="31-java-对象的大致结构">3.1 Java 对象的大致结构</h2>
 <p>一个对象可以粗略理解成：</p>
 <pre><code class="language-text">┌───────────────────────────────┐
 │        Object Header          │
@@ -408,7 +408,7 @@ Mark Word
 <pre><code class="language-text">Mark Word
 </code></pre>
 <hr class="markdown-hr">
-<h2>3.2 Mark Word 保存什么？</h2>
+<h2 id="32-mark-word-保存什么">3.2 Mark Word 保存什么？</h2>
 <p>在经典 64 位 JDK 8 HotSpot 中，可以用下面这张表帮助理解：</p>
 <table class="markdown-table">
 <thead>
@@ -446,8 +446,8 @@ Mark Word
 </code></pre>
 <p>注意：偏向状态不能只看最后两位，还需要结合 biased 标志判断。</p>
 <hr class="markdown-hr">
-<h1>4. 什么是偏向锁？</h1>
-<h2>4.1 为什么需要偏向锁？</h2>
+<h1 id="4-什么是偏向锁">4. 什么是偏向锁？</h1>
+<h2 id="41-为什么需要偏向锁">4.1 为什么需要偏向锁？</h2>
 <p>假设：</p>
 <pre><code class="language-java">for (int i = 0; i &lt; 1_000_000; i++) {
     synchronized (lock) {
@@ -471,7 +471,7 @@ Mark Word
 <p><strong>既然长期以来基本只有同一个线程来获取这把锁，那么我把锁“偏向”这个线程。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>4.2 偏向锁的本质</h2>
+<h2 id="42-偏向锁的本质">4.2 偏向锁的本质</h2>
 <p>可以简单理解为：</p>
 <pre><code class="language-text">obj
  ↓
@@ -488,7 +488,7 @@ Mark Word
 </code></pre>
 <p>目标是尽量减少无竞争场景下的同步开销。</p>
 <hr class="markdown-hr">
-<h1>5. 偏向锁第一次加锁过程</h1>
+<h1 id="5-偏向锁第一次加锁过程">5. 偏向锁第一次加锁过程</h1>
 <p>假设：</p>
 <pre><code class="language-java">Object lock = new Object();
 
@@ -496,14 +496,14 @@ synchronized (lock) {
     System.out.println(&quot;hello&quot;);
 }
 </code></pre>
-<h3>第一步：对象刚创建</h3>
+<h3 id="第一步对象刚创建">第一步：对象刚创建</h3>
 <pre><code class="language-text">lock
  ↓
 Mark Word
  ↓
 处于可偏向/初始状态
 </code></pre>
-<h3>第二步：Thread-1 第一次进入 synchronized</h3>
+<h3 id="第二步thread-1-第一次进入-synchronized">第二步：Thread-1 第一次进入 synchronized</h3>
 <p>JVM 判断：</p>
 <pre><code class="language-text">对象是否允许偏向？
         ↓
@@ -523,7 +523,7 @@ Mark Word
  ├── thread = Thread-1
  └── 其他锁状态信息
 </code></pre>
-<h3>第三步：Thread-1 再次进入</h3>
+<h3 id="第三步thread-1-再次进入">第三步：Thread-1 再次进入</h3>
 <pre><code class="language-text">当前线程       = Thread-1
 对象偏向线程   = Thread-1
 
@@ -531,16 +531,16 @@ Mark Word
 </code></pre>
 <p>这就是偏向锁最典型的低竞争优化。</p>
 <hr class="markdown-hr">
-<h1>6. Demo：观察偏向锁</h1>
+<h1 id="6-demo观察偏向锁">6. Demo：观察偏向锁</h1>
 <p>推荐使用 JOL（Java Object Layout）观察对象头。</p>
-<h2>6.1 Maven 依赖</h2>
+<h2 id="61-maven-依赖">6.1 Maven 依赖</h2>
 <pre><code class="language-xml">&lt;dependency&gt;
     &lt;groupId&gt;org.openjdk.jol&lt;/groupId&gt;
     &lt;artifactId&gt;jol-core&lt;/artifactId&gt;
     &lt;version&gt;0.17&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
-<h2>6.2 Java Demo</h2>
+<h2 id="62-java-demo">6.2 Java Demo</h2>
 <pre><code class="language-java">import org.openjdk.jol.info.ClassLayout;
 
 public class BiasedLockDemo {
@@ -575,9 +575,9 @@ public class BiasedLockDemo {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h1>7. 做偏向锁 Demo 时必须注意 JVM 启动延迟</h1>
+<h1 id="7-做偏向锁-demo-时必须注意-jvm-启动延迟">7. 做偏向锁 Demo 时必须注意 JVM 启动延迟</h1>
 <p>这是很多教程最容易忽略的地方。</p>
-<h2>7.1 JDK 8 经典情况</h2>
+<h2 id="71-jdk-8-经典情况">7.1 JDK 8 经典情况</h2>
 <p>经典 JDK 8 HotSpot 中，偏向锁默认开启，同时存在一个启动延迟：</p>
 <pre><code class="language-text">JVM 启动
    │
@@ -595,8 +595,8 @@ public class BiasedLockDemo {
 <p>注意：这里讨论的是 JDK 8 及其相关 HotSpot 实现。后续 JDK 已经调整了这个参数的默认行为，并最终移除了偏向锁机制。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>8. 偏向锁撤销</h1>
-<h2>8.1 为什么需要撤销？</h2>
+<h1 id="8-偏向锁撤销">8. 偏向锁撤销</h1>
+<h2 id="81-为什么需要撤销">8.1 为什么需要撤销？</h2>
 <p>最开始：</p>
 <pre><code class="language-text">obj
  ↓
@@ -620,7 +620,7 @@ Thread-2 ────────┘
 <pre><code class="language-text">偏向锁撤销（revoke）
 </code></pre>
 <hr class="markdown-hr">
-<h2>8.2 撤销偏向锁时 JVM 要解决什么问题？</h2>
+<h2 id="82-撤销偏向锁时-jvm-要解决什么问题">8.2 撤销偏向锁时 JVM 要解决什么问题？</h2>
 <p>最关键的问题是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>Thread-1 当前到底还持不持有这把锁？</strong></p>
@@ -631,7 +631,7 @@ Thread-2 ────────┘
 <p>就结束了。</p>
 <p>JVM 需要结合对象头、线程执行状态、锁记录等信息安全地确定当前同步状态。</p>
 <hr class="markdown-hr">
-<h2>8.3 情况一：Thread-1 已经退出 synchronized</h2>
+<h2 id="83-情况一thread-1-已经退出-synchronized">8.3 情况一：Thread-1 已经退出 synchronized</h2>
 <p>例如：</p>
 <pre><code class="language-java">synchronized (lock) {
     // Thread-1
@@ -653,7 +653,7 @@ Thread-2 ────────┘
 Thread-2 继续获取
 </code></pre>
 <hr class="markdown-hr">
-<h2>8.4 情况二：Thread-1 仍然持有锁</h2>
+<h2 id="84-情况二thread-1-仍然持有锁">8.4 情况二：Thread-1 仍然持有锁</h2>
 <p>例如：</p>
 <pre><code class="language-java">synchronized (lock) {
     Thread.sleep(10_000);
@@ -677,12 +677,12 @@ Thread-2
 轻量级锁/竞争路径
 </code></pre>
 <hr class="markdown-hr">
-<h1>9. 为什么偏向锁撤销是比较重的操作？</h1>
+<h1 id="9-为什么偏向锁撤销是比较重的操作">9. 为什么偏向锁撤销是比较重的操作？</h1>
 <p>经典 HotSpot 的偏向锁实现需要安全地检查线程与锁记录之间的关系，撤销过程涉及安全点等 JVM 机制。</p>
 <p>所以偏向锁是一种“无竞争非常便宜、发生撤销时反而更复杂”的优化。</p>
 <p>这也解释了它后来为什么被淘汰：现代应用中线程池、异步任务、ForkJoinPool、RPC 等场景越来越普遍，同一对象被不同线程访问的情况比早期假设更常见。</p>
 <hr class="markdown-hr">
-<h1>10. 偏向锁升级到轻量级锁</h1>
+<h1 id="10-偏向锁升级到轻量级锁">10. 偏向锁升级到轻量级锁</h1>
 <p>现在进入经典并发场景：</p>
 <pre><code class="language-text">Thread-1
    │
@@ -697,7 +697,7 @@ Thread-2
 <pre><code class="language-text">CAS + 自旋
 </code></pre>
 <hr class="markdown-hr">
-<h1>11. 什么是轻量级锁？</h1>
+<h1 id="11-什么是轻量级锁">11. 什么是轻量级锁？</h1>
 <p>轻量级锁主要针对这样的场景：</p>
 <pre><code class="language-text">线程之间存在竞争
 
@@ -718,7 +718,7 @@ Thread-2
 </code></pre>
 <p>这时候直接阻塞/唤醒，可能反而不划算。</p>
 <hr class="markdown-hr">
-<h1>12. Lock Record 是什么？</h1>
+<h1 id="12-lock-record-是什么">12. Lock Record 是什么？</h1>
 <p>轻量级锁的一个核心概念是线程栈中的：</p>
 <pre><code class="language-text">Lock Record
 </code></pre>
@@ -737,9 +737,9 @@ Thread-2
 </blockquote>
 <p>因为轻量级锁要修改对象头，所以先把原来的对象头信息保存到线程的锁记录中。</p>
 <hr class="markdown-hr">
-<h1>13. 轻量级锁加锁过程</h1>
+<h1 id="13-轻量级锁加锁过程">13. 轻量级锁加锁过程</h1>
 <p>可以拆成几个步骤。</p>
-<h2>第一步：创建 Lock Record</h2>
+<h2 id="第一步创建-lock-record">第一步：创建 Lock Record</h2>
 <pre><code class="language-text">Thread-1 Stack
       │
       ▼
@@ -747,7 +747,7 @@ Lock Record
       │
       └── 保存对象原 Mark Word
 </code></pre>
-<h2>第二步：CAS 修改对象 Mark Word</h2>
+<h2 id="第二步cas-修改对象-mark-word">第二步：CAS 修改对象 Mark Word</h2>
 <p>目标是让对象头指向当前线程的 Lock Record：</p>
 <pre><code class="language-text">obj Mark Word
       │
@@ -768,7 +768,7 @@ Thread-1 的 Lock Record
 成功获得轻量级锁
 </code></pre>
 <hr class="markdown-hr">
-<h1>14. Thread-2 为什么会 CAS 失败？</h1>
+<h1 id="14-thread-2-为什么会-cas-失败">14. Thread-2 为什么会 CAS 失败？</h1>
 <p>Thread-2 也想获取同一个对象：</p>
 <pre><code class="language-text">Thread-2
    │
@@ -791,7 +791,7 @@ Thread-1 Lock Record
 </code></pre>
 <p>于是进入竞争处理。</p>
 <hr class="markdown-hr">
-<h1>15. 自旋是什么？</h1>
+<h1 id="15-自旋是什么">15. 自旋是什么？</h1>
 <p>简单理解：</p>
 <pre><code class="language-text">CAS 失败
    ↓
@@ -820,7 +820,7 @@ Thread-1 Lock Record
 </code></pre>
 <p>整个过程不需要让 Thread-2 立刻进入阻塞。</p>
 <hr class="markdown-hr">
-<h1>16. 为什么自旋不是越久越好？</h1>
+<h1 id="16-为什么自旋不是越久越好">16. 为什么自旋不是越久越好？</h1>
 <p>自旋的代价是 CPU。</p>
 <p>假设：</p>
 <pre><code class="language-java">synchronized (lock) {
@@ -849,7 +849,7 @@ Thread-1 Lock Record
 阻塞更划算
 </code></pre>
 <hr class="markdown-hr">
-<h1>17. 轻量级锁升级到重量级锁</h1>
+<h1 id="17-轻量级锁升级到重量级锁">17. 轻量级锁升级到重量级锁</h1>
 <p>当竞争持续加剧：</p>
 <pre><code class="language-text">CAS 失败
    ↓
@@ -871,7 +871,7 @@ Thread-1 Lock Record
 </blockquote>
 <p>HotSpot 的 <code>ObjectSynchronizer::inflate()</code> 会处理把对象原有的锁状态转换为 <code>ObjectMonitor</code> 的过程；经典 HotSpot 源码可以看到它处理 <code>Stack-locked -&gt; inflated</code>、<code>Neutral -&gt; inflated</code> 等路径。</p>
 <hr class="markdown-hr">
-<h1>18. 什么是重量级锁？</h1>
+<h1 id="18-什么是重量级锁">18. 什么是重量级锁？</h1>
 <p>重量级锁可以抽象为：</p>
 <pre><code class="language-text">Object
   │
@@ -882,11 +882,11 @@ ObjectMonitor
   ├── EntryList
   └── WaitSet
 </code></pre>
-<h3>Owner</h3>
+<h3 id="owner">Owner</h3>
 <p>当前持有 Monitor 的线程。</p>
-<h3>EntryList</h3>
+<h3 id="entrylist">EntryList</h3>
 <p>竞争 Monitor、等待进入的线程。</p>
-<h3>WaitSet</h3>
+<h3 id="waitset">WaitSet</h3>
 <p>调用：</p>
 <pre><code class="language-java">obj.wait();
 </code></pre>
@@ -899,7 +899,7 @@ ObjectMonitor
 </code></pre>
 <p>它们的原因并不一样。</p>
 <hr class="markdown-hr">
-<h1>19. 为什么重量级锁比较“重”？</h1>
+<h1 id="19-为什么重量级锁比较重">19. 为什么重量级锁比较“重”？</h1>
 <p>竞争失败的线程可能进入：</p>
 <pre><code class="language-text">RUNNABLE
    ↓
@@ -917,7 +917,7 @@ BLOCKED
 </code></pre>
 <p>相比，阻塞/唤醒涉及更复杂的线程调度与同步路径，因此通常成本更高。</p>
 <hr class="markdown-hr">
-<h1>20. Demo：制造锁竞争</h1>
+<h1 id="20-demo制造锁竞争">20. Demo：制造锁竞争</h1>
 <p>下面的 Demo 用多个线程同时争抢同一个锁，并且故意增加临界区持有时间。</p>
 <pre><code class="language-java">import org.openjdk.jol.info.ClassLayout;
 
@@ -1000,7 +1000,7 @@ public class HeavyweightLockDemo {
 <p>Demo 的目标是制造“高竞争”，不是保证某一行 JOL 输出永远精确出现某一个 bit。锁实现受 JDK 版本、CPU、线程调度、JIT 编译等因素影响，因此 Demo 应观察整体行为，而不是死记单次输出。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>21. JOL、jstack、JFR 分别看什么？</h1>
+<h1 id="21-joljstackjfr-分别看什么">21. JOL、jstack、JFR 分别看什么？</h1>
 <p>理解锁问题时可以把这些工具分工理解。</p>
 <table class="markdown-table">
 <thead>
@@ -1042,7 +1042,7 @@ JFR / profiler
   → 为什么线上会产生大量锁竞争
 </code></pre>
 <hr class="markdown-hr">
-<h1>22. 锁升级到底是不是严格一级一级走？</h1>
+<h1 id="22-锁升级到底是不是严格一级一级走">22. 锁升级到底是不是严格一级一级走？</h1>
 <p>不应该机械地理解成：</p>
 <pre><code class="language-text">无锁
  ↓
@@ -1065,7 +1065,7 @@ JFR / profiler
 <p><strong>锁升级是 HotSpot 为了同步性能而选择不同实现路径的抽象描述，而不是 Java 语言规范规定的固定状态机。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>23. identityHashCode 为什么和偏向锁有关？</h1>
+<h1 id="23-identityhashcode-为什么和偏向锁有关">23. identityHashCode 为什么和偏向锁有关？</h1>
 <p>Java 代码：</p>
 <pre><code class="language-java">System.identityHashCode(lock);
 </code></pre>
@@ -1076,28 +1076,28 @@ JFR / profiler
 </code></pre>
 <p>原因并不是 <code>hashCode()</code> 天生“会加重量级锁”，而是它与对象头信息布局发生了关系。</p>
 <hr class="markdown-hr">
-<h1>24. JVM 调优：偏向锁相关参数</h1>
-<h2>24.1 开启偏向锁（JDK 8）</h2>
+<h1 id="24-jvm-调优偏向锁相关参数">24. JVM 调优：偏向锁相关参数</h1>
+<h2 id="241-开启偏向锁jdk-8">24.1 开启偏向锁（JDK 8）</h2>
 <pre><code class="language-bash">-XX:+UseBiasedLocking
 </code></pre>
 <p>经典 JDK 8 中，该选项默认开启。</p>
-<h2>24.2 关闭偏向锁（JDK 8）</h2>
+<h2 id="242-关闭偏向锁jdk-8">24.2 关闭偏向锁（JDK 8）</h2>
 <pre><code class="language-bash">-XX:-UseBiasedLocking
 </code></pre>
-<h2>24.3 关闭启动延迟</h2>
+<h2 id="243-关闭启动延迟">24.3 关闭启动延迟</h2>
 <p>做实验时推荐：</p>
 <pre><code class="language-bash">-XX:BiasedLockingStartupDelay=0
 </code></pre>
 <p>这不是为了线上“神奇调优”，而是为了让实验结果更稳定、更容易复现。</p>
-<h2>24.4 偏向锁统计</h2>
+<h2 id="244-偏向锁统计">24.4 偏向锁统计</h2>
 <p>JDK 8 实验环境可以尝试：</p>
 <pre><code class="language-bash">-XX:+UnlockDiagnosticVMOptions \
 -XX:+PrintBiasedLockingStatistics
 </code></pre>
 <p>它更适合诊断/实验，不建议没有目的地在线上长期开启大量诊断输出。</p>
 <hr class="markdown-hr">
-<h1>25. 一个非常重要的版本区别</h1>
-<h2>JDK 8</h2>
+<h1 id="25-一个非常重要的版本区别">25. 一个非常重要的版本区别</h1>
+<h2 id="jdk-8">JDK 8</h2>
 <p>可以重点学习完整经典链路：</p>
 <pre><code class="language-text">无锁
  ↓
@@ -1111,16 +1111,16 @@ JFR / profiler
 <pre><code class="language-bash">-XX:+UseBiasedLocking
 -XX:BiasedLockingStartupDelay=0
 </code></pre>
-<h2>JDK 15</h2>
+<h2 id="jdk-15">JDK 15</h2>
 <p>偏向锁被禁用并弃用。</p>
-<h2>JDK 18+</h2>
+<h2 id="jdk-18">JDK 18+</h2>
 <p>偏向锁相关实现已经移除，不应该再用 JDK 8 的完整偏向锁模型解释现代 JVM。</p>
 <p>因此：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>面试问“偏向锁”时，可以用 JDK 8 模型回答；实际排查现代 JDK 性能问题时，不要假定偏向锁仍然存在。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>26. JVM 调优不能只靠调锁参数</h1>
+<h1 id="26-jvm-调优不能只靠调锁参数">26. JVM 调优不能只靠调锁参数</h1>
 <p>这是实际工作里非常重要的一点。</p>
 <p>如果发现：</p>
 <pre><code class="language-text">大量 synchronized
@@ -1149,7 +1149,7 @@ JFR / profiler / 线程栈
 最后再考虑 JVM 参数
 </code></pre>
 <hr class="markdown-hr">
-<h1>27. 真正有效的锁优化通常发生在业务代码层</h1>
+<h1 id="27-真正有效的锁优化通常发生在业务代码层">27. 真正有效的锁优化通常发生在业务代码层</h1>
 <p>例如：</p>
 <pre><code class="language-java">public synchronized void process() {
     queryDatabase();
@@ -1193,9 +1193,9 @@ Monitor / BLOCKED
 </code></pre>
 <p>这通常比“调一个 JVM 参数”更有实际价值。</p>
 <hr class="markdown-hr">
-<h1>28. 锁粗化与锁消除</h1>
+<h1 id="28-锁粗化与锁消除">28. 锁粗化与锁消除</h1>
 <p>在分析 <code>synchronized</code> 时，还需要理解 JIT 的两个重要优化。</p>
-<h2>28.1 锁消除（Lock Elimination）</h2>
+<h2 id="281-锁消除lock-elimination">28.1 锁消除（Lock Elimination）</h2>
 <p>如果 JIT 经过逃逸分析判断某对象不会被其他线程看到，那么某些同步可能根本不需要保留。</p>
 <p>例如某些只在方法内部创建、不会逃逸的对象。</p>
 <pre><code class="language-java">public void test() {
@@ -1207,14 +1207,14 @@ Monitor / BLOCKED
 }
 </code></pre>
 <p>编译器在满足条件时可能消除没有实际意义的同步。</p>
-<h2>28.2 锁粗化（Lock Coarsening）</h2>
+<h2 id="282-锁粗化lock-coarsening">28.2 锁粗化（Lock Coarsening）</h2>
 <p>如果非常短的多个同步区域连续出现，JIT 在满足条件时可能合并它们，减少频繁加锁解锁的开销。</p>
 <p>因此：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>源码中“看到 synchronized 很多”，不等于机器最终执行时“每一个 synchronized 都原样存在”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>29. 为什么性能测试建议用 JMH？</h1>
+<h1 id="29-为什么性能测试建议用-jmh">29. 为什么性能测试建议用 JMH？</h1>
 <p>下面这种：</p>
 <pre><code class="language-java">long start = System.currentTimeMillis();
 
@@ -1243,8 +1243,8 @@ CAS vs Monitor
 </code></pre>
 <p>推荐使用 <strong>JMH</strong> 做基准测试。</p>
 <hr class="markdown-hr">
-<h1>30. 推荐的实验方案</h1>
-<h2>实验 1：单线程、低竞争</h2>
+<h1 id="30-推荐的实验方案">30. 推荐的实验方案</h1>
+<h2 id="实验-1单线程低竞争">实验 1：单线程、低竞争</h2>
 <p>目标：理解偏向锁历史优化。</p>
 <p>JDK 8 参数：</p>
 <pre><code class="language-bash">-XX:+UseBiasedLocking
@@ -1254,7 +1254,7 @@ CAS vs Monitor
 <pre><code class="language-text">JOL
 </code></pre>
 <hr class="markdown-hr">
-<h2>实验 2：关闭偏向锁进行对照</h2>
+<h2 id="实验-2关闭偏向锁进行对照">实验 2：关闭偏向锁进行对照</h2>
 <pre><code class="language-bash">-XX:-UseBiasedLocking
 </code></pre>
 <p>与实验 1 对比：</p>
@@ -1266,7 +1266,7 @@ CAS vs Monitor
 </code></pre>
 <p>注意不能只跑一次，要做预热和多次重复。</p>
 <hr class="markdown-hr">
-<h2>实验 3：两个线程短竞争</h2>
+<h2 id="实验-3两个线程短竞争">实验 3：两个线程短竞争</h2>
 <p>制造：</p>
 <pre><code class="language-text">Thread-1
 持锁很短
@@ -1280,7 +1280,7 @@ Thread-2
 线程没有长期 BLOCKED
 </code></pre>
 <hr class="markdown-hr">
-<h2>实验 4：多个线程高竞争</h2>
+<h2 id="实验-4多个线程高竞争">实验 4：多个线程高竞争</h2>
 <p>制造：</p>
 <pre><code class="language-text">20+ 线程
 +
@@ -1293,33 +1293,33 @@ BLOCKED
 </code></pre>
 <p>同时结合 JFR 分析锁竞争事件。</p>
 <hr class="markdown-hr">
-<h1>31. 整个流程最终怎么记？</h1>
+<h1 id="31-整个流程最终怎么记">31. 整个流程最终怎么记？</h1>
 <p>可以把它浓缩成下面四句话。</p>
-<h3>偏向锁</h3>
+<h3 id="偏向锁">偏向锁</h3>
 <pre><code class="language-text">一个线程反复使用
 → 记住线程
 → 尽量不做复杂竞争
 </code></pre>
-<h3>轻量级锁</h3>
+<h3 id="轻量级锁">轻量级锁</h3>
 <pre><code class="language-text">存在竞争但很短
 → CAS
 → 自旋
 → 尽量不阻塞
 </code></pre>
-<h3>重量级锁</h3>
+<h3 id="重量级锁">重量级锁</h3>
 <pre><code class="language-text">竞争持续较久
 → 锁膨胀
 → ObjectMonitor
 → 线程可能 BLOCKED
 </code></pre>
-<h3>JVM 调优</h3>
+<h3 id="jvm-调优">JVM 调优</h3>
 <pre><code class="language-text">先确认竞争
 → 再分析持锁时间/锁粒度
 → 代码优化优先
 → 参数调优最后
 </code></pre>
 <hr class="markdown-hr">
-<h1>32. 一张完整的锁升级图</h1>
+<h1 id="32-一张完整的锁升级图">32. 一张完整的锁升级图</h1>
 <pre><code class="language-text">                                 synchronized
                                       │
                                       ▼
@@ -1375,7 +1375,7 @@ BLOCKED
                  线程可能 BLOCKED
 </code></pre>
 <hr class="markdown-hr">
-<h1>33. 小总结</h1>
+<h1 id="33-小总结">33. 小总结</h1>
 <p>问：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>“synchronized 的锁升级过程是什么？”</strong></p>
@@ -1394,20 +1394,20 @@ BLOCKED
 <p>但是偏向锁已经在 JDK 15 被禁用并弃用，在 JDK 18 相关实现已经移除，所以这套完整模型主要用于理解 JDK 8 等历史 HotSpot。现代 JDK 更应该关注轻量级锁、Monitor、锁膨胀以及 JIT 对同步代码的优化。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>34. 常见误区</h1>
-<h2>误区 1：偏向锁一出现就一定会升级到重量级锁</h2>
+<h1 id="34-常见误区">34. 常见误区</h1>
+<h2 id="误区-1偏向锁一出现就一定会升级到重量级锁">误区 1：偏向锁一出现就一定会升级到重量级锁</h2>
 <p>错误。</p>
 <p>偏向撤销之后可能只是回到普通/可竞争状态，也可能进入轻量级竞争，并不是一次竞争就直接进入重量级锁。</p>
-<h2>误区 2：轻量级锁就是“没有阻塞”</h2>
+<h2 id="误区-2轻量级锁就是没有阻塞">误区 2：轻量级锁就是“没有阻塞”</h2>
 <p>不严谨。</p>
 <p>轻量级锁倾向于先采用 CAS 和自旋减少阻塞，但竞争持续较久时仍可能膨胀为重量级 Monitor。</p>
-<h2>误区 3：自旋时间越长越好</h2>
+<h2 id="误区-3自旋时间越长越好">误区 3：自旋时间越长越好</h2>
 <p>错误。</p>
 <p>自旋需要消耗 CPU。只有锁很可能马上释放时，自旋才更划算。</p>
-<h2>误区 4：JOL 看到一次输出就是 JVM 永远的锁状态</h2>
+<h2 id="误区-4jol-看到一次输出就是-jvm-永远的锁状态">误区 4：JOL 看到一次输出就是 JVM 永远的锁状态</h2>
 <p>错误。</p>
 <p>线程调度、JIT、JDK 版本、对象状态都会影响实验结果。</p>
-<h2>误区 5：线上锁竞争问题优先靠 JVM 参数解决</h2>
+<h2 id="误区-5线上锁竞争问题优先靠-jvm-参数解决">误区 5：线上锁竞争问题优先靠 JVM 参数解决</h2>
 <p>通常不是。</p>
 <p>先分析：</p>
 <pre><code class="language-text">锁粒度
@@ -1417,7 +1417,7 @@ BLOCKED
 </code></pre>
 <p>再决定是否需要 JVM 参数层面的调整。</p>
 <hr class="markdown-hr">
-<h1>35. 源码阅读入口</h1>
+<h1 id="35-源码阅读入口">35. 源码阅读入口</h1>
 <p>如果继续深入 HotSpot 源码，推荐从下面几个入口开始：</p>
 <pre><code class="language-text">ObjectSynchronizer
     ↓
@@ -1434,7 +1434,7 @@ ObjectMonitor
 </code></pre>
 <p>经典 JDK 8 HotSpot 中，<code>ObjectSynchronizer::inflate()</code> 会明确处理对象从栈锁状态到 inflated Monitor 状态的转换，这是理解“轻量级 → 重量级”的重要源码入口。</p>
 <hr class="markdown-hr">
-<h1>36. 学习路线建议</h1>
+<h1 id="36-学习路线建议">36. 学习路线建议</h1>
 <p>推荐按照下面的顺序继续深入：</p>
 <pre><code class="language-text">第一层：Java 语法层
 synchronized / monitorenter / monitorexit
@@ -1474,7 +1474,7 @@ JFR / jstack / async-profiler / JMH
 线上怎么定位锁竞争？
 </code></pre>
 <hr class="markdown-hr">
-<h1>37. 参考资料</h1>
+<h1 id="37-参考资料">37. 参考资料</h1>
 <ol class="markdown-ordered-list">
 <li><p>Oracle Java SE 8 <code>java</code> 命令文档（<code>UseBiasedLocking</code> 等）：<br><a href="https://docs.oracle.com/javase/8/docs/technotes/tools/windows/java.html">https://docs.oracle.com/javase/8/docs/technotes/tools/windows/java.html</a></p>
 </li>
@@ -1488,7 +1488,7 @@ JFR / jstack / async-profiler / JMH
 </li>
 </ol>
 <hr class="markdown-hr">
-<h1>38. 一句话总结</h1>
+<h1 id="38-一句话总结">38. 一句话总结</h1>
 <blockquote class="markdown-blockquote">
 <p><strong>经典 JDK 8 的 synchronized 锁优化，本质上是在“无竞争、短竞争、强竞争”三类场景之间选择不同成本的实现：偏向锁记录线程，轻量级锁使用 Lock Record + CAS + 自旋，竞争激烈后通过 inflate 进入 ObjectMonitor 和阻塞/唤醒路径。真正的性能优化重点通常不是“盲目调锁参数”，而是减少锁粒度、缩短持锁时间、降低竞争，并结合 JFR、jstack、profiler 与 JMH 做验证。</strong></p>
 </blockquote>

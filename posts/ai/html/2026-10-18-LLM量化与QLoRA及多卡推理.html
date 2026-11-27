@@ -301,15 +301,15 @@
         
       </div>
       <div class="post-body">
-        <h1>LLM 模型、量化、QLoRA 与多卡推理：核心知识整理</h1>
+        <h1 id="llm-模型量化qlora-与多卡推理核心知识整理">LLM 模型、量化、QLoRA 与多卡推理：核心知识整理</h1>
 <blockquote class="markdown-blockquote">
 <p>本文将前后几轮关于 <strong>Dense / MoE、INT4 量化、QLoRA、70B 模型显存、多卡推理、Tensor Parallelism、Pipeline Parallelism、NCCL、KV Cache、vLLM</strong> 的内容统一整理。</p>
 <p>目标不是堆概念，而是建立一条清晰的知识链：</p>
 <p><strong>模型结构 → 参数量 → 量化 → 显存 → 多卡 → TP → NCCL → KV Cache → LLM 服务部署</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>1. Dense 模型与 MoE 模型</h2>
-<h3>1.1 Dense：每次都用全部参数</h3>
+<h2 id="1-dense-模型与-moe-模型">1. Dense 模型与 MoE 模型</h2>
+<h3 id="11-dense每次都用全部参数">1.1 Dense：每次都用全部参数</h3>
 <p><strong>Dense Model（稠密模型）</strong> 可以简单理解成：</p>
 <blockquote class="markdown-blockquote">
 <p>每次处理一个 Token 时，模型中的主要参数都会参与计算。</p>
@@ -328,7 +328,7 @@
 <li>模型结构比较直接；</li>
 <li>部署和推理逻辑相对容易理解。</li>
 </ul>
-<h3>1.2 MoE：参数很多，但每次只激活一部分</h3>
+<h3 id="12-moe参数很多但每次只激活一部分">1.2 MoE：参数很多，但每次只激活一部分</h3>
 <p><strong>MoE（Mixture of Experts，混合专家）</strong> 会把部分网络拆成多个 <strong>Expert（专家）</strong>。</p>
 <p>例如：</p>
 <pre><code class="language-text">                 Router
@@ -352,7 +352,7 @@
 <li><strong>Total Parameters（总参数量）</strong>：模型一共有多少参数；</li>
 <li><strong>Active Parameters（激活参数量）</strong>：一次 Token 计算真正参与计算的参数。</li>
 </ul>
-<h3>1.3 Dense vs MoE</h3>
+<h3 id="13-dense-vs-moe">1.3 Dense vs MoE</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -407,8 +407,8 @@
 <p>Dense 是“有多少参数，基本就用多少参数算”；MoE 是“模型参数可以很多，但每次只挑一部分 Expert 来算”。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>2. INT4 量化是什么？</h1>
-<h2>2.1 为什么需要量化？</h2>
+<h1 id="2-int4-量化是什么">2. INT4 量化是什么？</h1>
+<h2 id="21-为什么需要量化">2.1 为什么需要量化？</h2>
 <p>假设模型参数使用 <strong>FP16</strong>：</p>
 <pre><code class="language-text">1 Parameter = 16 bit = 2 Byte
 </code></pre>
@@ -438,7 +438,7 @@
 <p>注意：这是理想化的权重大小计算。真实量化模型还会有 <strong>scale、zero point / quantization metadata、对齐、运行时 buffer</strong> 等额外开销，因此实际显存不会刚好等于 35GB。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>2.2 INT4 到底做了什么？</h2>
+<h2 id="22-int4-到底做了什么">2.2 INT4 到底做了什么？</h2>
 <p>原来的 FP16：</p>
 <pre><code class="language-text">0.137
 -0.821
@@ -467,7 +467,7 @@ Scale 等量化信息
 <p><strong>量化不是简单“删除参数”，而是用更少的 bit 表示原来的数值。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>3. INT4 是否意味着 40G 显卡能直接跑 70B？</h1>
+<h1 id="3-int4-是否意味着-40g-显卡能直接跑-70b">3. INT4 是否意味着 40G 显卡能直接跑 70B？</h1>
 <p>这是前面最容易产生误解的地方。</p>
 <p>理论上：</p>
 <pre><code class="language-text">70B × 4bit ≈ 35GB
@@ -508,7 +508,7 @@ Batch Size ↑
 </code></pre>
 <p><strong>KV Cache</strong> 会明显增加。</p>
 <hr class="markdown-hr">
-<h1>4. QLoRA 是什么？</h1>
+<h1 id="4-qlora-是什么">4. QLoRA 是什么？</h1>
 <p><strong>QLoRA（Quantized Low-Rank Adaptation）</strong> 可以简单理解成：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>“把大模型以低比特量化的方式放着，同时只训练很小的 LoRA Adapter。”</strong></p>
@@ -541,7 +541,7 @@ Batch Size ↑
 <li>可以在有限 GPU 资源上微调较大的模型。</li>
 </ul>
 <hr class="markdown-hr">
-<h1>5. QLoRA 的量化需要开发者自己定义吗？</h1>
+<h1 id="5-qlora-的量化需要开发者自己定义吗">5. QLoRA 的量化需要开发者自己定义吗？</h1>
 <p>一般 <strong>不需要自己发明量化算法</strong>。</p>
 <p>实际工程中通常直接使用成熟组件，例如：</p>
 <ul class="markdown-list">
@@ -597,7 +597,7 @@ bnb_config = BitsAndBytesConfig(
 <p><strong>开发者通常定义“我要使用 NF4 + 4bit + BF16 计算”，而不是自己实现整个量化算法。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>6. 一个关键认知：4-bit 存储，不代表全程 4-bit 计算</h1>
+<h1 id="6-一个关键认知4-bit-存储不代表全程-4-bit-计算">6. 一个关键认知：4-bit 存储，不代表全程 4-bit 计算</h1>
 <p>这是理解量化的关键。</p>
 <p>很多人会误以为：</p>
 <pre><code class="language-text">INT4 权重
@@ -624,7 +624,7 @@ BF16 / FP16 等计算
 </blockquote>
 <p>具体计算路径取决于模型、量化格式和 GPU Kernel。</p>
 <hr class="markdown-hr">
-<h1>7. 两张 40G GPU 跑 70B INT4</h1>
+<h1 id="7-两张-40g-gpu-跑-70b-int4">7. 两张 40G GPU 跑 70B INT4</h1>
 <p>假设：</p>
 <pre><code class="language-text">GPU 0：40GB
 GPU 1：40GB
@@ -646,8 +646,8 @@ GPU 1：40GB
 <p><strong>两张卡各自拥有自己的显存，模型通过并行策略被拆开。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>8. 多卡最重要的几种并行方式</h1>
-<h2>8.1 Model / Layer Parallelism</h2>
+<h1 id="8-多卡最重要的几种并行方式">8. 多卡最重要的几种并行方式</h1>
+<h2 id="81-model-layer-parallelism">8.1 Model / Layer Parallelism</h2>
 <p>最容易理解：</p>
 <pre><code class="language-text">GPU 0
 Layer 0~39
@@ -684,7 +684,7 @@ Output
 <li>通信和流水问题会影响性能。</li>
 </ul>
 <hr class="markdown-hr">
-<h1>9. Tensor Parallelism（TP）</h1>
+<h1 id="9-tensor-parallelismtp">9. Tensor Parallelism（TP）</h1>
 <p>这是大模型多卡推理非常重要的技术。</p>
 <p>它不是：</p>
 <pre><code class="language-text">GPU 0：前半层
@@ -714,7 +714,7 @@ GPU 1：Y1 = XW1
 </code></pre>
 <p>然后通过 GPU 间通信组合结果。</p>
 <hr class="markdown-hr">
-<h1>10. TP 为什么比简单按层拆更适合高性能推理？</h1>
+<h1 id="10-tp-为什么比简单按层拆更适合高性能推理">10. TP 为什么比简单按层拆更适合高性能推理？</h1>
 <p>按层拆：</p>
 <pre><code class="language-text">GPU 0：██████████
 GPU 1：          ██████████
@@ -738,7 +738,7 @@ GPU 1：████████████████
 </code></pre>
 <p>的权衡。</p>
 <hr class="markdown-hr">
-<h1>11. Attention 如何做 TP？</h1>
+<h1 id="11-attention-如何做-tp">11. Attention 如何做 TP？</h1>
 <p>假设一个模型有：</p>
 <pre><code class="language-text">32 Attention Heads
 </code></pre>
@@ -769,7 +769,7 @@ Head 16~31
 <p><strong>把 Attention 的大计算拆给不同 GPU 并行完成。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>12. MLP / FFN 也可以做 TP</h1>
+<h1 id="12-mlp-ffn-也可以做-tp">12. MLP / FFN 也可以做 TP</h1>
 <p>Transformer Layer 中：</p>
 <pre><code class="language-text">Attention
    ↓
@@ -789,7 +789,7 @@ MLP / FFN
              Next Layer
 </code></pre>
 <hr class="markdown-hr">
-<h1>13. Pipeline Parallelism（PP）</h1>
+<h1 id="13-pipeline-parallelismpp">13. Pipeline Parallelism（PP）</h1>
 <p><strong>Pipeline Parallelism</strong> 可以理解成流水线。</p>
 <p>例如：</p>
 <pre><code class="language-text">GPU 0：
@@ -814,7 +814,7 @@ GPU 1：Batch A
 <p><strong>PP：不同层放到不同 GPU，形成流水线。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>14. Data Parallelism（DP）</h1>
+<h1 id="14-data-parallelismdp">14. Data Parallelism（DP）</h1>
 <p>Data Parallelism 不主要解决“一个模型放不下”。</p>
 <p>它更像：</p>
 <pre><code class="language-text">GPU 0：
@@ -832,7 +832,7 @@ GPU 1：
 <p><strong>DP 主要解决吞吐量问题，而 TP / PP / Model Parallel 更适合解决大模型规模问题。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>15. 多卡通信：PCIe / NVLink / NCCL</h1>
+<h1 id="15-多卡通信pcie-nvlink-nccl">15. 多卡通信：PCIe / NVLink / NCCL</h1>
 <p>多张 GPU 并不是共享一个显存池。</p>
 <p>它们需要互相传数据：</p>
 <pre><code class="language-text">GPU 0
@@ -856,7 +856,7 @@ GPU 1
 <p><strong>GPU 之间的高速“通信系统”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>16. NCCL 主要做什么？</h1>
+<h1 id="16-nccl-主要做什么">16. NCCL 主要做什么？</h1>
 <p>常见 Collective Communication：</p>
 <ul class="markdown-list">
 <li><strong>AllReduce</strong></li>
@@ -864,7 +864,7 @@ GPU 1
 <li><strong>ReduceScatter</strong></li>
 <li><strong>Broadcast</strong></li>
 </ul>
-<h3>AllGather</h3>
+<h3 id="allgather">AllGather</h3>
 <p>GPU 0：</p>
 <pre><code class="language-text">[A B]
 </code></pre>
@@ -879,7 +879,7 @@ GPU 1 → [A B C D]
 <blockquote class="markdown-blockquote">
 <p>大家把各自的数据收集起来，最后每个人都有完整数据。</p>
 </blockquote>
-<h3>AllReduce</h3>
+<h3 id="allreduce">AllReduce</h3>
 <p>GPU 0：</p>
 <pre><code class="language-text">[1,2,3]
 </code></pre>
@@ -893,7 +893,7 @@ GPU 1 → [A B C D]
 <pre><code class="language-text">[5,7,9]
 </code></pre>
 <hr class="markdown-hr">
-<h1>17. TP 为什么需要 NCCL？</h1>
+<h1 id="17-tp-为什么需要-nccl">17. TP 为什么需要 NCCL？</h1>
 <p>例如：</p>
 <pre><code class="language-text">GPU 0 → 局部计算结果 Y0
 
@@ -927,7 +927,7 @@ GPU 1
 <p><strong>Tensor Parallelism = 计算拆分 + GPU 并行 + 集合通信。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>18. Rank / World Size</h1>
+<h1 id="18-rank-world-size">18. Rank / World Size</h1>
 <p>分布式系统中经常看到：</p>
 <pre><code class="language-text">Rank 0
 Rank 1
@@ -941,7 +941,7 @@ Rank 1 → GPU 1
 </code></pre>
 <p>表示总共有两个参与分布式计算的进程 / Rank。</p>
 <hr class="markdown-hr">
-<h1>19. 为什么两张 GPU 不一定等于两倍速度？</h1>
+<h1 id="19-为什么两张-gpu-不一定等于两倍速度">19. 为什么两张 GPU 不一定等于两倍速度？</h1>
 <p>因为存在通信成本。</p>
 <p>例如：</p>
 <pre><code class="language-text">计算：10ms
@@ -971,7 +971,7 @@ Rank 1 → GPU 1
 </code></pre>
 <p>实际多卡性能。</p>
 <hr class="markdown-hr">
-<h1>20. vLLM 中的 TP</h1>
+<h1 id="20-vllm-中的-tp">20. vLLM 中的 TP</h1>
 <p>如果目标是正式部署 LLM 推理，可以使用 <strong>vLLM</strong>。</p>
 <p>典型思路：</p>
 <pre><code class="language-bash">vllm serve your-model \
@@ -1008,7 +1008,7 @@ NCCL
 </code></pre>
 <p>等组件完成。</p>
 <hr class="markdown-hr">
-<h1>21. Transformers 中的 device_map</h1>
+<h1 id="21-transformers-中的-device_map">21. Transformers 中的 device_map</h1>
 <p>如果只是做开发、测试或简单的大模型加载，可以使用：</p>
 <pre><code class="language-python">model = AutoModelForCausalLM.from_pretrained(
     model_name,
@@ -1029,7 +1029,7 @@ NCCL
 </blockquote>
 <p>二者不要混为一谈。</p>
 <hr class="markdown-hr">
-<h1>22. 70B INT4 + 2×40G 的完整理解</h1>
+<h1 id="22-70b-int4-2×40g-的完整理解">22. 70B INT4 + 2×40G 的完整理解</h1>
 <p>假设：</p>
 <pre><code class="language-text">GPU 0：40GB
 GPU 1：40GB
@@ -1066,7 +1066,7 @@ Quantization：INT4
 <p><strong>模型被拆分并分布在两张 GPU 上。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>23. KV Cache：为什么模型权重不是全部显存？</h1>
+<h1 id="23-kv-cache为什么模型权重不是全部显存">23. KV Cache：为什么模型权重不是全部显存？</h1>
 <p>LLM 推理还需要：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>KV Cache</strong></p>
@@ -1105,7 +1105,7 @@ Batch Size ↑
 <pre><code class="language-text">40GB GPU 一定可以无限上下文 + 高并发运行。
 </code></pre>
 <hr class="markdown-hr">
-<h1>24. 一次 Token 生成时发生了什么？</h1>
+<h1 id="24-一次-token-生成时发生了什么">24. 一次 Token 生成时发生了什么？</h1>
 <p>可以用一个简化流程理解：</p>
 <pre><code class="language-text">用户请求
    ↓
@@ -1148,7 +1148,7 @@ Token 3
 </code></pre>
 <p>不断重复推理过程。</p>
 <hr class="markdown-hr">
-<h1>25. 把整个知识体系串起来</h1>
+<h1 id="25-把整个知识体系串起来">25. 把整个知识体系串起来</h1>
 <p>现在可以形成一条完整的认知链：</p>
 <pre><code class="language-text">模型结构
    │
@@ -1206,7 +1206,7 @@ KV Cache
 最终影响吞吐量、延迟和并发
 </code></pre>
 <hr class="markdown-hr">
-<h1>26. 最重要的概念对照表</h1>
+<h1 id="26-最重要的概念对照表">26. 最重要的概念对照表</h1>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1300,7 +1300,7 @@ KV Cache
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h1>27. 最终形成一个工程视角</h1>
+<h1 id="27-最终形成一个工程视角">27. 最终形成一个工程视角</h1>
 <p>如果以后遇到：</p>
 <blockquote class="markdown-blockquote">
 <p>“70B 模型怎么部署？”</p>
@@ -1310,40 +1310,40 @@ KV Cache
 <p>“我的显卡多少 G？”</p>
 </blockquote>
 <p>而应该按照下面顺序思考：</p>
-<h3>第一步：模型是什么？</h3>
+<h3 id="第一步模型是什么">第一步：模型是什么？</h3>
 <pre><code class="language-text">Dense？
 MoE？
 70B 总参数？
 Active Parameters 多少？
 </code></pre>
-<h3>第二步：模型怎么存？</h3>
+<h3 id="第二步模型怎么存">第二步：模型怎么存？</h3>
 <pre><code class="language-text">FP16？
 BF16？
 INT8？
 INT4？
 NF4？
 </code></pre>
-<h3>第三步：模型权重占多少显存？</h3>
+<h3 id="第三步模型权重占多少显存">第三步：模型权重占多少显存？</h3>
 <pre><code class="language-text">Parameters × Bits / 8
 </code></pre>
 <p>再考虑额外量化开销。</p>
-<h3>第四步：推理还需要什么？</h3>
+<h3 id="第四步推理还需要什么">第四步：推理还需要什么？</h3>
 <pre><code class="language-text">KV Cache
 Activation
 Runtime
 Temporary Buffer
 </code></pre>
-<h3>第五步：单卡放不下怎么办？</h3>
+<h3 id="第五步单卡放不下怎么办">第五步：单卡放不下怎么办？</h3>
 <pre><code class="language-text">Model / Layer Parallel
 Tensor Parallel
 Pipeline Parallel
 </code></pre>
-<h3>第六步：多卡怎么通信？</h3>
+<h3 id="第六步多卡怎么通信">第六步：多卡怎么通信？</h3>
 <pre><code class="language-text">PCIe
 NVLink
 NCCL
 </code></pre>
-<h3>第七步：用什么框架？</h3>
+<h3 id="第七步用什么框架">第七步：用什么框架？</h3>
 <pre><code class="language-text">开发 / 测试：
 Transformers + Accelerate
 
@@ -1351,7 +1351,7 @@ Transformers + Accelerate
 vLLM + Tensor Parallel
 </code></pre>
 <hr class="markdown-hr">
-<h1>28. 对“两张 40G 跑 70B INT4”的最终结论</h1>
+<h1 id="28-对两张-40g-跑-70b-int4的最终结论">28. 对“两张 40G 跑 70B INT4”的最终结论</h1>
 <p>对于：</p>
 <pre><code class="language-text">2 × 40GB GPU
 70B INT4

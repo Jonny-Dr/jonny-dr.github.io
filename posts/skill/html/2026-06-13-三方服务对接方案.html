@@ -301,8 +301,8 @@
         
       </div>
       <div class="post-body">
-        <h1>统一封装三方服务调用</h1>
-<h3>一、核心思想</h3>
+        <h1 id="统一封装三方服务调用">统一封装三方服务调用</h1>
+<h3 id="一核心思想">一、核心思想</h3>
 <p>这套方案沿用「<strong>统一入口 + 两级路由 + 分层解耦 + 配置化对接</strong>」的设计内核，完美适配「单/多三方多接口、跨注册中心独立部署、前端不直连三方」的场景，核心逻辑可概括为5点：</p>
 <ol class="markdown-ordered-list">
 <li><strong>前端完全隔离</strong>：所有三方服务调用均由后端承接，前端仅调用业务接口，完全不感知三方地址、鉴权与接口规范。</li>
@@ -312,8 +312,8 @@
 <li><strong>跨注册中心兼容</strong>：不依赖统一服务发现，通过配置文件维护三方服务地址，采用HTTP直连调用，适配服务独立部署、分属不同注册中心的场景。</li>
 </ol>
 <hr class="markdown-hr">
-<h3>二、完整实现流程 + 对应代码</h3>
-<h4>1. 第一步：定义全局统一规范（契约层）</h4>
+<h3 id="二完整实现流程-对应代码">二、完整实现流程 + 对应代码</h3>
+<h4 id="1-第一步定义全局统一规范契约层">1. 第一步：定义全局统一规范（契约层）</h4>
 <p><strong>目的</strong>：约定所有三方调用的入参、出参、处理器接口标准，是整个统一调用体系的基础契约。</p>
 <pre><code class="language-java">// 1.1 通用请求对象：所有三方调用统一入参格式
 @Data
@@ -346,7 +346,7 @@ public interface ThirdPartyHandler {
     String getServiceType();
 }
 </code></pre>
-<h4>2. 第二步：搭建一级路由（全局统一调用入口）</h4>
+<h4 id="2-第二步搭建一级路由全局统一调用入口">2. 第二步：搭建一级路由（全局统一调用入口）</h4>
 <p><strong>目的</strong>：作为所有三方调用的唯一入口，负责一级路由分发、全局公共逻辑处理，对应原文的<code>KingdeeManagementServiceImpl</code>。</p>
 <pre><code class="language-java">@Slf4j
 @Service
@@ -397,7 +397,7 @@ public class ThirdPartyInvokeService {
     }
 }
 </code></pre>
-<h4>3. 第三步：搭建二级路由（单服务主处理器 + 子接口规范）</h4>
+<h4 id="3-第三步搭建二级路由单服务主处理器-子接口规范">3. 第三步：搭建二级路由（单服务主处理器 + 子接口规范）</h4>
 <p><strong>目的</strong>：针对单个三方服务（如大模型），实现内部二级路由，复用该服务的公共鉴权、请求头、异常处理逻辑。</p>
 <pre><code class="language-java">// 3.1 子操作处理器接口：大模型下所有子接口都实现该接口
 public interface LlmOperationHandler {
@@ -460,9 +460,9 @@ public class LlmHandler implements ThirdPartyHandler {
     }
 }
 </code></pre>
-<h4>4. 第四步：实现具体子接口处理器</h4>
+<h4 id="4-第四步实现具体子接口处理器">4. 第四步：实现具体子接口处理器</h4>
 <p><strong>目的</strong>：每个接口单独实现，仅负责自身的参数组装、接口调用、结果解析，逻辑完全独立。</p>
-<h5>示例1：对话聊天接口</h5>
+<h5 id="示例1对话聊天接口">示例1：对话聊天接口</h5>
 <pre><code class="language-java">@Service
 public class LlmChatOperation implements LlmOperationHandler {
 
@@ -500,7 +500,7 @@ public class LlmChatOperation implements LlmOperationHandler {
     }
 }
 </code></pre>
-<h5>示例2：模型构建接口</h5>
+<h5 id="示例2模型构建接口">示例2：模型构建接口</h5>
 <pre><code class="language-java">@Service
 public class LlmModelCreateOperation implements LlmOperationHandler {
 
@@ -535,7 +535,7 @@ public class LlmModelCreateOperation implements LlmOperationHandler {
     }
 }
 </code></pre>
-<h4>5. 第五步：配置化地址管理（跨注册中心核心）</h4>
+<h4 id="5-第五步配置化地址管理跨注册中心核心">5. 第五步：配置化地址管理（跨注册中心核心）</h4>
 <p><strong>目的</strong>：不依赖注册中心，通过配置文件维护所有三方服务的访问地址，支持独立部署。</p>
 <pre><code class="language-yaml"># application.yml 配置
 third-party:
@@ -557,7 +557,7 @@ public class RestTemplateConfig {
 }
 </code></pre>
 </blockquote>
-<h4>6. 第六步：业务层调用示例</h4>
+<h4 id="6-第六步业务层调用示例">6. 第六步：业务层调用示例</h4>
 <p><strong>目的</strong>：业务代码仅依赖统一入口，完全不感知三方对接细节。</p>
 <pre><code class="language-java">@Service
 public class AIService {
@@ -595,7 +595,7 @@ public class AIService {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>三、一次请求的完整调用链路</h3>
+<h3 id="三一次请求的完整调用链路">三、一次请求的完整调用链路</h3>
 <ol class="markdown-ordered-list">
 <li>前端调用业务接口 → 进入业务Service层</li>
 <li>业务Service组装参数，指定服务类型+操作类型，调用<code>ThirdPartyInvokeService.invoke()</code></li>

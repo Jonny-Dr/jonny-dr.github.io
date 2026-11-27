@@ -301,15 +301,15 @@
         
       </div>
       <div class="post-body">
-        <h1>深度学习完整流程</h1>
+        <h1 id="深度学习完整流程">深度学习完整流程</h1>
 <blockquote class="markdown-blockquote">
 <p>整体流程：<strong>数据处理 → 创建模型 → 模型训练 → 模型测试 → 部署模型</strong></p>
 </blockquote>
-<h2>1 数据处理</h2>
+<h2 id="1-数据处理">1 数据处理</h2>
 <blockquote class="markdown-blockquote">
 <p>不同类型数据处理方式不同：csv、excel、图片、语音、文本/token等。下面以csv表格数据为例。</p>
 </blockquote>
-<h3>1.1 CSV数据处理步骤</h3>
+<h3 id="11-csv数据处理步骤">1.1 CSV数据处理步骤</h3>
 <ol class="markdown-ordered-list">
 <li><p><strong>读取源文件，分离特征数据与目标标签数据</strong></p>
 <ul class="markdown-list">
@@ -357,13 +357,13 @@ x_test = scaler.transform(x_test)
 <ol start="5">
 <li><strong>获取业务维度信息</strong><br>获取特征数量、输出目标类别数量，为后续搭建神经网络层提供参数。</li>
 </ol>
-<h3>1.2 其他类型数据简单说明</h3>
+<h3 id="12-其他类型数据简单说明">1.2 其他类型数据简单说明</h3>
 <ul class="markdown-list">
 <li>图片：读取图片、resize尺寸、归一化像素、数据增强、转为张量</li>
 <li>文本：分词、token编码、padding补齐序列长度</li>
 <li>语音：音频读取、提取梅尔频谱等特征，转为张量</li>
 </ul>
-<h3>1.3 代码样例</h3>
+<h3 id="13-代码样例">1.3 代码样例</h3>
 <blockquote class="markdown-blockquote">
 <p>代码样例，以csv文件为例。</p>
 </blockquote>
@@ -414,7 +414,7 @@ x_test = scaler.transform(x_test)
     # 5- 返回数据集
     return train_dataset,test_dataset,features,targets
 </code></pre>
-<h2>2 创建模型（PyTorch自定义网络）</h2>
+<h2 id="2-创建模型pytorch自定义网络">2 创建模型（PyTorch自定义网络）</h2>
 <blockquote class="markdown-blockquote">
 <p>基于<code>torch.nn.Module</code>自定义神经网络</p>
 </blockquote>
@@ -424,7 +424,7 @@ x_test = scaler.transform(x_test)
 <li>在构造函数内部定义网络各层（全连接层、Dropout层等）</li>
 <li>实现<code>forward()</code>前向传播函数：定义数据流动逻辑，包含加权求和、非线性激活函数、dropout、输出层激活（softmax）</li>
 </ol>
-<h3>关键要点</h3>
+<h3 id="关键要点">关键要点</h3>
 <ul class="markdown-list">
 <li><strong>激活函数</strong>：根据任务选择，如ReLU、Sigmoid、Tanh</li>
 <li><strong>Dropout</strong>：神经元失活，例如dropout(0.2)，随机让20%神经元失效，抑制过拟合，避免模型过度依赖少数神经元</li>
@@ -458,7 +458,7 @@ class PhoneAnnModel(nn.Module):
 
         return x
 </code></pre>
-<h2>3 模型训练完整流程</h2>
+<h2 id="3-模型训练完整流程">3 模型训练完整流程</h2>
 <ol class="markdown-ordered-list">
 <li><strong>设备判断：优先使用GPU加速</strong><ul class="markdown-list">
 <li>判断cuda是否可用，将模型、数据移动到GPU设备。</li>
@@ -565,7 +565,7 @@ class PhoneAnnModel(nn.Module):
     # 保存训练好的模型
     torch.save(model.state_dict(),&quot;model/phone_ann.pt&quot;)
 </code></pre>
-<h2>4 模型测试流程</h2>
+<h2 id="4-模型测试流程">4 模型测试流程</h2>
 <blockquote class="markdown-blockquote">
 <p>测试阶段不更新权重，只做推理评估模型效果</p>
 </blockquote>
@@ -610,7 +610,7 @@ class PhoneAnnModel(nn.Module):
     accuracy = correct_count / len(test_dataset)
     print(&quot;预测准确率：&quot;,accuracy)
 </code></pre>
-<h2>5 模型部署（后续补充）</h2>
+<h2 id="5-模型部署后续补充">5 模型部署（后续补充）</h2>
 <blockquote class="markdown-blockquote">
 <p>后续进行补充，此处简单说明</p>
 </blockquote>
@@ -620,7 +620,7 @@ class PhoneAnnModel(nn.Module):
 <li>封装服务：封装成接口API，供业务系统调用</li>
 <li>性能优化：模型量化、剪枝，提升推理速度，降低资源占用</li>
 </ol>
-<h2>6 常见踩坑总结</h2>
+<h2 id="6-常见踩坑总结">6 常见踩坑总结</h2>
 <ol class="markdown-ordered-list">
 <li>标准化：<strong>测试集不能fit</strong>，只能transform，防止数据泄露</li>
 <li>数据不均衡：划分数据集要加<code>stratify</code>分层采样</li>

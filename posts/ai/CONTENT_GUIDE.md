@@ -1,6 +1,6 @@
 # AI 文章分类规范
 
-文章继续放在 `posts/ai/md/`，文件名使用 `YYYY-MM-DD-标题.md`，图片保留现有路径。
+文章继续放在 `posts/ai/md/`，文件名使用 `YYYY-MM-DD-标题.md`，图片保留现有路径。系列文章可以集中放在 `posts/ai/md/<系列名>/` 子目录，详情页会镜像生成到 `posts/ai/html/<系列名>/`，栏目、分类页和首页仍会自动收录；系列内互相链接直接写 `xxx.md` 即可。不要为分类新建子目录，分类只用 `category` 字段表达。
 
 每篇文章选择一个 `category` 主分类，并填写 `tags`、`title`、`date` 和 `excerpt`。`categories` 旧字段可以保留；页面优先展示 `category`。
 

@@ -301,12 +301,12 @@
         
       </div>
       <div class="post-body">
-        <h1>Java 内存模型（JMM）完全解读</h1>
+        <h1 id="java-内存模型jmm完全解读">Java 内存模型（JMM）完全解读</h1>
 <blockquote class="markdown-blockquote">
 <p>从「为什么需要 JMM」到「8 大原子操作」，再到 volatile / synchronized / final 的内存语义，一次讲透。<br>主线：<strong>可见性 · 有序性 · 原子性</strong> —— 这三座大山，就是 JMM 全部规则存在的理由。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>序章：先破除三个最流行的误解</h2>
+<h2 id="序章先破除三个最流行的误解">序章：先破除三个最流行的误解</h2>
 <p>在展开之前，必须先拆掉三堵墙，否则后面全是白听。</p>
 <table class="markdown-table">
 <thead>
@@ -332,9 +332,9 @@
 <p><strong>一句话定性：JMM 是 Java 语言级别的「内存可见性与顺序」规范，它屏蔽硬件差异，告诉程序员&quot;什么情况下一个线程的写，一定能被另一个线程看到&quot;。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>第一章：JMM 因何而生 —— 并发的三大源头问题</h2>
+<h2 id="第一章jmm-因何而生-并发的三大源头问题">第一章：JMM 因何而生 —— 并发的三大源头问题</h2>
 <p>JMM 不是拍脑袋想出来的，它是被三个硬件/编译器层面的&quot;优化原罪&quot;逼出来的。</p>
-<h3>1.1 源头一：CPU 缓存 → 可见性问题</h3>
+<h3 id="11-源头一cpu-缓存-→-可见性问题">1.1 源头一：CPU 缓存 → 可见性问题</h3>
 <p>现代 CPU 的速度和内存条的速度差了两个数量级。为了填补这个鸿沟，硬件引入了多级缓存：</p>
 <pre><code class="language-plaintext">CPU 核心 → L1 缓存 → L2 缓存 → L3 缓存（多核共享） → 主内存
             ↑ 每核私有                        ↑ 所有核共享
@@ -349,7 +349,7 @@ System.out.println(&quot;B 结束&quot;);     // 可能永远执行不到
 // 线程 A（1 秒后）
 running = false;                  // B 可能永远看不到！
 </code></pre>
-<h3>1.2 源头二：重排序 → 有序性问题</h3>
+<h3 id="12-源头二重排序-→-有序性问题">1.2 源头二：重排序 → 有序性问题</h3>
 <p>为了跑得更快，至少有三层角色会<strong>打乱你写的代码顺序</strong>：</p>
 <table class="markdown-table">
 <thead>
@@ -376,7 +376,7 @@ running = false;                  // B 可能永远看不到！
 </tr>
 </tbody></table>
 <p><strong>后果</strong>：代码写的是 <code>a = 1; flag = true;</code>，另一个线程可能先看到 <code>flag == true</code>，再看到 <code>a == 1</code>（甚至看不到）。这就是<strong>有序性问题</strong>。</p>
-<h3>1.3 源头三：线程切换 + 非原子操作 → 原子性问题</h3>
+<h3 id="13-源头三线程切换-非原子操作-→-原子性问题">1.3 源头三：线程切换 + 非原子操作 → 原子性问题</h3>
 <p>即使看起来天经地义的一行 <code>i++</code>，在字节码层面都是<strong>三步</strong>：</p>
 <pre><code class="language-plaintext">1. 读取 i 的值到操作数栈        （read + load + use）
 2. 加 1                        （CPU 计算）
@@ -387,8 +387,8 @@ running = false;                  // B 可能永远看不到！
 <p><strong>可见性、有序性、原子性 —— 这&quot;并发三座大山&quot;就是 JMM 要解决的问题。</strong> 记住这条主线，后面所有规则都围绕它们展开。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>第二章：JMM 的抽象世界 —— 主内存与工作内存</h2>
-<h3>2.1 抽象结构全景</h3>
+<h2 id="第二章jmm-的抽象世界-主内存与工作内存">第二章：JMM 的抽象世界 —— 主内存与工作内存</h2>
+<h3 id="21-抽象结构全景">2.1 抽象结构全景</h3>
 <pre><code class="language-plaintext">   ┌──────────────────────┐              ┌──────────────────────┐
    │      线程 A           │              │      线程 B           │
    │  ┌────────────────┐  │              │  ┌────────────────┐  │
@@ -407,7 +407,7 @@ running = false;                  // B 可能永远看不到！
    │            共享变量：x, y, sharedObj ...                     │
    └────────────────────────────────────────────────────────────┘
 </code></pre>
-<h3>2.2 两条铁律</h3>
+<h3 id="22-两条铁律">2.2 两条铁律</h3>
 <ol class="markdown-ordered-list">
 <li><strong>线程不能直接读写主内存</strong>，所有操作必须经过自己的工作内存：先拷贝副本 → 操作副本 → 再刷回。</li>
 <li><strong>工作内存之间完全隔离</strong>，线程 A 看不到线程 B 的工作内存。线程间通信<strong>只能</strong>通过主内存这个&quot;中转站&quot;。</li>
@@ -415,7 +415,7 @@ running = false;                  // B 可能永远看不到！
 <blockquote class="markdown-blockquote">
 <p>⚠️ <strong>关键澄清：工作内存是抽象概念</strong>，它实际对应 CPU 寄存器 + L1/L2 缓存 + 写缓冲区的一个<strong>逻辑合集</strong>。不要在硬件里找&quot;哪个盒子是工作内存&quot;。</p>
 </blockquote>
-<h3>2.3 哪些变量住在主内存（重点）</h3>
+<h3 id="23-哪些变量住在主内存重点">2.3 哪些变量住在主内存（重点）</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -437,7 +437,7 @@ running = false;                  // B 可能永远看不到！
 </tr>
 </tbody></table>
 <p><strong>这就是为什么局部变量永远不会有线程安全问题</strong> —— 它压根不在共享内存里，每个线程自己栈里一份。</p>
-<h3>2.4 八大原子操作：主内存与工作内存的唯一交互方式</h3>
+<h3 id="24-八大原子操作主内存与工作内存的唯一交互方式">2.4 八大原子操作：主内存与工作内存的唯一交互方式</h3>
 <p>主内存与工作内存之间，只能靠这 8 个不可分割的操作交互：</p>
 <table class="markdown-table">
 <thead>
@@ -497,7 +497,7 @@ running = false;                  // B 可能永远看不到！
 <td>同上</td>
 </tr>
 </tbody></table>
-<h4>🔒 锁相关（synchronized 使用，volatile 不涉及）</h4>
+<h4 id="🔒-锁相关synchronized-使用volatile-不涉及">🔒 锁相关（synchronized 使用，volatile 不涉及）</h4>
 <p><strong><code>lock</code>（主内存）</strong>：锁定主内存变量，标记为当前线程独占。</p>
 <blockquote class="markdown-blockquote">
 <p>约束：加锁后<strong>清空</strong>当前线程工作内存中该变量的副本，使用变量前必须重新 <code>load</code>。</p>
@@ -510,7 +510,7 @@ running = false;                  // B 可能永远看不到！
 <li><code>write</code> 完成之后才能解锁</li>
 </ul>
 </blockquote>
-<h4>📥 读取链路：主内存 → 工作内存 → CPU（read → load → use）</h4>
+<h4 id="📥-读取链路主内存-→-工作内存-→-cpuread-→-load-→-use">📥 读取链路：主内存 → 工作内存 → CPU（read → load → use）</h4>
 <ul class="markdown-list">
 <li><p><strong><code>read</code>（主内存）</strong>：从主内存读取变量值，传递给工作内存。</p>
 <blockquote class="markdown-blockquote">
@@ -522,7 +522,7 @@ running = false;                  // B 可能永远看不到！
 <li><p><strong><code>use</code>（工作内存）</strong>：将工作内存变量的值传递给 CPU 执行引擎，用于计算。</p>
 </li>
 </ul>
-<h4>📤 写入链路：CPU → 工作内存 → 主内存（assign → store → write）</h4>
+<h4 id="📤-写入链路cpu-→-工作内存-→-主内存assign-→-store-→-write">📤 写入链路：CPU → 工作内存 → 主内存（assign → store → write）</h4>
 <ul class="markdown-list">
 <li><p><strong><code>assign</code>（工作内存）</strong>：CPU 计算完成，将结果写回工作内存变量副本。</p>
 <blockquote class="markdown-blockquote">
@@ -537,7 +537,7 @@ running = false;                  // B 可能永远看不到！
 <li><p><strong><code>write</code>（主内存）</strong>：将 store 传递的值，写入主内存共享变量。</p>
 </li>
 </ul>
-<h3>2.5 三条完整数据流（记忆主干）</h3>
+<h3 id="25-三条完整数据流记忆主干">2.5 三条完整数据流（记忆主干）</h3>
 <p><strong>① 读链路：主内存 → 线程 CPU</strong><br><code>read</code>（读主存）→ <code>load</code>（加载到工作内存）→ <code>use</code>（交给 CPU 运算）</p>
 <blockquote class="markdown-blockquote">
 <p>read 与 load 必须成对连续执行</p>
@@ -550,7 +550,7 @@ running = false;                  // B 可能永远看不到！
 <blockquote class="markdown-blockquote">
 <p>unlock 前必须完成 write，保证修改对其他线程可见</p>
 </blockquote>
-<h3>2.6 约束规则汇总</h3>
+<h3 id="26-约束规则汇总">2.6 约束规则汇总</h3>
 <ol class="markdown-ordered-list">
 <li><code>lock</code> 与 <code>unlock</code> 成对：加锁必解锁，解锁前必须加锁</li>
 <li><code>lock</code> 后清空工作内存副本，使用变量前必须重新 <code>load</code></li>
@@ -565,8 +565,8 @@ running = false;                  // B 可能永远看不到！
 <p>📌 <strong>注</strong>：8 个原子操作是 JMM 的<strong>经典教学表述</strong>（源自 JSR-133 之前的定义方式）。JSR-133 之后，JMM 的正式定义改用 <strong>happens-before 规则</strong>（第四章）描述，8 个操作退化为&quot;帮助理解&quot;的模型。但要知道它和 happens-before 是<strong>同一件事的两种说法</strong>：8 个操作描述&quot;数据怎么搬&quot;，happens-before 描述&quot;结果什么时候可见&quot;。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>第三章：重排序 —— JMM 的头号对手</h2>
-<h3>3.1 数据依赖性</h3>
+<h2 id="第三章重排序-jmm-的头号对手">第三章：重排序 —— JMM 的头号对手</h2>
+<h3 id="31-数据依赖性">3.1 数据依赖性</h3>
 <p>如果两个操作访问<strong>同一个变量</strong>，且其中<strong>至少一个是写操作</strong>，那它们之间有数据依赖。编译器和 CPU <strong>不会</strong>重排有数据依赖的操作（否则单线程语义会被破坏）。</p>
 <pre><code class="language-java">a = 1;  b = a;   // 写后读（RAW）：不能重排
 a = 1;  a = 2;   // 写后写（WAW）：不能重排
@@ -578,13 +578,13 @@ int b = 2;        // ② ← 与 ① 无依赖，可重排
 boolean f = true; // ③ ← 与 ①② 无依赖，可重排
 </code></pre>
 <p>单线程里这无所谓，但<strong>多线程里，另一个线程可能正在观察这些操作的顺序</strong> —— 灾难就此产生。</p>
-<h3>3.2 as-if-serial 语义</h3>
+<h3 id="32-as-if-serial-语义">3.2 as-if-serial 语义</h3>
 <p>这是给<strong>单线程</strong>的承诺：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>不管编译器和 CPU 怎么重排序，单线程程序的执行结果不能被改变。</strong></p>
 </blockquote>
 <p>所以你在单线程里永远察觉不到重排序。但也正因为 as-if-serial <strong>只保护单线程</strong>，多线程下它是失效的 —— 这正是 JMM 必须额外提供 happens-before 的原因。</p>
-<h3>3.3 重排序如何在多线程下&quot;犯罪&quot;</h3>
+<h3 id="33-重排序如何在多线程下-犯罪">3.3 重排序如何在多线程下&quot;犯罪&quot;</h3>
 <pre><code class="language-java">// 线程 A
 a = 1;          // ①
 flag = true;    // ②
@@ -596,9 +596,9 @@ if (flag) {        // ③ 读到 true
 </code></pre>
 <p>①②无数据依赖 → 可能被重排成 ②① → 线程 B 在 ③ 看到 <code>flag=true</code>，但 ④ 读 <code>a</code> 时 ① 还没执行，拿到 0。<strong>这就是有序性问题的现场。</strong></p>
 <hr class="markdown-hr">
-<h2>第四章：happens-before —— JMM 的灵魂</h2>
+<h2 id="第四章happens-before-jmm-的灵魂">第四章：happens-before —— JMM 的灵魂</h2>
 <p>这是 JMM 中最重要、也最容易被误读的概念。</p>
-<h3>4.1 定义（务必咬文嚼字）</h3>
+<h3 id="41-定义务必咬文嚼字">4.1 定义（务必咬文嚼字）</h3>
 <blockquote class="markdown-blockquote">
 <p><strong>如果操作 A happens-before 操作 B，那么 A 的执行结果必须对 B 可见，且 A 的执行顺序排在 B 之前。</strong></p>
 </blockquote>
@@ -608,7 +608,7 @@ if (flag) {        // ③ 读到 true
 <li>它是 JMM 对<strong>程序员的承诺</strong>：你只要能推导出 A hb B，JVM 就担保 B 能看到 A 的结果，<strong>不管底层怎么重排序</strong>。</li>
 <li>它是<strong>可以传递</strong>的：A hb B，B hb C ⟹ A hb C。</li>
 </ol>
-<h3>4.2 happens-before 八条规则</h3>
+<h3 id="42-happens-before-八条规则">4.2 happens-before 八条规则</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -667,7 +667,7 @@ if (flag) {        // ③ 读到 true
 <td>把上面所有规则串起来的胶水</td>
 </tr>
 </tbody></table>
-<h3>4.3 用 happens-before 修复 3.3 的&quot;犯罪现场&quot;</h3>
+<h3 id="43-用-happens-before-修复-33-的-犯罪现场">4.3 用 happens-before 修复 3.3 的&quot;犯罪现场&quot;</h3>
 <p>只要把 <code>flag</code> 声明为 <code>volatile</code>：</p>
 <pre><code class="language-java">volatile boolean flag = false;
 int a = 0;
@@ -689,7 +689,7 @@ if (flag) {        // ③ volatile 读
 <li>⟹ <strong>① hb ④</strong>（规则 8：传递性）</li>
 </ul>
 <p>所以 <code>a=1</code> 一定对 ④ 可见。同时 volatile 还会<strong>禁止</strong> ① 和 ② 的重排序（见第五章），双保险。</p>
-<h3>4.4 JMM 的设计智慧（重点）</h3>
+<h3 id="44-jmm-的设计智慧重点">4.4 JMM 的设计智慧（重点）</h3>
 <p>JMM 采取了非常聪明的<strong>双层策略</strong>：</p>
 <ul class="markdown-list">
 <li><strong>对程序员（上层）</strong>：用 happens-before 给出强承诺 —— 只要能推导出 hb 关系，结果就正确。程序员不需要懂内存屏障。</li>
@@ -697,8 +697,8 @@ if (flag) {        // ③ volatile 读
 </ul>
 <p>这就是为什么 Java 既能保证正确性，又能保持高性能。JMM 追求的不是&quot;禁止一切优化&quot;，而是&quot;<strong>在不改变程序执行结果的前提下，尽可能放开对编译器和处理器的限制</strong>&quot;。</p>
 <hr class="markdown-hr">
-<h2>第五章：volatile 深度解剖</h2>
-<h3>5.1 volatile 在这套模型中的位置</h3>
+<h2 id="第五章volatile-深度解剖">第五章：volatile 深度解剖</h2>
+<h3 id="51-volatile-在这套模型中的位置">5.1 volatile 在这套模型中的位置</h3>
 <p>回到八大原子操作的视角：<strong>volatile 不使用 lock/unlock，它是对 read/load/use/assign/store/write 这 6 个操作的&quot;指令重排与时机&quot;做限制。</strong></p>
 <table class="markdown-table">
 <thead>
@@ -720,7 +720,7 @@ if (flag) {        // ③ volatile 读
 <td>❌ 没有 <code>lock</code>/<code>unlock</code>，无法保证复合操作（如 <code>i++</code>）原子性</td>
 </tr>
 </tbody></table>
-<h3>5.2 可见性的实现</h3>
+<h3 id="52-可见性的实现">5.2 可见性的实现</h3>
 <ul class="markdown-list">
 <li><strong>写</strong>一个 volatile 变量：JMM 强制把该线程工作内存里的<strong>所有共享变量副本</strong>立刻 <code>store + write</code> 刷回主内存；</li>
 <li><strong>读</strong>一个 volatile 变量：JMM 强制该线程<strong>重新 <code>read + load</code></strong> 主内存最新值，丢弃工作内存里的旧副本。</li>
@@ -728,7 +728,7 @@ if (flag) {        // ③ volatile 读
 <blockquote class="markdown-blockquote">
 <p>注意是&quot;所有共享变量&quot;，不只是 volatile 那个 —— 这也是 4.3 里普通变量 <code>a</code> 能被看到的深层原因之一。</p>
 </blockquote>
-<h3>5.3 禁止重排序：内存屏障（Memory Barrier）</h3>
+<h3 id="53-禁止重排序内存屏障memory-barrier">5.3 禁止重排序：内存屏障（Memory Barrier）</h3>
 <p>JMM 定义了 4 种屏障，插在 volatile 读写的前后：</p>
 <table class="markdown-table">
 <thead>
@@ -770,7 +770,7 @@ volatile 读操作：
 <li>触发 CPU 缓存一致性协议（MESI），把修改<strong>立即写回主内存</strong>，并<strong>失效其他 CPU 的缓存行</strong>；</li>
 <li>充当内存屏障，阻止前后指令重排。</li>
 </ol>
-<h3>5.4 为什么 volatile 不保证原子性（重点）</h3>
+<h3 id="54-为什么-volatile-不保证原子性重点">5.4 为什么 volatile 不保证原子性（重点）</h3>
 <p>因为它<strong>缺少 lock/unlock</strong>。看 <code>i++</code> 的拆解：</p>
 <pre><code class="language-java">volatile int i = 0;   // 加 volatile 也没用
 
@@ -787,7 +787,7 @@ volatile 读操作：
 <blockquote class="markdown-blockquote">
 <p>要原子性，请用 <code>synchronized</code>、<code>Lock</code>，或 <code>AtomicInteger</code>（CAS）。</p>
 </blockquote>
-<h3>5.5 volatile 的正确使用场景</h3>
+<h3 id="55-volatile-的正确使用场景">5.5 volatile 的正确使用场景</h3>
 <p>✅ <strong>状态标志位</strong>（最经典）</p>
 <pre><code class="language-java">volatile boolean shutdown = false;
 void shutdown() { shutdown = true; }
@@ -799,7 +799,7 @@ void doWork()   { while (!shutdown) { /* ... */ } }
 void init() { config = new Config(...); }   // 安全发布给其他线程
 </code></pre>
 <p>❌ <strong>不适合</strong>：<code>i++</code> 类复合操作、依赖多个变量的不变式（volatile 救不了 <code>lower &lt; upper</code> 这种跨变量约束）。</p>
-<h3>5.6 重点王炸：DCL 单例为什么必须加 volatile</h3>
+<h3 id="56-重点王炸dcl-单例为什么必须加-volatile">5.6 重点王炸：DCL 单例为什么必须加 volatile</h3>
 <pre><code class="language-java">public class Singleton {
     private static volatile Singleton instance;   // ← 这个 volatile 不能省！
 
@@ -824,8 +824,8 @@ void init() { config = new Config(...); }   // 安全发布给其他线程
 <p>于是：线程 A 执行到 ③（引用已赋值，但对象还没初始化），线程 B 此时调用 <code>getInstance()</code>，第一次检查发现 <code>instance != null</code>，<strong>直接返回一个尚未初始化的半成品对象</strong> → 崩溃或行为异常。</p>
 <p><strong>加上 volatile 后</strong>：<code>StoreStore</code> 屏障禁止&quot;对象初始化（普通写）&quot;被重排到&quot;volatile 写（引用赋值）&quot;之后，1→2→3 的顺序被锁死。</p>
 <hr class="markdown-hr">
-<h2>第六章：锁（synchronized）的内存语义</h2>
-<h3>6.1 synchronized 的三重保证</h3>
+<h2 id="第六章锁synchronized的内存语义">第六章：锁（synchronized）的内存语义</h2>
+<h3 id="61-synchronized-的三重保证">6.1 synchronized 的三重保证</h3>
 <p><code>synchronized</code> 是 JMM 里唯一能<strong>同时</strong>保证三性的原生机制：</p>
 <table class="markdown-table">
 <thead>
@@ -847,7 +847,7 @@ void init() { config = new Config(...); }   // 安全发布给其他线程
 <td>一个变量同一时刻只允许一个线程 <code>lock</code>，相当于把并发执行&quot;拉直&quot;成串行，天然有序</td>
 </tr>
 </tbody></table>
-<h3>6.2 锁的内存语义 ≡ volatile 的内存语义（重点）</h3>
+<h3 id="62-锁的内存语义-≡-volatile-的内存语义重点">6.2 锁的内存语义 ≡ volatile 的内存语义（重点）</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -876,9 +876,9 @@ void init() { config = new Config(...); }   // 安全发布给其他线程
 <p><code>ReentrantLock</code> 这类 AQS 实现的锁，其内存语义正是靠内部一个 <code>volatile int state</code> 达成的 —— <strong>用 volatile 的 happens-before 撑起了锁的可见性</strong>。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>第七章：final 字段的内存语义</h2>
+<h2 id="第七章final-字段的内存语义">第七章：final 字段的内存语义</h2>
 <p><code>final</code> 不只是&quot;不可改&quot;，它在 JMM 里也有<strong>明确的重排序规则</strong>，保证你拿到 final 字段时一定是正确初始化的值。</p>
-<h3>7.1 两条规则</h3>
+<h3 id="71-两条规则">7.1 两条规则</h3>
 <p><strong>规则一（写 final 域）</strong>：在构造函数里对一个 final 域的写入，与随后把这个被构造对象的引用赋值给一个引用变量，<strong>这两个操作不能重排序</strong>。</p>
 <pre><code class="language-java">class Holder {
     final int x;
@@ -897,7 +897,7 @@ void init() { config = new Config(...); }   // 安全发布给其他线程
 </code></pre>
 <p>① 不会被重排到 ③ 之后 ⟹ 其他线程只要看到 <code>obj != null</code>，<strong>保证读到 <code>x == 1</code></strong>。<br>但 ②（普通域 y）可能被重排到 ③ 之后 ⟹ 其他线程<strong>可能读到 <code>y == 0</code></strong>。</p>
 <p><strong>规则二（读 final 域）</strong>：初次读一个含 final 域对象的<strong>引用</strong>，与随后初次读这个 <strong>final 域</strong>，这两个操作不能重排序。</p>
-<h3>7.2 ⚠️ 逃逸陷阱：final 也救不了 this 逃逸</h3>
+<h3 id="72-⚠️-逃逸陷阱final-也救不了-this-逃逸">7.2 ⚠️ 逃逸陷阱：final 也救不了 this 逃逸</h3>
 <pre><code class="language-java">class Holder {
     final int x;
     static Holder obj;
@@ -913,7 +913,7 @@ void init() { config = new Config(...); }   // 安全发布给其他线程
 <p>这也解释了为什么 DCL 单例的引用赋值不能夹在构造逻辑中间。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>第八章：三大特性的终极保障总表</h2>
+<h2 id="第八章三大特性的终极保障总表">第八章：三大特性的终极保障总表</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -946,7 +946,7 @@ void init() { config = new Config(...); }   // 安全发布给其他线程
 <p><strong>一句话对照：volatile 管可见 + 有序，不管原子；synchronized 三样全管；final 管安全发布的可见性。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>第九章：问题汇总</h2>
+<h2 id="第九章问题汇总">第九章：问题汇总</h2>
 <p><strong>Q：volatile 能替代 synchronized 吗？</strong></p>
 <blockquote class="markdown-blockquote">
 <p>不能。volatile 不保证原子性。只有在&quot;一个线程写、多个线程读&quot;的<strong>纯标志位 / 状态发布</strong>场景下，volatile 才是 synchronized 的轻量替代品。一旦涉及复合操作（<code>i++</code>）或多个变量的不变式，必须用锁。</p>
@@ -964,7 +964,7 @@ void init() { config = new Config(...); }   // 安全发布给其他线程
 <p><strong>JMM 是一套围绕&quot;可见性、有序性、原子性&quot;建立的线程通信规范：它把内存抽象成主内存与工作内存，用八大原子操作描述交互，用 happens-before 向程序员承诺可见性与顺序，同时尽可能放开对编译器和 CPU 的重排序限制以换取性能。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>附：一页纸记忆卡片</h2>
+<h2 id="附一页纸记忆卡片">附：一页纸记忆卡片</h2>
 <p><strong>八大原子操作口诀</strong></p>
 <blockquote class="markdown-blockquote">
 <p>锁：lock 清副本，unlock 要写完；<br>读：read-load-use，成对不能断；<br>写：assign-store-write，顺序不能乱；<br>volatile：不保原子，可见、禁重排。</p>

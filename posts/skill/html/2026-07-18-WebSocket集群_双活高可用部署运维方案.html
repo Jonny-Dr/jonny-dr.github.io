@@ -301,10 +301,10 @@
         
       </div>
       <div class="post-body">
-        <h1>WebSocket 集群/双活高可用部署运维方案</h1>
-<h2>一、方案整体概述</h2>
+        <h1 id="websocket-集群双活高可用部署运维方案">WebSocket 集群/双活高可用部署运维方案</h1>
+<h2 id="一方案整体概述">一、方案整体概述</h2>
 <p><em><strong>核心思路：Redis映射 + RocketMQ精准分发</strong></em></p>
-<h3>1.1 解决的核心问题</h3>
+<h3 id="11-解决的核心问题">1.1 解决的核心问题</h3>
 <p>针对Java WebSocket单机本地SessionMap集群/双活失效问题，彻底解决两大核心痛点：</p>
 <ul class="markdown-list">
 <li><p><strong>集群路由错乱</strong>：网关轮询负载均衡导致用户握手、消息请求落在不同节点，本地无连接、重复建连、资源浪费</p>
@@ -314,7 +314,7 @@
 <li><p><strong>无故障转移能力</strong>：单节点宕机，用户连接全部断开、消息中断，不支持双活容灾</p>
 </li>
 </ul>
-<h3>1.2 核心架构选型</h3>
+<h3 id="12-核心架构选型">1.2 核心架构选型</h3>
 <p>采用<strong>Redis全局连接映射 + RocketMQ精准消息分发 + 无粘性路由（兼容弹性扩容）+ 前端自愈重连</strong> 生产级架构，摒弃传统Nginx粘性路由的短板，支持节点弹性扩缩容、双机房双活、故障自动转移。</p>
 <ul class="markdown-list">
 <li><p><strong>Redis</strong>：存储用户长连接全局映射、会话元数据、离线消息缓存，实现全集群会话共享</p>
@@ -326,7 +326,7 @@
 <li><p><strong>网关</strong>：普通轮询/随机负载均衡，无需粘性会话，支持无感扩容</p>
 </li>
 </ul>
-<h3>1.3 架构优势（对比传统方案）</h3>
+<h3 id="13-架构优势对比传统方案">1.3 架构优势（对比传统方案）</h3>
 <ul class="markdown-list">
 <li><p>无网关粘性绑定，支持集群<strong>无感扩容、缩容</strong>，不会出现负载不均</p>
 </li>
@@ -337,10 +337,10 @@
 <li><p>彻底解决重复建连、资源占用、消息错峰问题</p>
 </li>
 </ul>
-<h2>二、整体架构流程图</h2>
-<h3>2.1 核心架构层级</h3>
+<h2 id="二整体架构流程图">二、整体架构流程图</h2>
+<h3 id="21-核心架构层级">2.1 核心架构层级</h3>
 <p>客户端 → Nginx负载 → 网关（轮询路由）→ WebSocket业务集群（多节点）→ Redis（会话映射）+ RocketMQ（消息调度）</p>
-<h3>2.2 核心流程拆解</h3>
+<h3 id="22-核心流程拆解">2.2 核心流程拆解</h3>
 <ol class="markdown-ordered-list">
 <li><p><strong>建连阶段</strong>：客户端握手请求经网关路由至任意业务节点，节点完成WebSocket握手后，将「用户ID-所在节点ID-会话信息」写入Redis全局映射</p>
 </li>
@@ -349,9 +349,9 @@
 <li><p><strong>断连/故障阶段</strong>：节点宕机/用户离线，Redis自动过期清理会话，前端触发自动重连，新节点接管连接，补发离线消息</p>
 </li>
 </ol>
-<h2>三、核心数据设计（Redis存储规范）</h2>
+<h2 id="三核心数据设计redis存储规范">三、核心数据设计（Redis存储规范）</h2>
 <p>所有全局会话数据统一存入Redis，本地Session仅作当前节点临时连接缓存，不具备全局权威性。</p>
-<h3>3.1 Redis Key 设计规范</h3>
+<h3 id="31-redis-key-设计规范">3.1 Redis Key 设计规范</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -386,7 +386,7 @@
 <td>会话心跳兜底，超时自动判定离线</td>
 </tr>
 </tbody></table>
-<h3>3.2 数据一致性规则</h3>
+<h3 id="32-数据一致性规则">3.2 数据一致性规则</h3>
 <ul class="markdown-list">
 <li><p>用户建连成功：写入<code>ws:user:{userId}</code>，新增至节点在线Set，初始化心跳Key</p>
 </li>
@@ -397,8 +397,8 @@
 <li><p>心跳超时：Redis自动过期，兜底判定离线，防止脏数据</p>
 </li>
 </ul>
-<h2>四、RocketMQ消息模型设计（精准路由核心）</h2>
-<h3>4.1 主题与队列规划</h3>
+<h2 id="四rocketmq消息模型设计精准路由核心">四、RocketMQ消息模型设计（精准路由核心）</h2>
+<h3 id="41-主题与队列规划">4.1 主题与队列规划</h3>
 <p>采用<strong>定点投递模式</strong>，<strong>摒弃广播模式</strong>，实现精准推送到用户所在节点，避免无效消费。</p>
 <ul class="markdown-list">
 <li><p><strong>全局推送主题</strong>：ws_push_topic（统一接收所有WebSocket推送消息）</p>
@@ -408,7 +408,7 @@
 <li><p><strong>重试机制</strong>：开启RocketMQ重试队列，消息推送失败自动重试3次，失败后存入离线消息队列</p>
 </li>
 </ul>
-<h3>4.2 消息体标准格式</h3>
+<h3 id="42-消息体标准格式">4.2 消息体标准格式</h3>
 <pre><code class="language-json">{
   &quot;msgId&quot;: &quot;唯一消息ID（幂等key）&quot;,
   &quot;userId&quot;: &quot;目标用户ID&quot;,
@@ -420,7 +420,7 @@
   &quot;isOffline&quot;: &quot;是否为离线补发消息&quot;
 }
 </code></pre>
-<h3>4.3 精准推送核心流程</h3>
+<h3 id="43-精准推送核心流程">4.3 精准推送核心流程</h3>
 <ol class="markdown-ordered-list">
 <li><p>业务系统（任意节点）需要推送消息，传入目标用户ID</p>
 </li>
@@ -441,15 +441,15 @@
 <li><p>前端接收消息后返回ACK，后端确认后清理冗余离线消息</p>
 </li>
 </ol>
-<h2>五、核心代码落地实现（Java SpringBoot）</h2>
-<h3>5.1 节点ID全局配置</h3>
+<h2 id="五核心代码落地实现java-springboot">五、核心代码落地实现（Java SpringBoot）</h2>
+<h3 id="51-节点id全局配置">5.1 节点ID全局配置</h3>
 <p>每个集群节点配置唯一NodeID，用于精准标识服务实例，推荐使用机器IP+端口/服务实例UUID。</p>
 <pre><code class="language-yaml"># application.yml
 ws:
   node-id: ${spring.cloud.client.ip-address}:${server.port}
   heartbeat-timeout: 90000
 </code></pre>
-<h3>5.2 WebSocket建连&amp;会话注册逻辑</h3>
+<h3 id="52-websocket建连-会话注册逻辑">5.2 WebSocket建连&amp;会话注册逻辑</h3>
 <pre><code class="language-java">@Component
 public class WsSessionHandler extends TextWebSocketHandler {
 
@@ -490,7 +490,7 @@ public class WsSessionHandler extends TextWebSocketHandler {
     }
 }
 </code></pre>
-<h3>5.3 心跳续期兜底逻辑</h3>
+<h3 id="53-心跳续期兜底逻辑">5.3 心跳续期兜底逻辑</h3>
 <pre><code class="language-java">// 前端每30s上报心跳，后端续期会话
 public void heartbeat(String userId, String sessionId) {
     // 续期用户映射和心跳Key
@@ -498,7 +498,7 @@ public void heartbeat(String userId, String sessionId) {
     redisTemplate.expire(&quot;ws:heartbeat:&quot; + sessionId, 90, TimeUnit.SECONDS);
 }
 </code></pre>
-<h3>5.4 RocketMQ精准推送实现</h3>
+<h3 id="54-rocketmq精准推送实现">5.4 RocketMQ精准推送实现</h3>
 <pre><code class="language-java">@Service
 public class WsPushService {
 
@@ -533,7 +533,7 @@ public class WsPushService {
     }
 }
 </code></pre>
-<h3>5.5 RocketMQ消费者监听（单节点精准消费）</h3>
+<h3 id="55-rocketmq消费者监听单节点精准消费">5.5 RocketMQ消费者监听（单节点精准消费）</h3>
 <pre><code class="language-java">@RocketMQMessageListener(
         topic = &quot;ws_push_topic&quot;,
         consumerGroup = &quot;ws_push_consumer_group&quot;
@@ -561,8 +561,8 @@ public class WsPushConsumer implements RocketMQListener&lt;WsMessage&gt; {
     }
 }
 </code></pre>
-<h2>六、多节点集群&amp;双活部署方案</h2>
-<h3>6.1 部署架构</h3>
+<h2 id="六多节点集群-双活部署方案">六、多节点集群&amp;双活部署方案</h2>
+<h3 id="61-部署架构">6.1 部署架构</h3>
 <p>采用<strong>双机房双活架构</strong>，机房A、机房B各部署一套完整服务，无主从区分，网关统一负载均衡，支持单机房故障整体容灾。</p>
 <ul class="markdown-list">
 <li><p>网关层：Spring Cloud Gateway/Nginx集群，轮询路由，无粘性会话</p>
@@ -574,7 +574,7 @@ public class WsPushConsumer implements RocketMQListener&lt;WsMessage&gt; {
 <li><p>消息层：RocketMQ集群（NameServer+Broker多节点），消息持久化存储</p>
 </li>
 </ul>
-<h3>6.2 扩缩容规范</h3>
+<h3 id="62-扩缩容规范">6.2 扩缩容规范</h3>
 <ul class="markdown-list">
 <li><p><strong>扩容节点</strong>：直接新增服务节点，接入集群即可，无需修改网关和中间件配置，新节点自动参与消息消费、连接承接</p>
 </li>
@@ -591,8 +591,8 @@ public class WsPushConsumer implements RocketMQListener&lt;WsMessage&gt; {
 </ol>
 </li>
 </ul>
-<h2>七、故障转移机制（核心高可用能力）</h2>
-<h3>7.1 单节点宕机故障转移流程</h3>
+<h2 id="七故障转移机制核心高可用能力">七、故障转移机制（核心高可用能力）</h2>
+<h3 id="71-单节点宕机故障转移流程">7.1 单节点宕机故障转移流程</h3>
 <ol class="markdown-ordered-list">
 <li><p><strong>故障感知</strong>：网关健康检测发现节点宕机，自动剔除集群列表，停止路由新请求</p>
 </li>
@@ -607,7 +607,7 @@ public class WsPushConsumer implements RocketMQListener&lt;WsMessage&gt; {
 <li><p><strong>恢复正常</strong>：后续所有消息通过新节点+RocketMQ精准推送，业务无感知</p>
 </li>
 </ol>
-<h3>7.2 双机房容灾转移</h3>
+<h3 id="72-双机房容灾转移">7.2 双机房容灾转移</h3>
 <ul class="markdown-list">
 <li><p>单机房整体故障时，网关自动将全部流量切换至备用机房</p>
 </li>
@@ -616,8 +616,8 @@ public class WsPushConsumer implements RocketMQListener&lt;WsMessage&gt; {
 <li><p>前端统一重连至备用机房节点，快速恢复业务</p>
 </li>
 </ul>
-<h2>八、运维监控&amp;兜底机制</h2>
-<h3>8.1 核心监控指标</h3>
+<h2 id="八运维监控-兜底机制">八、运维监控&amp;兜底机制</h2>
+<h3 id="81-核心监控指标">8.1 核心监控指标</h3>
 <ul class="markdown-list">
 <li><p>在线用户数：单节点在线数、集群总在线数、各机房在线分布</p>
 </li>
@@ -628,21 +628,21 @@ public class WsPushConsumer implements RocketMQListener&lt;WsMessage&gt; {
 <li><p>中间件状态：Redis Key数量、过期率、RocketMQ消息堆积、消费延迟</p>
 </li>
 </ul>
-<h3>8.2 脏数据兜底清理</h3>
+<h3 id="82-脏数据兜底清理">8.2 脏数据兜底清理</h3>
 <ul class="markdown-list">
 <li><p>定时任务（1分钟）：遍历所有节点在线用户，校验Redis会话有效性，清理过期脏数据，同时清空本地失效的session避免内存溢出</p>
 </li>
 <li><p>节点重启自动清空本地残留会话，同步Redis全局状态</p>
 </li>
 </ul>
-<h3>8.3 消息幂等&amp;去重</h3>
+<h3 id="83-消息幂等-去重">8.3 消息幂等&amp;去重</h3>
 <ul class="markdown-list">
 <li><p>基于消息唯一msgId做幂等控制，后端重复消费直接拦截</p>
 </li>
 <li><p>前端缓存已接收消息ID，避免重连后重复展示消息</p>
 </li>
 </ul>
-<h2>九、方案优势总结</h2>
+<h2 id="九方案优势总结">九、方案优势总结</h2>
 <ol class="markdown-ordered-list">
 <li><p><strong>彻底解决集群问题</strong>：杜绝跨节点连接丢失、重复建连、消息错峰、资源浪费问题</p>
 </li>
@@ -655,7 +655,7 @@ public class WsPushConsumer implements RocketMQListener&lt;WsMessage&gt; {
 <li><p><strong>支持双活部署</strong>：天然适配多机房双活架构，满足企业级容灾需求</p>
 </li>
 </ol>
-<h2>十、落地注意事项</h2>
+<h2 id="十落地注意事项">十、落地注意事项</h2>
 <ul class="markdown-list">
 <li>禁止使用本地SessionMap做全局查询，所有路由、状态判断必须以Redis为准</li>
 <li>心跳超时时间必须大于网络波动阈值，推荐90s，避免误判离线</li>

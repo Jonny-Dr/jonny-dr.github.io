@@ -301,23 +301,23 @@
         
       </div>
       <div class="post-body">
-        <h1>ShardingSphere 混合分片 + 双主高可用 完整配置方案</h1>
-<h2>一、方案概述</h2>
-<h3>适用场景</h3>
+        <h1 id="shardingsphere-混合分片-双主高可用-完整配置方案">ShardingSphere 混合分片 + 双主高可用 完整配置方案</h1>
+<h2 id="一方案概述">一、方案概述</h2>
+<h3 id="适用场景">适用场景</h3>
 <ul class="markdown-list">
 <li>现有业务库 <code>dev1</code>（双主高可用架构），假设一共20张表。</li>
 <li>仅 <code>t_order</code>、<code>t_order_item</code> 2 张表需实现分库分表，其余 18 张表保持单库原逻辑运行。</li>
 <li>技术栈：Spring Boot + ShardingSphere-JDBC 5.5.0 + MyBatis + MySQL 8.0。</li>
 </ul>
-<h3>核心设计</h3>
+<h3 id="核心设计">核心设计</h3>
 <ol class="markdown-ordered-list">
 <li><strong>混合路由</strong>: 未配置分片规则的表，自动路由到默认双主库 <code>dev1</code>，业务代码零改动。</li>
 <li><strong>分片规则</strong>: 2 个分片库 (<code>ds0</code> / <code>ds1</code>)，每个库 10 张分表，总计 20 张物理分片表。</li>
 <li><strong>高可用保障</strong>: <code>dev1</code> 原生双主故障转移，单节点宕机自动切换，分片逻辑完全无感知。</li>
 </ol>
-<h2>二、前置准备 (MySQL 侧)</h2>
-<h3>2.1 dev1 双主库基础配置</h3>
-<h4>双主自增主键防冲突</h4>
+<h2 id="二前置准备-mysql-侧">二、前置准备 (MySQL 侧)</h2>
+<h3 id="21-dev1-双主库基础配置">2.1 dev1 双主库基础配置</h3>
+<h4 id="双主自增主键防冲突">双主自增主键防冲突</h4>
 <p>分别在两个主库执行，避免主备切换时出现主键冲突：</p>
 <pre><code class="language-sql">-- 主库1 (localhost1) 执行
 SET GLOBAL auto_increment_offset = 1;
@@ -327,18 +327,18 @@ SET GLOBAL auto_increment_increment = 2;
 SET GLOBAL auto_increment_offset = 2;
 SET GLOBAL auto_increment_increment = 2;
 </code></pre>
-<h4>双主同步状态验证</h4>
+<h4 id="双主同步状态验证">双主同步状态验证</h4>
 <p>两个节点分别执行，确认双向同步正常：</p>
 <pre><code class="language-sql">SHOW SLAVE STATUS\G
 -- 需保证 Slave_IO_Running=Yes、 Slave_SQL_Running=Yes
 </code></pre>
-<h3>2.2 分片库建库建表</h3>
+<h3 id="22-分片库建库建表">2.2 分片库建库建表</h3>
 <p>创建 2 个分片库 <code>ds0</code>、<code>ds1</code>，每个库分别创建 10 张订单分表、10 张订单明细表。</p>
-<h4>建库语句</h4>
+<h4 id="建库语句">建库语句</h4>
 <pre><code class="language-sql">CREATE DATABASE ds0 DEFAULT CHARACTER SET utf8mb4;
 CREATE DATABASE ds1 DEFAULT CHARACTER SET utf8mb4;
 </code></pre>
-<h4>建表语句 (<code>ds0</code>、<code>ds1</code> 分别全量执行)</h4>
+<h4 id="建表语句-ds0ds1-分别全量执行">建表语句 (<code>ds0</code>、<code>ds1</code> 分别全量执行)</h4>
 <pre><code class="language-sql">-- 订单分表 (0-9 共 10 张，表结构完全一致)
 CREATE TABLE t_order_0 (
     order_id BIGINT PRIMARY KEY COMMENT &#39;订单ID(雪花算法生成)&#39;,
@@ -358,7 +358,7 @@ CREATE TABLE t_order_item_0 (
 );
 -- 重复创建 t_order_item_1 ~ t_order_item_9
 </code></pre>
-<h2>三、完整配置文件 (<code>application.yml</code>)</h2>
+<h2 id="三完整配置文件-applicationyml">三、完整配置文件 (<code>application.yml</code>)</h2>
 <pre><code class="language-yaml">server:
   port: 8080
 
@@ -479,14 +479,14 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true  # 自动驼峰命名映射
 </code></pre>
-<h2>四、核心配置说明</h2>
-<h3>4.1 默认数据源机制</h3>
+<h2 id="四核心配置说明">四、核心配置说明</h2>
+<h3 id="41-默认数据源机制">4.1 默认数据源机制</h3>
 <p><code>default-data-source-name: dev1</code> 是混合分片架构的核心。</p>
 <ul class="markdown-list">
 <li>所有未在 <code>tables</code> 中声明分片规则的业务表，全部直接路由到 <code>dev1</code> 双主库。</li>
 <li>业务代码无需任何修改，分片逻辑对普通表完全透明。</li>
 </ul>
-<h3>4.2 dev1 双主高可用参数说明</h3>
+<h3 id="42-dev1-双主高可用参数说明">4.2 dev1 双主高可用参数说明</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -521,27 +521,27 @@ mybatis:
 <td align="left">推荐</td>
 </tr>
 </tbody></table>
-<h3>4.3 分片节点表达式说明</h3>
+<h3 id="43-分片节点表达式说明">4.3 分片节点表达式说明</h3>
 <p><code>ds$-&gt;{0..1}.t_order_$-&gt;{0..9}</code> 是 ShardingSphere 内置行表达式，自动生成所有物理分片节点：</p>
 <ul class="markdown-list">
 <li><code>ds$-&gt;{0..1}</code> 枚举生成 <code>ds0</code>、<code>ds1</code> 2 个库。</li>
 <li><code>t_order_$-&gt;{0..9}</code> 枚举生成 <code>t_order_0</code> ~ <code>t_order_9</code> 10 张表。</li>
 <li>自动做笛卡尔积，覆盖全部 20 个分片节点，无需手动枚举。</li>
 </ul>
-<h2>五、双主故障转移验证步骤</h2>
-<h3>前置检查</h3>
+<h2 id="五双主故障转移验证步骤">五、双主故障转移验证步骤</h2>
+<h3 id="前置检查">前置检查</h3>
 <ol class="markdown-ordered-list">
 <li>启动项目，调用普通表的增删改查接口，确认业务正常运行。</li>
 <li>确认双主同步正常，数据可双向同步无延迟。</li>
 </ol>
-<h3>验证步骤</h3>
+<h3 id="验证步骤">验证步骤</h3>
 <ol class="markdown-ordered-list">
 <li><strong>模拟主库宕机</strong>: 停止主库1 (<code>localhost1</code>) 的 MySQL 服务。</li>
 <li><strong>验证写操作</strong>: 调用普通表新增接口，首次请求可能有短暂超时，后续自动恢复正常，说明已成功切换到主库2。</li>
 <li><strong>验证数据一致性</strong>: 登录主库2，确认新写入的数据已正常落库。</li>
 <li><strong>主库恢复</strong>: 重启主库1，等待双主同步追平数据；驱动默认不会自动回切，新连接会优先回到主库1。</li>
 </ol>
-<h2>六、注意事项与最佳实践</h2>
+<h2 id="六注意事项与最佳实践">六、注意事项与最佳实践</h2>
 <ol class="markdown-ordered-list">
 <li><strong>分片键携带要求</strong>: 分片表的查询尽量携带分片键，不带分片键会触发全分片扫描，性能极差。</li>
 <li><strong>主键约束</strong>: 分片表禁止使用 MySQL 自增主键，必须使用雪花算法等分布式 ID 方案。</li>
@@ -550,7 +550,7 @@ mybatis:
 <li><strong>表名唯一性</strong>: <code>dev1</code> 库中不能存在与分片逻辑表同名的表，否则会优先匹配分片规则。</li>
 <li><strong>集群部署注意</strong>: 多实例部署时，雪花算法的 <code>worker-id</code> 必须每个实例唯一，避免主键冲突。</li>
 </ol>
-<h2>七、可选扩展：主从读写分离方案</h2>
+<h2 id="七可选扩展主从读写分离方案">七、可选扩展：主从读写分离方案</h2>
 <p>如果 <code>dev1</code> 是「一主多从、读多写少」场景，可替换为 ShardingSphere 原生读写分离规则，支持读负载均衡、事务读主保障，替换原有 <code>rules</code> 部分即可：</p>
 <pre><code class="language-yaml">rules:
   # 读写分离规则

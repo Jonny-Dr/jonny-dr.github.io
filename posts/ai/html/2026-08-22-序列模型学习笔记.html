@@ -301,12 +301,12 @@
         
       </div>
       <div class="post-body">
-        <h1>深度学习序列模型学习笔记</h1>
+        <h1 id="深度学习序列模型学习笔记">深度学习序列模型学习笔记</h1>
 <blockquote class="markdown-blockquote">
 <p>RNN‑CNN‑Transformer</p>
 <p>学习记录：循环神经网络、卷积神经网络、Transformer原理+代码实战</p>
 </blockquote>
-<h2>目录</h2>
+<h2 id="目录">目录</h2>
 <ol class="markdown-ordered-list">
 <li>循环神经网络 RNN</li>
 <li>RNN PyTorch代码示例</li>
@@ -316,26 +316,26 @@
 <li>核心知识点速查表</li>
 </ol>
 <hr class="markdown-hr">
-<h1>一、循环神经网络</h1>
-<h2>1. 什么是RNN</h2>
+<h1 id="一循环神经网络">一、循环神经网络</h1>
+<h2 id="1-什么是rnn">1. 什么是RNN</h2>
 <p>普通全连接、CNN神经网络输入之间相互独立，<strong>没有记忆能力</strong>。<br>循环神经网络专门用来处理<strong>序列数据</strong>，自带记忆；每一步输出依赖：<strong>当前输入 + 上一时刻的隐藏状态(记忆)</strong>。</p>
 <blockquote class="markdown-blockquote">
 <p>序列数据举例：文本、语音、时间序列、股票、视频帧</p>
 </blockquote>
-<h2>2. 网络展开</h2>
+<h2 id="2-网络展开">2. 网络展开</h2>
 <pre><code class="language-plaintext">t0: x0 → h0 → y0
 t1: x1 + h0 → h1 → y1
 t2: x2 + h1 → h2 → y2
 </code></pre>
-<h2>3. RNN 三种任务模式</h2>
+<h2 id="3-rnn-三种任务模式">3. RNN 三种任务模式</h2>
 <ol class="markdown-ordered-list">
 <li><strong>一对一</strong>：普通输入输出，如图像分类</li>
 <li><strong>多对一</strong>：多个序列输入，单个输出 → 情感分类（一段话输出正面/负面）</li>
 <li><strong>多对多</strong>：输入序列，输出序列 → 机器翻译、语音转文字</li>
 </ol>
-<h2>4. 原生RNN致命缺陷</h2>
+<h2 id="4-原生rnn致命缺陷">4. 原生RNN致命缺陷</h2>
 <p><strong>长距离依赖问题 + 梯度消失/梯度爆炸</strong><br>句子很长时，很早之前的信息传到后面几乎丢失，记不住久远内容。</p>
-<h2>5. RNN改进版本</h2>
+<h2 id="5-rnn改进版本">5. RNN改进版本</h2>
 <ol class="markdown-ordered-list">
 <li><strong>LSTM（长短期记忆网络）</strong><br> 新增遗忘门、输入门、输出门、细胞状态Cell‑State，大幅缓解长距离记忆丢失，工业最常用。</li>
 <li><strong>GRU（门控循环单元）</strong><br> LSTM简化版，只有更新门、重置门；参数更少，训练速度更快。</li>
@@ -343,10 +343,10 @@ t2: x2 + h1 → h2 → y2
 <blockquote class="markdown-blockquote">
 <p>现状：NLP主流已经被Transformer替代；时序预测、语音场景仍大量使用LSTM/GRU。</p>
 </blockquote>
-<h2>6. 通俗例子</h2>
+<h2 id="6-通俗例子">6. 通俗例子</h2>
 <p>句子：<strong>我昨天去公园，那里风景很美</strong><br>原始RNN读到&quot;很美&quot;时，很难记住开头的&quot;公园&quot;；LSTM可以长久保存这条信息。</p>
 <hr class="markdown-hr">
-<h1>二、RNN PyTorch实战代码</h1>
+<h1 id="二rnn-pytorch实战代码">二、RNN PyTorch实战代码</h1>
 <blockquote class="markdown-blockquote">
 <p>RNN时序预测代码样例</p>
 </blockquote>
@@ -443,13 +443,13 @@ c0 = torch.zeros(1, x.size(0), self.hidden_size)
 out, _ = self.rnn(x, (h0, c0))
 </code></pre>
 <hr class="markdown-hr">
-<h1>三、CNN卷积神经网络 VS RNN循环神经网络对比</h1>
-<h2>核心一句话区分</h2>
+<h1 id="三cnn卷积神经网络-vs-rnn循环神经网络对比">三、CNN卷积神经网络 VS RNN循环神经网络对比</h1>
+<h2 id="核心一句话区分">核心一句话区分</h2>
 <ul class="markdown-list">
 <li><strong>CNN（卷积神经网络）</strong>：提取<strong>空间局部特征</strong>；输入之间无先后时序关系</li>
 <li><strong>RNN/LSTM</strong>：提取<strong>时序上下文特征</strong>；数据有先后顺序，依靠隐藏状态保存记忆</li>
 </ul>
-<h2>详细对比表</h2>
+<h2 id="详细对比表">详细对比表</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -494,22 +494,22 @@ out, _ = self.rnn(x, (h0, c0))
 <td>文本情感分类、机器翻译、时序预测</td>
 </tr>
 </tbody></table>
-<h2>通俗案例</h2>
+<h2 id="通俗案例">通俗案例</h2>
 <ol class="markdown-ordered-list">
 <li>CNN：识别猫咪图片，卷积依次识别边缘→线条→耳朵→猫咪，不需要记住之前看过哪个像素。</li>
 <li>RNN：句子<code>我喝完水，然后去打球</code>；读到打球时，模型需要记住前面主语&quot;我&quot;是谁。</li>
 </ol>
-<h2>混合方案 CNN‑RNN</h2>
+<h2 id="混合方案-cnnrnn">混合方案 CNN‑RNN</h2>
 <ul class="markdown-list">
 <li>视频识别：CNN提取每一帧图像特征 → RNN学习帧与帧之间时序关系</li>
 <li>文本：CNN提取局部词组特征 → RNN学习长上下文</li>
 </ul>
 <hr class="markdown-hr">
-<h1>四、Transformer（注意力机制）</h1>
+<h1 id="四transformer注意力机制">四、Transformer（注意力机制）</h1>
 <blockquote class="markdown-blockquote">
 <p>论文：Attention Is All You Need(2017 Google)；GPT、LLaMA、BERT底层骨架</p>
 </blockquote>
-<h2>1. 为什么诞生Transformer</h2>
+<h2 id="1-为什么诞生transformer">1. 为什么诞生Transformer</h2>
 <ul class="markdown-list">
 <li>RNN/LSTM：串行计算，训练慢；长序列容易丢失久远信息</li>
 <li>CNN：只能看到局部窗口；远距离依赖需要堆叠很多层网络</li>
@@ -519,7 +519,7 @@ out, _ = self.rnn(x, (h0, c0))
 <li><strong>所有文字Token同时并行计算，训练速度飞快</strong></li>
 <li><strong>自注意力Self‑Attention</strong>：任意两个单词直接建立联系，一步捕获长距离依赖</li>
 </ol>
-<h2>2. 大白话理解自注意力</h2>
+<h2 id="2-大白话理解自注意力">2. 大白话理解自注意力</h2>
 <p>句子：<code>猫 追 老鼠，它跑得很快</code></p>
 <ul class="markdown-list">
 <li>RNN：一个字一个字顺序读；读到&quot;它&quot;，费力回忆前面内容，长句子容易忘</li>
@@ -528,7 +528,7 @@ out, _ = self.rnn(x, (h0, c0))
 <blockquote class="markdown-blockquote">
 <p>Transformer灵魂：<strong>让每个字都可以和句子中任何一个字直接计算关系强弱</strong></p>
 </blockquote>
-<h2>3. Q、K、V通俗解释</h2>
+<h2 id="3-qkv通俗解释">3. Q、K、V通俗解释</h2>
 <ul class="markdown-list">
 <li><strong>Q(Query 查询)：我要去找谁？</strong> &quot;它&quot;想要寻找自己指代的对象</li>
 <li><strong>K(Key 键/名片)：每个单词亮出自己的身份名片</strong></li>
@@ -541,7 +541,7 @@ out, _ = self.rnn(x, (h0, c0))
 <li>把老鼠携带的信息V拿过来给自己</li>
 <li>&quot;它&quot;就知道自己指代老鼠</li>
 </ol>
-<h2>4. 缩放点积注意力公式</h2>
+<h2 id="4-缩放点积注意力公式">4. 缩放点积注意力公式</h2>
 <p>$$<br>Attention(Q,K,V)=softmax\left(\frac{QK^T}{\sqrt{d_k}}\right)V<br>$$<br>步骤：</p>
 <ol class="markdown-ordered-list">
 <li>$Q\cdot K^T$：计算两两单词相关性得分</li>
@@ -549,16 +549,16 @@ out, _ = self.rnn(x, (h0, c0))
 <li>softmax转为0‑1权重，权重之和=1</li>
 <li>权重 × V，加权求和得到融合上下文的向量</li>
 </ol>
-<h2>5. 多头注意力 Multi‑Head‑Attention</h2>
+<h2 id="5-多头注意力-multiheadattention">5. 多头注意力 Multi‑Head‑Attention</h2>
 <p>把QKV切分成多份，并行跑多次注意力。<br>好比8个人从8个不同角度读一句话：</p>
 <ul class="markdown-list">
 <li>头1：代词指代关系</li>
 <li>头2：主谓关系</li>
 <li>头3：时序关系<br>最后拼接所有结果，信息更全面。</li>
 </ul>
-<h2>6. 位置编码 Positional Encoding</h2>
+<h2 id="6-位置编码-positional-encoding">6. 位置编码 Positional Encoding</h2>
 <p>Transformer一次性读取全部文字，<strong>天生分不清词语顺序</strong>。<br><code>我打你</code> 和 <code>你打我</code> 文字相同，顺序不同语义相反。<br>解决方案：手动给每个token打上位置序号，词向量+位置向量 =最终输入向量。</p>
-<h2>7. Encoder 编码器（BERT‑双向阅读理解）</h2>
+<h2 id="7-encoder-编码器bert双向阅读理解">7. Encoder 编码器（BERT‑双向阅读理解）</h2>
 <p>单层Encoder内部结构：</p>
 <blockquote class="markdown-blockquote">
 <p>多头自注意力 → Add&amp;Norm(残差+层归一化) → FFN前馈网络 → Add&amp;Norm</p>
@@ -567,7 +567,7 @@ out, _ = self.rnn(x, (h0, c0))
 <li>双向注意力：每个单词既可以向左看，又可以向右看全部文字</li>
 <li>使用场景：文本分类、情感分析、语义向量提取</li>
 </ul>
-<h2>8. Decoder解码器（GPT‑单向生成）</h2>
+<h2 id="8-decoder解码器gpt单向生成">8. Decoder解码器（GPT‑单向生成）</h2>
 <p>单层Decoder内部结构：</p>
 <blockquote class="markdown-blockquote">
 <p>掩码多头自注意力 → Add&amp;Norm → 交叉注意力(翻译专用) → Add&amp;Norm → FFN前馈网络</p>
@@ -577,7 +577,7 @@ out, _ = self.rnn(x, (h0, c0))
 <li>GPT属于<strong>纯Decoder架构</strong>，自左向右一个字一个字生成文本</li>
 <li>交叉注意力：仅Encoder‑Decoder翻译架构使用，GPT无此模块</li>
 </ul>
-<h2>9. 三大Transformer架构路线</h2>
+<h2 id="9-三大transformer架构路线">9. 三大Transformer架构路线</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -606,7 +606,7 @@ out, _ = self.rnn(x, (h0, c0))
 <td>序列转换任务：机器翻译、文本摘要</td>
 </tr>
 </tbody></table>
-<h2>10. Transformer VS RNN总结对比</h2>
+<h2 id="10-transformer-vs-rnn总结对比">10. Transformer VS RNN总结对比</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -632,7 +632,7 @@ out, _ = self.rnn(x, (h0, c0))
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h1>五、Transformer极简示例</h1>
+<h1 id="五transformer极简示例">五、Transformer极简示例</h1>
 <pre><code class="language-python">import torch
 import torch.nn as nn
 
@@ -670,7 +670,7 @@ print(&quot;输出shape:&quot;, logits.shape)
 # [batch, seq_len, vocab_size]，每个位置预测下一个词
 </code></pre>
 <hr class="markdown-hr">
-<h1>六、知识点速查卡片</h1>
+<h1 id="六知识点速查卡片">六、知识点速查卡片</h1>
 <ol class="markdown-ordered-list">
 <li><strong>RNN</strong>：时序串行，靠隐藏状态传递记忆；长序列梯度消失。升级版LSTM/GRU</li>
 <li><strong>CNN</strong>：空间并行；卷积核提取局部图像特征，无记忆</li>

@@ -301,14 +301,14 @@
         
       </div>
       <div class="post-body">
-        <h1>ThreadLocal 的问题以及解决方案</h1>
+        <h1 id="threadlocal-的问题以及解决方案">ThreadLocal 的问题以及解决方案</h1>
 <blockquote class="markdown-blockquote">
 <p>本文围绕 Java <code>ThreadLocal</code> 的设计、底层实现、内存泄漏风险、线程池场景以及替代方案展开。每个主题都包含：<strong>原理说明 → OpenJDK 源码关键点 → Demo → 测试 Demo → 实战建议</strong>。全文共 8 个主题。</p>
 <p>示例默认以 <strong>JDK 17+、JUnit 5</strong> 为基础；涉及 <code>ScopedValue</code> 的部分以 <strong>JDK 25</strong> 为准。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>1、什么是 ThreadLocal？为什么要设计 ThreadLocal？</h2>
-<h3>1.1 ThreadLocal 是什么</h3>
+<h2 id="1什么是-threadlocal为什么要设计-threadlocal">1、什么是 ThreadLocal？为什么要设计 ThreadLocal？</h2>
+<h3 id="11-threadlocal-是什么">1.1 ThreadLocal 是什么</h3>
 <p><code>ThreadLocal&lt;T&gt;</code> 用于保存“<strong>线程本地变量</strong>”。</p>
 <p>它最大的特点不是“变量只有一个”，而是：</p>
 <blockquote class="markdown-blockquote">
@@ -344,7 +344,7 @@ public static void main(String[] args) throws InterruptedException {
 main    -&gt; USER_CONTEXT = main-user
 </code></pre>
 <p>两条线程访问的是<strong>同一个 ThreadLocal 对象</strong>，但拿到的是<strong>不同线程自己的 value</strong>。</p>
-<h3>1.2 为什么需要 ThreadLocal</h3>
+<h3 id="12-为什么需要-threadlocal">1.2 为什么需要 ThreadLocal</h3>
 <p>假设一个 Web 请求需要贯穿 Controller → Service → DAO 传递 <code>traceId</code>：</p>
 <pre><code class="language-java">controller(traceId)
     -&gt; service(traceId)
@@ -371,7 +371,7 @@ String traceId = TRACE_ID.get();
 <li>格式化器等线程隔离状态</li>
 <li>一些不希望通过方法参数层层传递的数据</li>
 </ul>
-<h3>1.3 ThreadLocal 的核心 API</h3>
+<h3 id="13-threadlocal-的核心-api">1.3 ThreadLocal 的核心 API</h3>
 <pre><code class="language-java">ThreadLocal&lt;String&gt; local = new ThreadLocal&lt;&gt;();
 
 local.set(&quot;hello&quot;);
@@ -383,7 +383,7 @@ local.remove();
         ThreadLocal.withInitial(ArrayList::new);
 </code></pre>
 <p>注意：<code>remove()</code> 后再次 <code>get()</code>，会重新触发 <code>initialValue()</code> / <code>Supplier</code>。</p>
-<h3>1.4 OpenJDK 源码关键点</h3>
+<h3 id="14-openjdk-源码关键点">1.4 OpenJDK 源码关键点</h3>
 <p>OpenJDK 的 <code>ThreadLocal#get()</code> 并不是直接从一个全局 Map 读取，而是先获得当前线程的 <code>ThreadLocalMap</code>：</p>
 <pre><code class="language-java">Thread t = Thread.currentThread();
 ThreadLocalMap map = getMap(t);
@@ -421,7 +421,7 @@ Entry.value
 <li>Oracle Java 25 ThreadLocal API: <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html</a></li>
 <li>OpenJDK ThreadLocal 源码: <a href="https://github.com/openjdk/jdk/blob/master/src/java.base/share/classes/java/lang/ThreadLocal.java">https://github.com/openjdk/jdk/blob/master/src/java.base/share/classes/java/lang/ThreadLocal.java</a></li>
 </ul>
-<h3>1.5 Demo：不同线程拥有不同副本</h3>
+<h3 id="15-demo不同线程拥有不同副本">1.5 Demo：不同线程拥有不同副本</h3>
 <pre><code class="language-java">import java.util.concurrent.CountDownLatch;
 
 public class ThreadLocalDemo {
@@ -455,7 +455,7 @@ public class ThreadLocalDemo {
 }
 </code></pre>
 <p>两个线程最终都得到 <code>100</code>，但它们的 <code>100</code> 并不是共享数据，而是两个线程各自保存的一份值。</p>
-<h3>1.6 JUnit 5 测试 Demo</h3>
+<h3 id="16-junit-5-测试-demo">1.6 JUnit 5 测试 Demo</h3>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.*;
@@ -488,9 +488,9 @@ class ThreadLocalDemoTest {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>2、ThreadLocal、Thread、ThreadLocalMap 三者是什么关系？</h2>
+<h2 id="2threadlocalthreadthreadlocalmap-三者是什么关系">2、ThreadLocal、Thread、ThreadLocalMap 三者是什么关系？</h2>
 <p>这是理解 ThreadLocal 的核心。</p>
-<h3>2.1 最重要的一张关系图</h3>
+<h3 id="21-最重要的一张关系图">2.1 最重要的一张关系图</h3>
 <pre><code class="language-text">                     ThreadLocal 实例
                            │
                            │ 作为 key
@@ -520,7 +520,7 @@ Thread B
 <blockquote class="markdown-blockquote">
 <p><strong>ThreadLocal 本身并不直接保存每个线程的 value；真正保存 value 的地方是 Thread 对象内部的 ThreadLocalMap。</strong></p>
 </blockquote>
-<h3>2.2 Thread 类中的 ThreadLocalMap</h3>
+<h3 id="22-thread-类中的-threadlocalmap">2.2 Thread 类中的 ThreadLocalMap</h3>
 <p>OpenJDK 的 <code>Thread</code> 中存在与 ThreadLocal 相关的字段，核心结构可以概括为：</p>
 <pre><code class="language-java">ThreadLocal.ThreadLocalMap threadLocals = null;
 </code></pre>
@@ -539,7 +539,7 @@ Entry
    ↓
 value
 </code></pre>
-<h3>2.3 ThreadLocalMap 为什么是 Thread 的成员</h3>
+<h3 id="23-threadlocalmap-为什么是-thread-的成员">2.3 ThreadLocalMap 为什么是 Thread 的成员</h3>
 <p>因为这样才能实现：</p>
 <pre><code class="language-java">threadLocal.set(value);
 </code></pre>
@@ -557,7 +557,7 @@ Thread C -&gt; Map C
 <pre><code class="language-java">Map&lt;Thread, T&gt;
 </code></pre>
 <p>这种设计反而会造成线程生命周期与 Map 生命周期绑定、并带来额外并发和清理问题。</p>
-<h3>2.4 为什么 ThreadLocalMap 不是普通 HashMap</h3>
+<h3 id="24-为什么-threadlocalmap-不是普通-hashmap">2.4 为什么 ThreadLocalMap 不是普通 HashMap</h3>
 <p><code>ThreadLocalMap</code> 是 <code>ThreadLocal</code> 的内部实现类，专门服务于线程本地变量。</p>
 <p>OpenJDK 源码注释明确说明，它是一个专门维护线程本地变量的定制 Map，而不是通用的 <code>HashMap</code>。</p>
 <p>它内部使用数组：</p>
@@ -569,13 +569,13 @@ Thread C -&gt; Map C
 }
 </code></pre>
 <p>这个设计直接引出了后面最关键的“弱引用问题”。</p>
-<h3>2.5 ThreadLocalMap 是怎么定位 Entry 的</h3>
+<h3 id="25-threadlocalmap-是怎么定位-entry-的">2.5 ThreadLocalMap 是怎么定位 Entry 的</h3>
 <p>每个 <code>ThreadLocal</code> 内部有自己的 hash 值，核心定位思想是：</p>
 <pre><code class="language-java">int i = key.threadLocalHashCode &amp; (table.length - 1);
 </code></pre>
 <p>发生冲突时继续向后探测。</p>
 <p>因此 ThreadLocalMap 属于一种<strong>定制的开放地址法哈希表</strong>。</p>
-<h3>2.6 Demo：证明 ThreadLocal 真正的数据存储在线程侧</h3>
+<h3 id="26-demo证明-threadlocal-真正的数据存储在线程侧">2.6 Demo：证明 ThreadLocal 真正的数据存储在线程侧</h3>
 <p>下面这个 Demo 用反射查看当前线程内部的 <code>ThreadLocalMap</code>。</p>
 <blockquote class="markdown-blockquote">
 <p>说明：这是 JVM 实现细节演示，不建议在业务代码中这样访问 JDK 私有字段。</p>
@@ -607,9 +607,9 @@ public class ThreadLocalMapInspectDemo {
 <pre><code class="language-bash">--add-opens java.base/java.lang=ALL-UNNAMED
 </code></pre>
 <hr class="markdown-hr">
-<h2>3、ThreadLocal 为什么使用弱引用设计？</h2>
+<h2 id="3threadlocal-为什么使用弱引用设计">3、ThreadLocal 为什么使用弱引用设计？</h2>
 <p>这是 ThreadLocal 最重要、也最容易被误解的一点。</p>
-<h3>3.1 Entry 为什么要继承 WeakReference</h3>
+<h3 id="31-entry-为什么要继承-weakreference">3.1 Entry 为什么要继承 WeakReference</h3>
 <p>OpenJDK 当前实现中，核心结构是：</p>
 <pre><code class="language-java">static class Entry extends WeakReference&lt;ThreadLocal&lt;?&gt;&gt; {
     Object value;
@@ -630,7 +630,7 @@ Entry
  ├── key   ──weak──&gt; ThreadLocal
  └── value ──strong─&gt; UserContext
 </code></pre>
-<h3>3.2 为什么 key 使用弱引用</h3>
+<h3 id="32-为什么-key-使用弱引用">3.2 为什么 key 使用弱引用</h3>
 <p>假设：</p>
 <pre><code class="language-java">ThreadLocal&lt;Object&gt; local = new ThreadLocal&lt;&gt;();
 local.set(new Object());
@@ -655,7 +655,7 @@ Entry
 ThreadLocal  X   (可被 GC)
 </code></pre>
 <p>ThreadLocal 对象可以被 GC。</p>
-<h3>3.3 但是弱引用并不意味着“不会内存泄漏”</h3>
+<h3 id="33-但是弱引用并不意味着不会内存泄漏">3.3 但是弱引用并不意味着“不会内存泄漏”</h3>
 <p>这是最关键的认知。</p>
 <p>很多文章会说：</p>
 <blockquote class="markdown-blockquote">
@@ -680,7 +680,7 @@ value 可能长期无法回收
 <p>所以真正危险的是：</p>
 <pre><code class="language-text">弱 key + 强 value + 长生命周期 Thread
 </code></pre>
-<h3>3.4 为什么 JDK 不直接用强引用 + 自动回收</h3>
+<h3 id="34-为什么-jdk-不直接用强引用-自动回收">3.4 为什么 JDK 不直接用强引用 + 自动回收</h3>
 <p>ThreadLocal 很难知道“什么时候这个业务变量生命周期已经结束”。</p>
 <p>JVM 可以判断：</p>
 <pre><code class="language-text">ThreadLocal 对象是否还有外部引用？
@@ -693,7 +693,7 @@ value 可能长期无法回收
 </code></pre>
 <p>让 ThreadLocal 对象本身在失去外部引用时有机会被回收。</p>
 <p>然后在 ThreadLocalMap 的访问过程中顺便清理 stale entry。</p>
-<h3>3.5 OpenJDK 源码如何处理 stale entry</h3>
+<h3 id="35-openjdk-源码如何处理-stale-entry">3.5 OpenJDK 源码如何处理 stale entry</h3>
 <p>当前 OpenJDK 的关键判断类似：</p>
 <pre><code class="language-java">if (e.refersTo(null)) {
     expungeStaleEntry(i);
@@ -710,7 +710,7 @@ value 可能长期无法回收
 <blockquote class="markdown-blockquote">
 <p><strong>ThreadLocalMap 的 stale entry 不是由 GC 直接从 Map 中删除的，而是 GC 清掉弱引用后，由后续 ThreadLocalMap 操作触发清理。</strong></p>
 </blockquote>
-<h3>3.6 Demo：观察弱引用</h3>
+<h3 id="36-demo观察弱引用">3.6 Demo：观察弱引用</h3>
 <pre><code class="language-java">import java.lang.ref.WeakReference;
 
 public class WeakReferenceDemo {
@@ -736,7 +736,7 @@ public class WeakReferenceDemo {
 }
 </code></pre>
 <p>注意：GC 由 JVM 决定，<code>System.gc()</code> 只是建议，因此这个 Demo 不应该写成“必须回收”的稳定单元测试。</p>
-<h3>3.7 实战结论</h3>
+<h3 id="37-实战结论">3.7 实战结论</h3>
 <p>弱引用解决的是：</p>
 <pre><code class="language-text">ThreadLocal 对象本身的生命周期问题
 </code></pre>
@@ -752,13 +752,13 @@ public class WeakReferenceDemo {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>4、null key 的情况如何解决？为什么一定要调用 remove()？</h2>
+<h2 id="4null-key-的情况如何解决为什么一定要调用-remove">4、null key 的情况如何解决？为什么一定要调用 remove()？</h2>
 <p>这里必须先纠正一个非常常见的说法：</p>
 <blockquote class="markdown-blockquote">
 <p><code>null key</code> 并不是指 <code>ThreadLocal.set(null)</code>。</p>
 </blockquote>
 <p>这是两个完全不同的概念。</p>
-<h3>4.1 <code>set(null)</code> 不会让 key 变成 null</h3>
+<h3 id="41-setnull-不会让-key-变成-null">4.1 <code>set(null)</code> 不会让 key 变成 null</h3>
 <pre><code class="language-java">ThreadLocal&lt;String&gt; local = new ThreadLocal&lt;&gt;();
 local.set(null);
 </code></pre>
@@ -767,7 +767,7 @@ local.set(null);
 value = null
 </code></pre>
 <p>key 并没有变成 null。</p>
-<h3>4.2 真正的 null key 是 stale entry</h3>
+<h3 id="42-真正的-null-key-是-stale-entry">4.2 真正的 null key 是 stale entry</h3>
 <p>例如：</p>
 <pre><code class="language-java">ThreadLocal&lt;String&gt; local = new ThreadLocal&lt;&gt;();
 local.set(&quot;hello&quot;);
@@ -782,7 +782,7 @@ local = null;
 <p>这类 Entry 才是所谓的：</p>
 <pre><code class="language-text">stale entry
 </code></pre>
-<h3>4.3 ThreadLocalMap 如何解决 stale entry</h3>
+<h3 id="43-threadlocalmap-如何解决-stale-entry">4.3 ThreadLocalMap 如何解决 stale entry</h3>
 <p>OpenJDK 在多个操作中都会尝试清理：</p>
 <pre><code class="language-text">get()
 set()
@@ -806,7 +806,7 @@ rehash()
     return nextNullSlot;
 }
 </code></pre>
-<h3>4.4 为什么不让 GC 自动把整个 Entry 一起删除</h3>
+<h3 id="44-为什么不让-gc-自动把整个-entry-一起删除">4.4 为什么不让 GC 自动把整个 Entry 一起删除</h3>
 <p>因为 GC 管的是 Java 对象可达性，而 ThreadLocalMap 数组本身仍然强引用着 Entry：</p>
 <pre><code class="language-text">Thread
   ↓
@@ -823,7 +823,7 @@ Entry
 </code></pre>
 <p>但不能因为 key 失效，就任意操作 <code>ThreadLocalMap</code> 的数组结构。</p>
 <p>因为数组本身仍然是普通 Java 对象，删除 Entry、调整冲突链、维护 size 等属于应用级数据结构操作，所以这些工作由 ThreadLocalMap 自己完成。</p>
-<h3>4.5 为什么一定建议调用 remove()</h3>
+<h3 id="45-为什么一定建议调用-remove">4.5 为什么一定建议调用 remove()</h3>
 <p>因为 <code>remove()</code> 是最确定、最及时的清理方式。</p>
 <p>调用：</p>
 <pre><code class="language-java">LOCAL.remove();
@@ -845,7 +845,7 @@ stale entry
     LOCAL.remove();
 }
 </code></pre>
-<h3>4.6 最推荐的使用模板</h3>
+<h3 id="46-最推荐的使用模板">4.6 最推荐的使用模板</h3>
 <pre><code class="language-java">public void execute(RequestContext context) {
     try {
         REQUEST_CONTEXT.set(context);
@@ -871,7 +871,7 @@ Exception
  ↓
 remove 根本执行不到
 </code></pre>
-<h3>4.7 Demo：异常也必须 remove</h3>
+<h3 id="47-demo异常也必须-remove">4.7 Demo：异常也必须 remove</h3>
 <pre><code class="language-java">public class ThreadLocalRemoveDemo {
 
     private static final ThreadLocal&lt;String&gt; USER = new ThreadLocal&lt;&gt;();
@@ -892,7 +892,7 @@ remove 根本执行不到
 }
 </code></pre>
 <p>注意：最后一次 <code>get()</code> 会重新进入初始化逻辑；普通 <code>ThreadLocal</code> 的默认 <code>initialValue()</code> 是 <code>null</code>。</p>
-<h3>4.8 JUnit 5：验证 remove 会让数据重新初始化</h3>
+<h3 id="48-junit-5验证-remove-会让数据重新初始化">4.8 JUnit 5：验证 remove 会让数据重新初始化</h3>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -917,12 +917,12 @@ class ThreadLocalRemoveTest {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>5、ThreadLocal 适用的场景</h2>
+<h2 id="5threadlocal-适用的场景">5、ThreadLocal 适用的场景</h2>
 <p>ThreadLocal 不是“所有线程共享数据问题”的解决方案，它更适合：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>数据与当前线程天然绑定，并且调用链中多个方法需要读取这个数据。</strong></p>
 </blockquote>
-<h3>5.1 场景一：请求上下文</h3>
+<h3 id="51-场景一请求上下文">5.1 场景一：请求上下文</h3>
 <pre><code class="language-java">public record RequestContext(String traceId, String userId) {
 }
 </code></pre>
@@ -967,7 +967,7 @@ class ThreadLocalRemoveTest {
 <p>适合的关键条件是：</p>
 <pre><code class="language-text">一个线程内处理一个明确的执行上下文
 </code></pre>
-<h3>5.2 场景二：日志 TraceId / MDC 类场景</h3>
+<h3 id="52-场景二日志-traceid-mdc-类场景">5.2 场景二：日志 TraceId / MDC 类场景</h3>
 <p>业务代码可能不希望每一层都显式传 <code>traceId</code>：</p>
 <pre><code class="language-java">controller()
 service()
@@ -980,7 +980,7 @@ repository()
 <pre><code class="language-java">TRACE_ID.get();
 </code></pre>
 <p>但进入线程池时一定要结合 <code>finally/remove</code>。</p>
-<h3>5.3 场景三：线程隔离的可复用对象</h3>
+<h3 id="53-场景三线程隔离的可复用对象">5.3 场景三：线程隔离的可复用对象</h3>
 <p>某些对象是：</p>
 <ul class="markdown-list">
 <li>非线程安全</li>
@@ -989,7 +989,7 @@ repository()
 </ul>
 <p>例如一些格式化器、解析器或者中间状态对象。</p>
 <p>现代 JDK 中很多 API 已经不需要通过 ThreadLocal 实现这一点，因此应先考虑更简单、无共享状态的方案。</p>
-<h3>5.4 场景四：避免显式参数层层传递</h3>
+<h3 id="54-场景四避免显式参数层层传递">5.4 场景四：避免显式参数层层传递</h3>
 <p>例如：</p>
 <pre><code class="language-java">public void a(Context context) {
     b(context);
@@ -1010,7 +1010,7 @@ public void c(Context context) {
 <blockquote class="markdown-blockquote">
 <p>ThreadLocal 是一种隐式依赖，过度使用会让代码的依赖关系变得不透明。</p>
 </blockquote>
-<h3>5.5 不适合的场景</h3>
+<h3 id="55-不适合的场景">5.5 不适合的场景</h3>
 <p>不适合把 ThreadLocal 当成“全局变量”：</p>
 <pre><code class="language-java">ThreadLocal&lt;List&lt;Object&gt;&gt; GLOBAL = ...;
 </code></pre>
@@ -1023,7 +1023,7 @@ public void c(Context context) {
 线程间消息
 </code></pre>
 <p>这些通常有更明确的并发数据结构或上下文传递方式。</p>
-<h3>5.6 测试 Demo</h3>
+<h3 id="56-测试-demo">5.6 测试 Demo</h3>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.*;
@@ -1067,9 +1067,9 @@ class RequestContextHolderTest {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>6、为什么尽量不要在线程池中使用 ThreadLocal？如果一定要使用，要注意什么？还有哪些替代方案？</h2>
+<h2 id="6为什么尽量不要在线程池中使用-threadlocal如果一定要使用要注意什么还有哪些替代方案">6、为什么尽量不要在线程池中使用 ThreadLocal？如果一定要使用，要注意什么？还有哪些替代方案？</h2>
 <p>这一节是实际生产环境最重要的一部分。</p>
-<h3>6.1 普通线程与线程池的最大区别</h3>
+<h3 id="61-普通线程与线程池的最大区别">6.1 普通线程与线程池的最大区别</h3>
 <p>普通线程：</p>
 <pre><code class="language-text">创建线程
    ↓
@@ -1097,7 +1097,7 @@ ThreadLocalMap 随 Thread 一起失去生命周期
 <p><strong>线程池中的 Thread 是复用的，但 ThreadLocal 绑定的是 Thread，不是 Task。</strong></p>
 </blockquote>
 <p>这就是 ThreadLocal 在线程池中最容易出问题的根源。</p>
-<h3>6.2 问题一：数据串请求 / 串任务</h3>
+<h3 id="62-问题一数据串请求-串任务">6.2 问题一：数据串请求 / 串任务</h3>
 <p>例如：</p>
 <pre><code class="language-java">static final ThreadLocal&lt;String&gt; USER = new ThreadLocal&lt;&gt;();
 </code></pre>
@@ -1120,7 +1120,7 @@ ThreadLocalMap 随 Thread 一起失去生命周期
 <p>这是典型的：</p>
 <pre><code class="language-text">ThreadLocal 数据污染 / 上下文串线
 </code></pre>
-<h3>6.3 Demo：线程池中的脏数据</h3>
+<h3 id="63-demo线程池中的脏数据">6.3 Demo：线程池中的脏数据</h3>
 <pre><code class="language-java">import java.util.concurrent.*;
 
 public class ThreadPoolThreadLocalLeakDemo {
@@ -1152,7 +1152,7 @@ public class ThreadPoolThreadLocalLeakDemo {
 线程池任务的隔离单位 = Task
 </code></pre>
 <p>两者不是一个维度。</p>
-<h3>6.4 问题二：value 长期占用内存</h3>
+<h3 id="64-问题二value-长期占用内存">6.4 问题二：value 长期占用内存</h3>
 <p>假如：</p>
 <pre><code class="language-java">ThreadLocal&lt;byte[]&gt; local = new ThreadLocal&lt;&gt;();
 local.set(new byte[50 * 1024 * 1024]);
@@ -1171,7 +1171,7 @@ value 仍然可能被持有
 }
 </code></pre>
 <p>方法执行结束后，<code>local</code> 变量没了，但在线程池 Worker 中，stale entry 的 <code>value</code> 可能仍然存在一段时间。</p>
-<h3>6.5 问题三：上下文传播问题</h3>
+<h3 id="65-问题三上下文传播问题">6.5 问题三：上下文传播问题</h3>
 <p>ThreadLocal 只绑定当前线程。</p>
 <pre><code class="language-java">USER.set(&quot;Alice&quot;);
 </code></pre>
@@ -1189,7 +1189,7 @@ value 仍然可能被持有
   USER = ?
 </code></pre>
 <p>二者没有天然的普通 ThreadLocal 继承关系。</p>
-<h3>6.6 为什么不推荐把 InheritableThreadLocal 当成线程池解决方案</h3>
+<h3 id="66-为什么不推荐把-inheritablethreadlocal-当成线程池解决方案">6.6 为什么不推荐把 InheritableThreadLocal 当成线程池解决方案</h3>
 <p><code>InheritableThreadLocal</code> 是另一套机制：创建子线程时可以把父线程中的值传给子线程。</p>
 <p>但是线程池 Worker 往往在真正业务任务提交之前就已经创建好了，因此：</p>
 <pre><code class="language-text">提交任务时设置 Alice
@@ -1200,7 +1200,7 @@ Worker 早就创建
 </code></pre>
 <p>所以 <code>InheritableThreadLocal</code> 并不能自然解决线程池中的上下文传播问题。</p>
 <p>此外，对于复杂异步模型，隐式继承还会让生命周期和覆盖关系更加难以管理。</p>
-<h3>6.7 如果一定要在线程池中使用 ThreadLocal</h3>
+<h3 id="67-如果一定要在线程池中使用-threadlocal">6.7 如果一定要在线程池中使用 ThreadLocal</h3>
 <p>最重要的原则只有一句：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>在线程池任务边界设置，在任务边界 finally 中清理。</strong></p>
@@ -1216,7 +1216,7 @@ Worker 早就创建
     }
 });
 </code></pre>
-<h3>6.8 更推荐：封装任务边界</h3>
+<h3 id="68-更推荐封装任务边界">6.8 更推荐：封装任务边界</h3>
 <p>可以统一封装：</p>
 <pre><code class="language-java">public static Runnable wrap(String userId, Runnable task) {
     return () -&gt; {
@@ -1237,7 +1237,7 @@ Worker 早就创建
 );
 </code></pre>
 <p>这种方式可以明显降低“忘记 remove”的概率。</p>
-<h3>6.9 JUnit 5：验证线程池任务之间不能残留上下文</h3>
+<h3 id="69-junit-5验证线程池任务之间不能残留上下文">6.9 JUnit 5：验证线程池任务之间不能残留上下文</h3>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.*;
@@ -1271,7 +1271,7 @@ class ThreadPoolThreadLocalTest {
     }
 }
 </code></pre>
-<h3>6.10 方案一：显式参数传递</h3>
+<h3 id="610-方案一显式参数传递">6.10 方案一：显式参数传递</h3>
 <p>最简单、最透明：</p>
 <pre><code class="language-java">public void service(RequestContext context) {
     dao(context);
@@ -1287,7 +1287,7 @@ class ThreadPoolThreadLocalTest {
 <pre><code class="language-text">调用链深时参数可能变多
 </code></pre>
 <p>如果 Context 本身就是明确的业务输入，这通常是非常值得优先考虑的方案。</p>
-<h3>6.11 方案二：任务上下文包装</h3>
+<h3 id="611-方案二任务上下文包装">6.11 方案二：任务上下文包装</h3>
 <p>异步执行时，把上下文作为任务的一部分：</p>
 <pre><code class="language-java">public record TaskContext(String traceId, String userId) {
 }
@@ -1302,7 +1302,7 @@ public record ContextTask(TaskContext context, Runnable task)
 }
 </code></pre>
 <p>这种设计比“让线程自己携带业务状态”更符合任务模型。</p>
-<h3>6.12 方案三：使用成熟的上下文传播机制</h3>
+<h3 id="612-方案三使用成熟的上下文传播机制">6.12 方案三：使用成熟的上下文传播机制</h3>
 <p>在实际项目中，如果项目已经使用日志 TraceId、异步上下文或框架级请求上下文，应优先使用框架提供的上下文传播能力，而不是多个团队各自手写 ThreadLocal。</p>
 <p>核心原则：</p>
 <pre><code class="language-text">上下文在哪里创建
@@ -1314,7 +1314,7 @@ public record ContextTask(TaskContext context, Runnable task)
 在哪里清理
 </code></pre>
 <p>这四件事必须明确。</p>
-<h3>6.13 方案四：JDK 25 的 ScopedValue</h3>
+<h3 id="613-方案四jdk-25-的-scopedvalue">6.13 方案四：JDK 25 的 ScopedValue</h3>
 <p>在 <strong>JDK 25</strong> 中，<code>ScopedValue</code> 已成为标准 API。Oracle 文档明确将其定位为一种无需方法参数即可向较深调用链传递值的机制，并指出在“单向传递数据、拥有明确作用域”的场景下可以优先考虑它。</p>
 <p>示例：</p>
 <pre><code class="language-java">public class ScopedValueDemo {
@@ -1357,7 +1357,7 @@ ScopedValue
 <li>ScopedValue API: <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html</a></li>
 <li>JDK 25 重大变化: <a href="https://docs.oracle.com/en/java/javase/25/migrate/significant-changes-jdk-25.html">https://docs.oracle.com/en/java/javase/25/migrate/significant-changes-jdk-25.html</a></li>
 </ul>
-<h3>6.14 ThreadLocal、显式参数、ScopedValue 对比</h3>
+<h3 id="614-threadlocal显式参数scopedvalue-对比">6.14 ThreadLocal、显式参数、ScopedValue 对比</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1402,15 +1402,15 @@ ScopedValue
 <td>单向上下文传递、结构化并发</td>
 </tr>
 </tbody></table>
-<h3>6.15 关于虚拟线程</h3>
+<h3 id="615-关于虚拟线程">6.15 关于虚拟线程</h3>
 <p>虚拟线程同样支持 ThreadLocal，但它与传统线程池 Worker 的生命周期模型不同：虚拟线程通常对应单个任务而不是被多个任务复用。JDK 官方仍建议谨慎使用 ThreadLocal，尤其不要利用 ThreadLocal 把昂贵资源“池化”到多个任务之间。</p>
 <p>参考：</p>
 <ul class="markdown-list">
 <li>JEP 444 Virtual Threads: <a href="https://openjdk.org/jeps/444">https://openjdk.org/jeps/444</a></li>
 </ul>
 <hr class="markdown-hr">
-<h2>7、Java 强引用、软引用、弱引用、虚引用详解</h2>
-<h3>7.1 为什么 ThreadLocal 会涉及“引用类型”问题</h3>
+<h2 id="7java-强引用软引用弱引用虚引用详解">7、Java 强引用、软引用、弱引用、虚引用详解</h2>
+<h3 id="71-为什么-threadlocal-会涉及引用类型问题">7.1 为什么 ThreadLocal 会涉及“引用类型”问题</h3>
 <p>前面讲过，<code>ThreadLocalMap.Entry</code> 的 key 并不是一个普通的强引用，而是：</p>
 <pre><code class="language-java">static class Entry extends WeakReference&lt;ThreadLocal&lt;?&gt;&gt; {
     Object value;
@@ -1435,7 +1435,7 @@ ScopedValue
 <p><strong>当垃圾回收器发现一个对象没有普通强引用继续存活时，不同类型的引用会影响这个对象还能存活多久，以及应用程序能否重新取得它。</strong></p>
 </blockquote>
 <p>在 Java SE 中，<code>SoftReference</code>、<code>WeakReference</code>、<code>PhantomReference</code> 都是 <code>Reference&lt;T&gt;</code> 的子类；它们对应不同的可达性等级。官方 GC 文档把可达性从强到弱定义为：Strongly Reachable → Softly Reachable → Weakly Reachable → Phantom Reachable → Unreachable。</p>
-<h3>7.2 四种引用的核心对比</h3>
+<h3 id="72-四种引用的核心对比">7.2 四种引用的核心对比</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1504,7 +1504,7 @@ ScopedValue
 </tr>
 </tbody></table>
 <p>官方文档指出：软引用主要用于内存敏感型缓存；弱引用不会阻止 referent 被回收；虚引用的 referent 不可通过 <code>get()</code> 获取，并通常配合 <code>ReferenceQueue</code> 用于对象回收后的处理。</p>
-<h3>7.3 强引用：最普通，也最容易理解</h3>
+<h3 id="73-强引用最普通也最容易理解">7.3 强引用：最普通，也最容易理解</h3>
 <p>强引用就是我们平时最常写的引用：</p>
 <pre><code class="language-java">Object value = new Object();
 </code></pre>
@@ -1517,7 +1517,7 @@ Object
 </code></pre>
 <p>GC 就不能仅仅因为“内存紧张”把这个对象回收掉。</p>
 <p>这也是为什么 ThreadLocal 的 <code>value</code> 必须高度重视生命周期：如果一个长期存活的线程持有一个很大的 value，那么这个 value 会因为 <code>ThreadLocalMap.Entry.value</code> 的<strong>强引用</strong>关系继续存活。</p>
-<h3>7.4 强引用源码解释</h3>
+<h3 id="74-强引用源码解释">7.4 强引用源码解释</h3>
 <p>普通 Java 字段本质上就是强引用关系：</p>
 <pre><code class="language-java">class Holder {
     private Object value;
@@ -1542,7 +1542,7 @@ Object
 <blockquote class="markdown-blockquote">
 <p><strong>弱引用保护的是 ThreadLocal 对象本身，不是 ThreadLocal 保存的 value。</strong></p>
 </blockquote>
-<h3>7.5 强引用 Demo</h3>
+<h3 id="75-强引用-demo">7.5 强引用 Demo</h3>
 <pre><code class="language-java">public class StrongReferenceDemo {
 
     public static void main(String[] args) {
@@ -1565,7 +1565,7 @@ Object
 GC 不应该因为普通回收而把它清掉
 </code></pre>
 <p><code>System.gc()</code> 本身也不是“立即执行一次完整 GC”的强制命令，因此 Demo 不能把它理解为同步 GC API。</p>
-<h3>7.6 强引用测试 Demo</h3>
+<h3 id="76-强引用测试-demo">7.6 强引用测试 Demo</h3>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -1582,7 +1582,7 @@ class StrongReferenceDemoTest {
 }
 </code></pre>
 <p>这个测试验证的是“强引用的程序语义”，而不是验证 GC 实现细节。</p>
-<h3>7.7 软引用：内存敏感型缓存</h3>
+<h3 id="77-软引用内存敏感型缓存">7.7 软引用：内存敏感型缓存</h3>
 <p>软引用的定位非常明确：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>对象没有强引用后，GC 可以根据内存压力决定何时清理它。</strong></p>
@@ -1603,7 +1603,7 @@ class StrongReferenceDemoTest {
    ↓
 GC 根据内存需求决定是否清理
 </code></pre>
-<h3>7.8 软引用源码解释</h3>
+<h3 id="78-软引用源码解释">7.8 软引用源码解释</h3>
 <p>API 层面的核心关系：</p>
 <pre><code class="language-java">SoftReference&lt;T&gt; ref = new SoftReference&lt;&gt;(value);
 T current = ref.get();
@@ -1615,7 +1615,7 @@ T current = ref.get();
 <pre><code class="language-java">ref.get() == null
 </code></pre>
 <p>官方文档明确说明，软引用会在 GC 需要响应内存需求时由 GC 决定清除。（参考：<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ref/SoftReference.html">SoftReference API</a>）</p>
-<h3>7.9 软引用 Demo</h3>
+<h3 id="79-软引用-demo">7.9 软引用 Demo</h3>
 <pre><code class="language-java">import java.lang.ref.SoftReference;
 
 public class SoftReferenceDemo {
@@ -1636,7 +1636,7 @@ public class SoftReferenceDemo {
     }
 }
 </code></pre>
-<h3>7.10 软引用测试 Demo</h3>
+<h3 id="710-软引用测试-demo">7.10 软引用测试 Demo</h3>
 <p>软引用最不适合写“必须经过 GC 后就一定变成 null”的单元测试，因为清理时机由 GC 决定。</p>
 <p>因此测试时，建议验证确定性 API 语义，例如 <code>clear()</code>：</p>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
@@ -1661,7 +1661,7 @@ class SoftReferenceDemoTest {
 }
 </code></pre>
 <p>这类测试稳定、可重复，并且不会把 JVM 的 GC 调度当成测试条件。</p>
-<h3>7.11 弱引用：对象一旦只剩弱可达，GC 就可以处理它</h3>
+<h3 id="711-弱引用对象一旦只剩弱可达gc-就可以处理它">7.11 弱引用：对象一旦只剩弱可达，GC 就可以处理它</h3>
 <p>弱引用比软引用更弱。</p>
 <p>官方文档定义：当对象既不是强可达，也不是软可达，而是仅通过弱引用到达时，它属于 weakly reachable；GC 可以在这一阶段原子性清除相关弱引用，并把注册到 <code>ReferenceQueue</code> 的引用加入队列。</p>
 <p>可以把它简化理解成：</p>
@@ -1683,14 +1683,14 @@ WeakReference.get() == null
 <blockquote class="markdown-blockquote">
 <p><strong>弱引用不是“GC 后 100% 立即变 null”的同步工具；它描述的是 GC 可处理该对象的可达性语义。</strong></p>
 </blockquote>
-<h3>7.12 弱引用源码解释</h3>
+<h3 id="712-弱引用源码解释">7.12 弱引用源码解释</h3>
 <p>典型代码：</p>
 <pre><code class="language-java">WeakReference&lt;Object&gt; ref = new WeakReference&lt;&gt;(value);
 </code></pre>
 <p>它不会像普通字段那样建立一条“必须让 referent 活着”的强引用关系。</p>
 <p>更重要的是，<code>Reference.get()</code> 在 referent 被清理后会返回 <code>null</code>；官方 API 也明确说明这一点。</p>
 <p>这正是 ThreadLocalMap 选择弱引用 key 的基础。</p>
-<h3>7.13 弱引用 Demo：结合 ReferenceQueue 观察清理</h3>
+<h3 id="713-弱引用-demo结合-referencequeue-观察清理">7.13 弱引用 Demo：结合 ReferenceQueue 观察清理</h3>
 <pre><code class="language-java">import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 
@@ -1724,7 +1724,7 @@ public class WeakReferenceDemo {
 ReferenceQueue.poll()
 </code></pre>
 <p>之间的关系。</p>
-<h3>7.14 弱引用测试 Demo：使用 clear 保证确定性</h3>
+<h3 id="714-弱引用测试-demo使用-clear-保证确定性">7.14 弱引用测试 Demo：使用 clear 保证确定性</h3>
 <p>单元测试不要依赖真实 GC，可以这样：</p>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
@@ -1762,7 +1762,7 @@ class WeakReferenceDemoTest {
     }
 }
 </code></pre>
-<h3>7.15 虚引用：不是为了“拿对象”，而是为了感知对象接近回收后的阶段</h3>
+<h3 id="715-虚引用不是为了拿对象而是为了感知对象接近回收后的阶段">7.15 虚引用：不是为了“拿对象”，而是为了感知对象接近回收后的阶段</h3>
 <p>虚引用是四类引用中最容易被误解的一种。</p>
 <p>核心特点：</p>
 <pre><code class="language-java">PhantomReference&lt;T&gt;.get() == null
@@ -1781,14 +1781,14 @@ PhantomReference 入队
  ↓
 执行相应的清理/登记逻辑
 </code></pre>
-<h3>7.16 虚引用源码解释</h3>
+<h3 id="716-虚引用源码解释">7.16 虚引用源码解释</h3>
 <p>OpenJDK 当前实现中，<code>PhantomReference#get()</code> 的实现就是：</p>
 <pre><code class="language-java">public T get() {
     return null;
 }
 </code></pre>
 <p>这并不是“实现偷懒”，而是虚引用的设计契约：不允许应用程序从 phantom reference 中重新取得 referent。OpenJDK 源码和 Java SE API 都明确体现了这一点。</p>
-<h3>7.17 虚引用 Demo</h3>
+<h3 id="717-虚引用-demo">7.17 虚引用 Demo</h3>
 <pre><code class="language-java">import java.lang.ref.PhantomReference;
 import java.lang.ref.ReferenceQueue;
 
@@ -1813,7 +1813,7 @@ public class PhantomReferenceDemo {
 }
 </code></pre>
 <p>真实 GC 场景下的入队时机由 JVM/GC 决定；手动 <code>enqueue()</code> 只是为了写一个稳定、可重复的 API Demo。</p>
-<h3>7.18 虚引用测试 Demo</h3>
+<h3 id="718-虚引用测试-demo">7.18 虚引用测试 Demo</h3>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
 import java.lang.ref.PhantomReference;
@@ -1848,7 +1848,7 @@ class PhantomReferenceDemoTest {
     }
 }
 </code></pre>
-<h3>7.19 ReferenceQueue 到底解决什么问题？</h3>
+<h3 id="719-referencequeue-到底解决什么问题">7.19 ReferenceQueue 到底解决什么问题？</h3>
 <p><code>ReferenceQueue</code> 本身不是另一种引用，它更像一个“通知队列”。</p>
 <p>当 GC 根据对应引用类型处理 referent 后，如果这个 reference 注册了 <code>ReferenceQueue</code>，GC 可以把 reference 对象放入队列，应用程序随后通过：</p>
 <pre><code class="language-java">Reference&lt;?&gt; ref = queue.poll();
@@ -1868,7 +1868,7 @@ ReferenceQueue
       ▼
 Application cleanup / bookkeeping
 </code></pre>
-<h3>7.20 四种引用和 ThreadLocal 的真正关系</h3>
+<h3 id="720-四种引用和-threadlocal-的真正关系">7.20 四种引用和 ThreadLocal 的真正关系</h3>
 <p>理解到这里，就可以重新看 ThreadLocalMap：</p>
 <pre><code class="language-java">static class Entry extends WeakReference&lt;ThreadLocal&lt;?&gt;&gt; {
     Object value;
@@ -1896,7 +1896,7 @@ Entry
 │ ThreadLocal   │ 业务对象 / Context
 </code></pre>
 <p>这是理解 ThreadLocal 内存风险最重要的图。</p>
-<h3>7.21 为什么 ThreadLocal key 适合弱引用，而 value 不是弱引用？</h3>
+<h3 id="721-为什么-threadlocal-key-适合弱引用而-value-不是弱引用">7.21 为什么 ThreadLocal key 适合弱引用，而 value 不是弱引用？</h3>
 <p>设计目标不同：</p>
 <pre><code class="language-text">key = ThreadLocal
 → 更像“注册这个线程局部槽位的句柄”
@@ -1920,7 +1920,7 @@ GC 可能直接清理 context
 <blockquote class="markdown-blockquote">
 <p><strong>弱化 key 的生命周期依赖，保留 value 在 Entry 中的强持有能力，再通过 remove 和惰性清理机制解决 stale value 问题。</strong></p>
 </blockquote>
-<h3>7.22 一个非常容易记错的结论</h3>
+<h3 id="722-一个非常容易记错的结论">7.22 一个非常容易记错的结论</h3>
 <p>不要把下面四句话混为一谈：</p>
 <pre><code class="language-text">① WeakReference 是弱引用
 ② ThreadLocalMap 的 key 是弱引用
@@ -1949,7 +1949,7 @@ WeakReference&lt;ThreadLocal&lt;?&gt;&gt;
 <p><strong>弱引用降低了 ThreadLocal key 导致的长期存活风险，但没有替你清理 value。</strong></p>
 </blockquote>
 <p>这也是下一章 ThreadLocal <code>remove()</code> 原因的理论基础。</p>
-<h3>7.23 四种引用的记忆口诀</h3>
+<h3 id="723-四种引用的记忆口诀">7.23 四种引用的记忆口诀</h3>
 <p>可以用一个非常实用的方式记忆：</p>
 <pre><code class="language-text">强：我自己还握着，你别回收
 
@@ -1972,7 +1972,7 @@ WeakReference
 PhantomReference
     → 回收阶段通知 / 清理协调
 </code></pre>
-<h3>7.24 一组统一的测试示例</h3>
+<h3 id="724-一组统一的测试示例">7.24 一组统一的测试示例</h3>
 <p>下面的测试把四种引用的“确定性 API 行为”放在一起，便于做实验：</p>
 <pre><code class="language-java">import org.junit.jupiter.api.Test;
 
@@ -2027,7 +2027,7 @@ class ReferenceTypesDemoTest {
     }
 }
 </code></pre>
-<h3>7.25 生产代码中的引用类型选择建议</h3>
+<h3 id="725-生产代码中的引用类型选择建议">7.25 生产代码中的引用类型选择建议</h3>
 <p>可以按这个决策模型理解：</p>
 <pre><code class="language-text">你需要正常持有业务对象吗？
         │
@@ -2046,7 +2046,7 @@ class ReferenceTypesDemoTest {
         └── 是 → 考虑 PhantomReference + ReferenceQueue / Cleaner
 </code></pre>
 <p>不要为了“看起来高级”而主动把业务对象改成软/弱/虚引用。引用类型应该服务于生命周期语义，而不是作为普通内存优化开关。</p>
-<h3>7.26 本章和 ThreadLocal 的最终连接</h3>
+<h3 id="726-本章和-threadlocal-的最终连接">7.26 本章和 ThreadLocal 的最终连接</h3>
 <p>前面 ThreadLocal 的弱引用问题，现在可以完整串起来：</p>
 <pre><code class="language-text">ThreadLocalMap.Entry
         │
@@ -2075,12 +2075,12 @@ class ReferenceTypesDemoTest {
 <p><strong>因为弱引用解决的是 key 的生命周期问题，而 <code>remove()</code> 解决的是 Entry/value 的生命周期问题。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>8、总结</h2>
-<h3>8.1 一句话理解 ThreadLocal</h3>
+<h2 id="8总结">8、总结</h2>
+<h3 id="81-一句话理解-threadlocal">8.1 一句话理解 ThreadLocal</h3>
 <blockquote class="markdown-blockquote">
 <p><strong>ThreadLocal 是一个“访问入口”，真正的数据存储在当前 Thread 的 ThreadLocalMap 中，因此同一个 ThreadLocal 在不同线程中对应不同 value。</strong></p>
 </blockquote>
-<h3>8.2 一定要记住的底层关系</h3>
+<h3 id="82-一定要记住的底层关系">8.2 一定要记住的底层关系</h3>
 <pre><code class="language-text">ThreadLocal
    ↓
 Thread
@@ -2091,7 +2091,7 @@ Entry
    ├── WeakReference&lt;ThreadLocal&lt;?&gt;&gt; key
    └── Object value
 </code></pre>
-<h3>8.3 一定要理解弱引用的真正目的</h3>
+<h3 id="83-一定要理解弱引用的真正目的">8.3 一定要理解弱引用的真正目的</h3>
 <p>不是：</p>
 <pre><code class="language-text">“用了弱引用，所以不会泄漏”
 </code></pre>
@@ -2099,7 +2099,7 @@ Entry
 <pre><code class="language-text">“弱引用让 ThreadLocal key 在失去外部引用后具备被 GC 的可能，
 然后 ThreadLocalMap 在后续操作中清理 stale entry。”
 </code></pre>
-<h3>8.4 null key 的真正含义</h3>
+<h3 id="84-null-key-的真正含义">8.4 null key 的真正含义</h3>
 <p>这里的 <code>null key</code> 通常指：</p>
 <pre><code class="language-text">ThreadLocal 被 GC
        ↓
@@ -2110,7 +2110,7 @@ stale entry
 <p>不是：</p>
 <pre><code class="language-java">threadLocal.set(null);
 </code></pre>
-<h3>8.5 为什么必须 remove</h3>
+<h3 id="85-为什么必须-remove">8.5 为什么必须 remove</h3>
 <p>因为：</p>
 <pre><code class="language-text">ThreadLocalMap 的 value 是强引用
 </code></pre>
@@ -2131,7 +2131,7 @@ value 可能长期挂在线程上
     THREAD_LOCAL.remove();
 }
 </code></pre>
-<h3>8.6 ThreadLocal 最适合什么</h3>
+<h3 id="86-threadlocal-最适合什么">8.6 ThreadLocal 最适合什么</h3>
 <p>可以用下面的判断快速判断：</p>
 <pre><code class="language-text">这个数据是不是“线程本地状态”？
         │
@@ -2155,7 +2155,7 @@ value 可能长期挂在线程上
         └── 线程池异步
              → 优先考虑 Task Context / Context Propagation
 </code></pre>
-<h3>8.7 线程池里的黄金法则</h3>
+<h3 id="87-线程池里的黄金法则">8.7 线程池里的黄金法则</h3>
 <blockquote class="markdown-blockquote">
 <p><strong>ThreadLocal 的生命周期必须绑定 Task，而不是绑定 Worker Thread。</strong></p>
 </blockquote>
@@ -2169,7 +2169,7 @@ value 可能长期挂在线程上
     }
 });
 </code></pre>
-<h3>8.8 最终建议</h3>
+<h3 id="88-最终建议">8.8 最终建议</h3>
 <p>生产代码中使用 ThreadLocal，可以遵循以下原则：</p>
 <pre><code class="language-text">1. 优先确认是否真的需要 ThreadLocal
 2. ThreadLocal 尽量设计成 private static final
@@ -2184,7 +2184,7 @@ value 可能长期挂在线程上
 11. 能显式传参数时，显式传递通常更透明、更容易测试
 </code></pre>
 <hr class="markdown-hr">
-<h1>附录 A：推荐 Demo 工程结构</h1>
+<h1 id="附录-a推荐-demo-工程结构">附录 A：推荐 Demo 工程结构</h1>
 <pre><code class="language-text">threadlocal-demo/
 ├── pom.xml
 ├── src/
@@ -2204,7 +2204,7 @@ value 可能长期挂在线程上
 │           └── ThreadPoolThreadLocalTest.java
 </code></pre>
 <hr class="markdown-hr">
-<h1>附录 B：Maven JUnit 5 配置</h1>
+<h1 id="附录-bmaven-junit-5-配置">附录 B：Maven JUnit 5 配置</h1>
 <pre><code class="language-xml">&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;
          xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
          xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0
@@ -2247,7 +2247,7 @@ value 可能长期挂在线程上
 <p><code>ScopedValue</code> Demo 需要将编译和运行环境切换到 JDK 25，并将 Maven 编译版本调整为 25。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>附录 C：源码阅读重点清单</h1>
+<h1 id="附录-c源码阅读重点清单">附录 C：源码阅读重点清单</h1>
 <p>阅读 OpenJDK <code>ThreadLocal.java</code> 时，建议重点看这些方法：</p>
 <pre><code class="language-text">ThreadLocal.get()
     ↓
@@ -2293,7 +2293,7 @@ remove
 线程池风险
 </code></pre>
 <hr class="markdown-hr">
-<h1>参考资料</h1>
+<h1 id="参考资料">参考资料</h1>
 <ol class="markdown-ordered-list">
 <li><p>Oracle Java SE 25 <code>ThreadLocal</code> API<br><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html</a></p>
 </li>

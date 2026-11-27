@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第二部分：大模型私有化部署实战——从下载到 vLLM 服务化 | 北辰</title>
+  <link rel="stylesheet" href="../../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../../index.html">首页</a>
+  <a href="../../../../html/project/project.html">项目</a>
+  <a href="../../../../html/skill/skill.html">技术</a>
+  <a href="../../../../html/ai/ai.html">AI</a>
+  <a href="../../../../html/daily/daily.html">日常</a>
+  <a href="../../../../about.html">关于</a>
+  <a href="../../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>第二部分：大模型私有化部署实战——从下载到 vLLM 服务化</h1>
+        <div class="post-meta">发布日期：2026-10-19</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">推理与部署</span>
+          <span class="post-tag">vLLM</span> <span class="post-tag">私有化部署</span> <span class="post-tag">显存估算</span> <span class="post-tag">Tensor Parallel</span> <span class="post-tag">运维</span>
+          <span class="post-tag language">Python</span> <span class="post-tag language">Bash</span>
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <h1 id="第二部分大模型私有化部署实战从下载到-vllm-服务化">第二部分：大模型私有化部署实战——从下载到 vLLM 服务化</h1>
+<blockquote class="markdown-blockquote">
+<p>本文以 Linux + NVIDIA GPU + Hugging Face 开放权重模型为主线，示例模型使用 <code>Qwen/Qwen3-8B</code>。命令和环境参数以可复现流程为目标；vLLM、CUDA、PyTorch 与模型架构持续更新，部署前要查你所选模型的官方支持矩阵。</p>
+</blockquote>
+<h2 id="目录">目录</h2>
+<ul class="markdown-list">
+<li><a href="#1-%E7%A7%81%E6%9C%89%E5%8C%96%E9%83%A8%E7%BD%B2%E7%9A%84%E5%AE%8C%E6%95%B4%E9%93%BE%E8%B7%AF">1. 私有化部署的完整链路</a></li>
+<li><a href="#2-%E7%A1%AC%E4%BB%B6%E5%92%8C%E6%98%BE%E5%AD%98%E9%A2%84%E4%BC%B0">2. 硬件和显存预估</a></li>
+<li><a href="#3-%E5%87%86%E5%A4%87%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%8E%AF%E5%A2%83">3. 准备服务器环境</a></li>
+<li><a href="#4-%E4%B8%8B%E8%BD%BD%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D">4. 下载模型权重</a></li>
+<li><a href="#5-%E5%AE%89%E8%A3%85-vllm">5. 安装 vLLM</a></li>
+<li><a href="#6-%E5%90%AF%E5%8A%A8-openai-%E5%85%BC%E5%AE%B9%E6%9C%8D%E5%8A%A1">6. 启动 OpenAI 兼容服务</a></li>
+<li><a href="#7-%E8%B0%83%E7%94%A8%E4%B8%8E%E9%AA%8C%E6%94%B6">7. 调用与验收</a></li>
+<li><a href="#8-%E5%A4%9A%E5%8D%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E9%87%8F%E5%8C%96">8. 多卡部署与量化</a></li>
+<li><a href="#9-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E7%9A%84%E5%AE%89%E5%85%A8%E4%B8%8E%E8%BF%90%E7%BB%B4">9. 生产环境的安全与运维</a></li>
+<li><a href="#10-%E5%B8%B8%E8%A7%81%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5">10. 常见故障排查</a></li>
+<li><a href="#11-%E5%AE%98%E6%96%B9%E6%96%87%E6%A1%A3">11. 官方文档</a></li>
+</ul>
+<h2 id="1-私有化部署的完整链路">1. 私有化部署的完整链路</h2>
+<pre><code class="language-text">业务需求与数据合规要求
+        ↓
+选择模型 / 核对许可证 / 锁定模型版本
+        ↓
+GPU、驱动、CUDA、磁盘、网络和 Python 环境检查
+        ↓
+从可信模型仓库下载权重、Tokenizer、Config、模板
+        ↓
+用 vLLM 加载模型，配置精度、上下文和并行参数
+        ↓
+启动 HTTP API 服务
+        ↓
+用 curl / OpenAI SDK 验证输出、延迟、工具调用
+        ↓
+接入网关、认证、限流、日志、监控和灰度发布
+</code></pre>
+<p>私有化部署并不只是“把模型下载到本地”。交付标准应该包括：模型文件完整、许可证合规、能稳定加载、接口行为清晰、容量经过测试、权限和网络有边界、故障可观测、版本可回滚。</p>
+<h2 id="2-硬件和显存预估">2. 硬件和显存预估</h2>
+<h3 id="21-先估算权重再考虑-kv-cache-和运行时开销">2.1 先估算权重，再考虑 KV Cache 和运行时开销</h3>
+<p>模型权重占用的粗略估算公式：</p>
+<p>[<br>\text{权重显存(GB)}\approx \frac{参数量\times 每参数位数}{8\times 10^9}<br>]</p>
+<p>若按二进制 GiB 计算，结果会稍有不同。仅作估算：</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>模型规模</th>
+<th align="right">BF16/FP16 权重的理论量级</th>
+<th align="right">4-bit 权重的理论量级</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3B</td>
+<td align="right">约 6 GB</td>
+<td align="right">约 1.5 GB</td>
+<td>不含量化元数据与运行时开销</td>
+</tr>
+<tr>
+<td>8B</td>
+<td align="right">约 16 GB</td>
+<td align="right">约 4 GB</td>
+<td>不代表能在同容量 GPU 上稳定服务长上下文</td>
+</tr>
+<tr>
+<td>14B</td>
+<td align="right">约 28 GB</td>
+<td align="right">约 7 GB</td>
+<td>KV Cache 与临时张量需要额外内存</td>
+</tr>
+<tr>
+<td>32B</td>
+<td align="right">约 64 GB</td>
+<td align="right">约 16 GB</td>
+<td>多卡、量化或更大显存可能是必要条件</td>
+</tr>
+<tr>
+<td>70B</td>
+<td align="right">约 140 GB</td>
+<td align="right">约 35 GB</td>
+<td>真实可运行容量受架构和量化实现影响很大</td>
+</tr>
+</tbody></table>
+<p>以上数字是权重的数学下限近似，不是硬件购买建议。实际运行还需要：</p>
+<ul class="markdown-list">
+<li>KV Cache：由层数、KV 头数、头维度、序列长度和并发决定。</li>
+<li>激活与临时工作区：Prefill、解码、CUDA Kernel 等会使用额外显存。</li>
+<li>CUDA Graph、通信缓冲区和框架占用：具体取决于引擎配置。</li>
+<li>量化开销：4-bit 权重不等于整个进程显存恰好是 BF16 的四分之一。</li>
+</ul>
+<p><strong>MoE 特别注意</strong>：激活参数少通常有利于计算量，但服务端仍可能需要容纳多个/全部专家权重，总权重和分布式通信不能忽略。</p>
+<h3 id="22-单卡多卡和集群怎么考虑">2.2 单卡、多卡和集群怎么考虑</h3>
+<ul class="markdown-list">
+<li>模型能放进单卡，并且目标吞吐足够：优先单卡，系统更简单。</li>
+<li>模型放不进单卡，但能放进单节点多卡：考虑 Tensor Parallel（TP）。</li>
+<li>模型大到单节点放不下：可能需要多节点 TP/PP，维护复杂度明显增加。</li>
+<li>高并发服务：应通过压测确认上下文长度、最大并发、KV Cache 和 p95/p99 延迟，而不是只看模型能否启动。</li>
+</ul>
+<h2 id="3-准备服务器环境">3. 准备服务器环境</h2>
+<h3 id="31-检查-gpu-与驱动">3.1 检查 GPU 与驱动</h3>
+<pre><code class="language-bash">nvidia-smi
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+python --version
+uname -a
+</code></pre>
+<p>如果 <code>nvidia-smi</code> 不存在或无法识别设备，先解决驱动/容器 GPU 透传问题，再装推理框架。不要把随机安装最新版 Torch、CUDA 和 vLLM 当成可靠做法；优先使用 vLLM 官方安装命令或官方容器，避免二进制版本冲突。</p>
+<p>vLLM 当前官方文档以 Linux 为主要生产运行环境；Windows 通常通过 WSL2，Apple Silicon 可查看独立的 vLLM-Metal 路线。显卡架构、Python 版本和支持的 CUDA wheel 会随发行版变化。</p>
+<h3 id="32-创建独立环境">3.2 创建独立环境</h3>
+<p>示例使用 Python 3.12 与 <code>uv</code>：</p>
+<pre><code class="language-bash"># 安装 uv 的方式请按官方文档选择
+uv venv --python 3.12 --seed .venv
+source .venv/bin/activate
+python -V
+</code></pre>
+<p>建议给每个推理服务建立独立环境，记录 Python、vLLM、驱动、CUDA、模型 revision 和启动参数。</p>
+<h2 id="4-下载模型权重">4. 下载模型权重</h2>
+<h3 id="41-下载前检查">4.1 下载前检查</h3>
+<ol class="markdown-ordered-list">
+<li>选择准确的模型 ID 和 revision，不要把 Base 模型误当成 Chat/Instruct 模型。</li>
+<li>阅读模型卡、许可证、商业使用条款、限制语言和安全说明。</li>
+<li>确认权重文件、Tokenizer、<code>config.json</code>、generation config 和 chat template 等文件完整。</li>
+<li>如果模型需要在网页上接受条款，先完成授权再登录下载。</li>
+<li>企业环境建议固定 revision 或 commit，并计算文件清单/校验和，避免模型被覆盖后无法复现。</li>
+</ol>
+<h3 id="42-使用-hugging-face-cli-下载">4.2 使用 Hugging Face CLI 下载</h3>
+<p>较新的 Hugging Face CLI 使用 <code>hf download</code>。安装并登录的命令可能随版本略有变化：</p>
+<pre><code class="language-bash">uv pip install -U huggingface_hub
+hf auth login
+
+mkdir -p /models/Qwen3-8B
+hf download Qwen/Qwen3-8B \
+  --local-dir /models/Qwen3-8B
+</code></pre>
+<p>如需从受限仓库下载，先按照仓库页面同意授权协议。不要把访问令牌写进脚本、Docker 镜像或 Git 仓库；可由受控的 Secret Manager 或环境变量注入。</p>
+<p>如果环境不允许直接联网，可以在可信联网机器下载后，通过内网制品库、加密介质或经过审批的文件传输方式同步。同步后检查目录与文件哈希，并保留模型来源、revision、许可证和下载日期。</p>
+<h3 id="43-下载后的文件检查">4.3 下载后的文件检查</h3>
+<pre><code class="language-bash">find /models/Qwen3-8B -maxdepth 2 -type f | head -50
+du -sh /models/Qwen3-8B
+</code></pre>
+<p>检查至少包括：模型分片、索引文件（若有）、<code>config.json</code>、Tokenizer 文件与 chat template。目录大小不等于模型一定下载完整，正式流程应校验文件数量或 hash。</p>
+<h2 id="5-安装-vllm">5. 安装 vLLM</h2>
+<p>根据 vLLM 官方安装指南选择匹配的 wheel。例如官方当前指南推荐使用其自动选择硬件后端的安装方式之一：</p>
+<pre><code class="language-bash"># 确保激活专用环境
+source .venv/bin/activate
+uv pip install vllm --torch-backend=auto
+
+vllm --version
+vllm serve --help
+</code></pre>
+<p>若此命令不适合当前驱动或平台，请使用 <a href="https://docs.vllm.ai/en/latest/getting_started/installation/gpu/">vLLM GPU Installation</a> 中针对 CUDA、ROCm 或其他硬件的指引。不要随意混装与 vLLM wheel 不兼容的 Torch 版本。</p>
+<h2 id="6-启动-openai-兼容服务">6. 启动 OpenAI 兼容服务</h2>
+<h3 id="61-单卡服务的最小命令">6.1 单卡服务的最小命令</h3>
+<pre><code class="language-bash">export VLLM_API_KEY=&#39;replace-with-a-long-random-secret&#39;
+
+vllm serve /models/Qwen3-8B \
+  --served-model-name Qwen3-8B \
+  --host 0.0.0.0 \
+  --port 8000 \
+  --dtype auto \
+  --max-model-len 8192 \
+  --gpu-memory-utilization 0.90 \
+  --api-key &quot;$VLLM_API_KEY&quot;
+</code></pre>
+<p>参数说明：</p>
+<ul class="markdown-list">
+<li><code>--served-model-name</code>：外部 API 看到的模型名称，方便隐藏本地目录。</li>
+<li><code>--host</code> / <code>--port</code>：监听 IP 与端口；生产中不要因此直接把推理端口暴露到公网。</li>
+<li><code>--dtype auto</code>：让 vLLM 根据模型配置选择适合的数值类型；必须通过日志确认实际结果。</li>
+<li><code>--max-model-len</code>：限制总序列长度。设得过高会增加 KV Cache 压力。</li>
+<li><code>--gpu-memory-utilization</code>：vLLM 可用于执行器的显存占比上限之一；调高不一定更快，可能让系统更容易 OOM。</li>
+<li><code>--api-key</code>：为支持该选项的 API 路径加上简单认证；它不是完整的服务端安全方案。</li>
+</ul>
+<p>如果希望只允许本机访问，将 <code>--host 0.0.0.0</code> 改为 <code>127.0.0.1</code>。如果模型目录已挂载且权限正确，可以直接以本地路径启动；通过远程仓库 ID 启动时，则要确保下载权限和网络策略已配置。</p>
+<h3 id="62-先看启动日志">6.2 先看启动日志</h3>
+<p>首次启动可能需要加载权重、初始化 Kernel 或生成 CUDA Graph。重点检查：</p>
+<ul class="markdown-list">
+<li>实际加载的模型架构与权重路径是否正确。</li>
+<li>tokenizer/chat template 是否存在且兼容。</li>
+<li>GPU 内存是否充足，有无 <code>CUDA out of memory</code>。</li>
+<li>vLLM 是否成功启动 HTTP 服务，端口是否已监听。</li>
+<li>是否有弃用、量化后端或不支持算子的告警。</li>
+</ul>
+<h2 id="7-调用与验收">7. 调用与验收</h2>
+<h3 id="71-用-curl-测试">7.1 用 curl 测试</h3>
+<pre><code class="language-bash">curl http://127.0.0.1:8000/v1/chat/completions \
+  -H &quot;Authorization: Bearer ${VLLM_API_KEY}&quot; \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{
+    &quot;model&quot;: &quot;Qwen3-8B&quot;,
+    &quot;messages&quot;: [
+      {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;你是一个简洁、准确的技术助手。&quot;},
+      {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;用三句话解释什么是 RAG。&quot;}
+    ],
+    &quot;temperature&quot;: 0.2,
+    &quot;max_tokens&quot;: 256
+  }&#39;
+</code></pre>
+<h3 id="72-用-openai-python-sdk-测试">7.2 用 OpenAI Python SDK 测试</h3>
+<pre><code class="language-bash">uv pip install openai
+</code></pre>
+<pre><code class="language-python">from openai import OpenAI
+
+client = OpenAI(
+    base_url=&quot;http://127.0.0.1:8000/v1&quot;,
+    api_key=&quot;replace-with-the-same-secret&quot;,
+)
+
+response = client.chat.completions.create(
+    model=&quot;Qwen3-8B&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;你是一个简洁、准确的技术助手。&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;写一个 Python 函数判断字符串是否为回文。&quot;},
+    ],
+    temperature=0.2,
+    max_tokens=256,
+)
+print(response.choices[0].message.content)
+</code></pre>
+<p>若启动时配置了不同的 <code>--served-model-name</code>，客户端必须使用同一个名称。模型支持的 Chat API 行为取决于对话模板和模型实现；OpenAI API 兼容意味着接口形态相近，并不代表每个参数、工具调用行为和云端 API 都完全相同。</p>
+<h3 id="73-最小验收清单">7.3 最小验收清单</h3>
+<ul class="markdown-list">
+<li><input disabled="" type="checkbox"> <code>/v1/models</code> 能返回服务中的模型（按当前版本的访问限制）。</li>
+<li><input disabled="" type="checkbox"> 普通文本对话正常，中文输出正常。</li>
+<li><input disabled="" type="checkbox"> 连续多轮对话正常，角色和模板没有串位。</li>
+<li><input disabled="" type="checkbox"> 长输入、最大输出长度和超限情况可预测。</li>
+<li><input disabled="" type="checkbox"> 多并发压测下无异常重启，记录 p50/p95/p99 延迟和吞吐。</li>
+<li><input disabled="" type="checkbox"> 工具调用（如果业务要用）经过独立验证。</li>
+<li><input disabled="" type="checkbox"> 确认服务端没有把 Prompt、用户敏感数据或令牌写入不受控日志。</li>
+</ul>
+<h2 id="8-多卡部署与量化">8. 多卡部署与量化</h2>
+<h3 id="81-tensor-parallel-示例">8.1 Tensor Parallel 示例</h3>
+<p>如果单卡无法放下模型，而同一节点的多张 GPU 可以联合承载，可以从 TP 开始：</p>
+<pre><code class="language-bash">vllm serve /models/your-large-model \
+  --served-model-name your-large-model \
+  --tensor-parallel-size 4 \
+  --max-model-len 8192
+</code></pre>
+<p><code>--tensor-parallel-size 4</code> 需要与实际 GPU 数量和模型并行支持匹配。多节点部署可能还需要 Pipeline Parallel、Ray 或多节点执行器设置。请先看 <a href="https://docs.vllm.ai/en/stable/serving/parallelism_scaling/">vLLM Parallelism and Scaling</a>。如果模型能放到一张卡上，不要为了“使用更多 GPU”而默认启用分布式；通信成本可能让服务更复杂且不更快。</p>
+<h3 id="82-量化的基本选择">8.2 量化的基本选择</h3>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>精度/格式</th>
+<th>主要目的</th>
+<th>权衡</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BF16 / FP16</td>
+<td>常规推理</td>
+<td>权重容量相对高，精度通常更可靠；仍要看硬件支持</td>
+</tr>
+<tr>
+<td>FP8</td>
+<td>降低显存/提升部分硬件吞吐</td>
+<td>依赖 GPU 与量化实现，需测任务质量</td>
+</tr>
+<tr>
+<td>INT8 / 8-bit</td>
+<td>在质量和容量之间折中</td>
+<td>实际效果取决于具体量化算法与内核</td>
+</tr>
+<tr>
+<td>4-bit（如 AWQ/GPTQ/bitsandbytes 等）</td>
+<td>在有限显存下运行较大模型</td>
+<td>质量、速度、支持的模型结构和可否批处理都要验证</td>
+</tr>
+</tbody></table>
+<p><strong>量化并非免费的显存压缩</strong>。应该用自己的评测集对比原精度与量化模型的任务质量、工具参数准确度、输出格式、延迟和并发吞吐。不同量化格式不能只通过文件名判断运行时兼容性。</p>
+<h2 id="9-生产环境的安全与运维">9. 生产环境的安全与运维</h2>
+<h3 id="91-不要把-vllm-端口直接暴露到互联网">9.1 不要把 vLLM 端口直接暴露到互联网</h3>
+<p>vLLM 官方文档说明：<code>--api-key</code> 的保护范围不是服务器上的所有路由，因此不能单靠它作为完整安全边界。建议：</p>
+<ul class="markdown-list">
+<li>推理服务放内网或仅监听 localhost，外部只通过 API Gateway/反向代理访问。</li>
+<li>在网关层实施 TLS、身份认证、租户隔离、限流、请求大小限制和审计。</li>
+<li>使用防火墙/安全组明确限制入站 IP 与端口。</li>
+<li>高风险工具必须由业务服务端做授权和参数验证，不能信任模型输出。</li>
+<li>对模型输出进行内容处理与日志脱敏，不记录访问令牌。</li>
+<li>为推理服务设置并发、队列、超时、最大输入长度和熔断策略。</li>
+</ul>
+<h3 id="92-版本与观测">9.2 版本与观测</h3>
+<p>每次发布保存：模型来源、revision、许可证、量化方法、vLLM 版本、容器镜像 digest、启动参数、硬件型号、评测报告和回滚命令。运行监控至少看 GPU 显存、利用率、队列长度、请求错误率、超时、输入/输出 token、TTFT、TPOT 与 p95/p99 延迟。</p>
+<h3 id="93-容器运行的注意事项">9.3 容器运行的注意事项</h3>
+<p>vLLM 官方提供 <code>vllm/vllm-openai</code> 镜像。使用容器时通常需要 GPU 透传、模型目录挂载、适当的共享内存配置和版本固定。不要把访问 token 烘焙进镜像层。</p>
+<p>示意命令（需先核对所拉镜像标签与宿主机驱动兼容）：</p>
+<pre><code class="language-bash">docker run --rm --runtime nvidia --gpus all \
+  -v /models:/models:ro \
+  -p 127.0.0.1:8000:8000 \
+  --ipc=host \
+  vllm/vllm-openai:latest \
+  --model /models/Qwen3-8B \
+  --served-model-name Qwen3-8B \
+  --max-model-len 8192
+</code></pre>
+<p>生产中应固定可复现的镜像 tag/digest，不要长期使用随时变化的 <code>latest</code>。</p>
+<h2 id="10-常见故障排查">10. 常见故障排查</h2>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>现象</th>
+<th>常见原因</th>
+<th>排查方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型加载失败</td>
+<td>模型目录不完整、架构暂不支持、Tokenizer/配置缺失</td>
+<td>检查模型卡、文件列表、vLLM 支持矩阵和日志中的模型实现</td>
+</tr>
+<tr>
+<td>CUDA OOM</td>
+<td>权重过大、上下文过长、KV Cache 不足、并发太高</td>
+<td>降低 <code>--max-model-len</code>、降低并发或显存占比、用量化/多卡，重新压测</td>
+</tr>
+<tr>
+<td>服务启动但 API 报模型不存在</td>
+<td>客户端 <code>model</code> 名称与 serve 的名称不一致</td>
+<td>对照 <code>--served-model-name</code></td>
+</tr>
+<tr>
+<td>输出格式奇怪</td>
+<td>加载了 Base 模型、Chat Template 不匹配、采样参数不适合</td>
+<td>选择 Instruct/Chat 版本，核对模板并做回归评测</td>
+</tr>
+<tr>
+<td>工具调用没有触发</td>
+<td>模型训练/模板不支持工具调用或提示词、API 请求不匹配</td>
+<td>先验证原始工具调用，再决定换模型或做约束式路由</td>
+</tr>
+<tr>
+<td>多卡没变快</td>
+<td>通信瓶颈、批处理小、TP 切分不合适、GPU 规格不匹配</td>
+<td>比较单卡和多卡完整请求延迟/吞吐，不只看 GPU 利用率</td>
+</tr>
+<tr>
+<td>容器中看不到 GPU</td>
+<td>runtime、驱动或权限未配置</td>
+<td>先在容器里跑 <code>nvidia-smi</code>，检查 NVIDIA Container Toolkit</td>
+</tr>
+<tr>
+<td>下载超时/权限失败</td>
+<td>受限仓库未授权、网络代理、令牌权限不足</td>
+<td>在浏览器接受条款，检查 token scope 与网络策略</td>
+</tr>
+</tbody></table>
+<h2 id="11-官方文档">11. 官方文档</h2>
+<ul class="markdown-list">
+<li><a href="https://docs.vllm.ai/en/latest/getting_started/installation/gpu/">vLLM GPU 安装</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/cli/">vLLM CLI</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/">vLLM OpenAI 兼容服务</a></li>
+<li><a href="https://docs.vllm.ai/en/stable/serving/parallelism_scaling/">vLLM 并行推理与扩展</a></li>
+<li><a href="https://huggingface.co/docs/huggingface_hub/guides/download">Hugging Face 下载模型</a></li>
+<li><a href="https://github.com/QwenLM/Qwen3">Qwen3 官方模型说明</a></li>
+</ul>
+<blockquote class="markdown-blockquote">
+<p><strong>实践作业</strong>：完成模型下载、启动、curl、Python SDK 四步。再用 20 条测试 Prompt 比较 <code>max-model-len</code>、精度/量化和并发参数，记录显存峰值、p95 延迟、吞吐与任务质量。不要只提交“服务启动成功”的截图。</p>
+</blockquote>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  

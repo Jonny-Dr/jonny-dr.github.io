@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第四部分：模型推理 | 北辰</title>
+  <link rel="stylesheet" href="../../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../../index.html">首页</a>
+  <a href="../../../../html/project/project.html">项目</a>
+  <a href="../../../../html/skill/skill.html">技术</a>
+  <a href="../../../../html/ai/ai.html">AI</a>
+  <a href="../../../../html/daily/daily.html">日常</a>
+  <a href="../../../../about.html">关于</a>
+  <a href="../../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>第四部分：模型推理</h1>
+        <div class="post-meta">发布日期：2026-11-03</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">推理与部署</span>
+          <span class="post-tag">Prefill</span> <span class="post-tag">Decode</span> <span class="post-tag">KV Cache</span> <span class="post-tag">Sampling</span> <span class="post-tag">延迟</span>
+          
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <h1 id="第四部分模型推理">第四部分：模型推理</h1>
+<blockquote class="markdown-blockquote">
+<p>本章主题：Prefill、Decode、KV Cache、Sampling<br>目标：理解从输入到输出的两阶段计算，以及延迟和显存从哪里来。</p>
+</blockquote>
+<h2 id="1-推理全流程">1. 推理全流程</h2>
+<p>对常见 Decoder-only 模型，推理可以分为准备输入、Prefill、Decode 和输出后处理。真实服务还会包含排队、调度、tokenizer、停止条件和网络开销。</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[请求到达] --&gt; B[模板拼装与 Tokenizer]
+    B --&gt; C[Prefill：处理输入 token]
+    C --&gt; D[首个 token / 首 token 延迟]
+    D --&gt; E[Decode：逐步生成 token]
+    E --&gt; F{结束条件满足?}
+    F --&gt;|否| E
+    F --&gt;|是| G[解码文本并返回]
+</code></pre>
+<h2 id="2-prefill处理整个输入前缀">2. Prefill：处理整个输入前缀</h2>
+<p>Prefill 阶段一次性处理输入 prompt 的所有 token（批次中不同请求可使用不同长度处理策略）。模型为这些位置计算隐状态，建立后续生成需要的 KV Cache，并得到可用于采样第一个生成 token 的 logits。</p>
+<p>Prefill 常见特点：</p>
+<ul class="markdown-list">
+<li>输入 token 多时，矩阵计算规模大；</li>
+<li>长序列的注意力计算和激活显存是主要成本；</li>
+<li>对输入长度、批处理策略、Chunked Prefill 和注意力内核较敏感；</li>
+<li>通常对首 token 延迟（TTFT）有直接影响。</li>
+</ul>
+<h2 id="3-decode逐步生成">3. Decode：逐步生成</h2>
+<p>进入 Decode 后，模型每一步通常生成一个新 token，再把它追加到序列中，直到遇到停止 token、达到最大输出长度或满足其他停止条件。</p>
+<p>如果不使用 KV Cache，每一步都可能重复计算之前 token 的 Key/Value；使用 KV Cache 后，历史 K/V 可以复用，新步骤主要计算新 token 的部分，再让其查询历史缓存。</p>
+<p>Decode 的延迟会受到以下因素影响：权重访问带宽、KV Cache 读取量、并发批量、采样算法、上下文长度、同步与调度开销。对单个请求而言，生成 token 的串行依赖意味着不能把全部 Decode 步骤简单并行化。</p>
+<h2 id="4-kv-cache缓存历史-key-与-value">4. KV Cache：缓存历史 Key 与 Value</h2>
+<p>对每一层注意力，模型缓存已经处理过 token 的 Key 和 Value。新 token 只需计算新增 K/V，再与历史 K/V 做注意力运算。</p>
+<p>缓存带来的优势：避免重复计算历史 K/V；长输出场景下尤其重要。代价：随着上下文变长和并发请求增加，KV Cache 会占用大量显存。</p>
+<p>一个粗略的 KV Cache 显存估算公式：</p>
+<p>[<br>M_{KV}\approx 2\times L\times B\times T\times H_{kv}\times D_{head}\times S<br>]</p>
+<ul class="markdown-list">
+<li><code>2</code>：分别存 K 和 V；</li>
+<li><code>L</code>：Transformer 层数；</li>
+<li><code>B</code>：并发序列数或批量中的序列数；</li>
+<li><code>T</code>：缓存 token 数；</li>
+<li><code>H_kv</code>：KV 头数；</li>
+<li><code>D_head</code>：每个 KV 头的维度；</li>
+<li><code>S</code>：每个缓存元素占用的字节数，例如 BF16/FP16 通常为 2。</li>
+</ul>
+<p>这是简化估算。具体实现会受到层类型、滑动窗口、分块、对齐、量化、共享前缀和混合注意力结构的影响。</p>
+<h2 id="5-sampling从-logits-选择-token">5. Sampling：从 logits 选择 token</h2>
+<p>模型输出 logits 后，经 Softmax 得到概率分布。Sampling 决定如何从中选出下一个 token。</p>
+<p>[<br>p_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}}<br>]</p>
+<p>其中 <code>z_i</code> 是第 i 个 token 的 logit，<code>T</code> 是 temperature。</p>
+<h3 id="常见策略">常见策略</h3>
+<ul class="markdown-list">
+<li><strong>Greedy</strong>：每步选概率最高的 token；结果稳定，但可能重复或缺乏多样性。</li>
+<li><strong>Temperature</strong>：温度较低通常让分布更尖锐，温度较高通常增加随机性；不是质量旋钮的万能替代品。</li>
+<li><strong>Top-k</strong>：只保留概率排名前 k 的候选。</li>
+<li><strong>Top-p / Nucleus Sampling</strong>：保留累计概率达到阈值 p 的最小候选集合，再重新归一化采样。</li>
+<li><strong>Repetition Penalty</strong>：对已出现 token 的分数做惩罚；具体实现细节因框架而异。</li>
+<li><strong>Stop Sequence / EOS</strong>：达到结束 token 或指定停止串时终止生成。</li>
+</ul>
+<p>实际系统可以组合这些参数，但调参应以目标任务和评测集为依据。同一组参数不一定适合代码、事实问答、创作和结构化输出。</p>
+<h2 id="6-重要性能指标">6. 重要性能指标</h2>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>主要受什么影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TTFT（Time To First Token）</td>
+<td>请求发出到首个 token 到达的时间</td>
+<td>排队、模板、Prefill、网络与调度</td>
+</tr>
+<tr>
+<td>TPOT（Time Per Output Token）</td>
+<td>输出 token 的平均间隔/耗时，定义依系统而异</td>
+<td>Decode 计算、权重与 KV 访问、采样、调度</td>
+</tr>
+<tr>
+<td>Token/s</td>
+<td>生成 token 吞吐</td>
+<td>批量、模型、精度、硬件和引擎</td>
+</tr>
+<tr>
+<td>Request/s</td>
+<td>单位时间完成请求数</td>
+<td>输入/输出长度分布、并发、SLO 和排队</td>
+</tr>
+<tr>
+<td>P50/P95/P99 延迟</td>
+<td>延迟分布分位数</td>
+<td>流量波动、长请求、排队和资源竞争</td>
+</tr>
+<tr>
+<td>显存峰值</td>
+<td>权重、激活、KV Cache、临时缓冲等峰值</td>
+<td>模型大小、上下文、并发、精度和实现</td>
+</tr>
+</tbody></table>
+<p>优化时要明确关注单请求低延迟还是总体高吞吐。提高 batch size 通常能改善 GPU 利用率，但可能增加等待时间、显存压力或尾延迟。</p>
+<h2 id="7-常见误区">7. 常见误区</h2>
+<ul class="markdown-list">
+<li><strong>误区：</strong> Prefill 就是输入 tokenizer。<br><strong>实际：</strong> tokenizer 只负责文本与 token ID 转换，Prefill 是模型前向计算。</li>
+<li><strong>误区：</strong> KV Cache 缓存了完整隐藏状态。<br><strong>实际：</strong> 常规注意力 Cache 主要保存每层的 K/V；具体结构视架构而异。</li>
+<li><strong>误区：</strong> 调低 temperature 一定让回答更正确。<br><strong>实际：</strong> 它改变采样随机性，不会补足模型缺失的知识或修复检索错误。</li>
+<li><strong>误区：</strong> token/s 越高，用户体验越好。<br><strong>实际：</strong> TTFT、TPOT、完整响应时间和尾延迟需要一起看。</li>
+<li><strong>误区：</strong> 上下文窗口越长越好。<br><strong>实际：</strong> 长上下文增加计算和缓存成本，且不保证模型能同样有效地利用每个位置。</li>
+</ul>
+<h2 id="8-一次推理请求的排查顺序">8. 一次推理请求的排查顺序</h2>
+<ol class="markdown-ordered-list">
+<li>记录输入 token、输出 token、并发数和请求长度分布。</li>
+<li>分别测排队时间、TTFT、TPOT 和完整响应时间。</li>
+<li>检查模型权重精度、KV Cache 占用、batch 调度和显存碎片。</li>
+<li>对比不同上下文长度和输出长度下的性能，定位 Prefill 或 Decode 瓶颈。</li>
+<li>每次只改一项：量化、KV 头数、缓存策略、批处理或采样配置。</li>
+<li>在相同质量评测和真实流量回放下确认优化没有造成明显退化。</li>
+</ol>
+<h2 id="参考资料">参考资料</h2>
+<ol class="markdown-ordered-list">
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>。</li>
+<li><a href="https://vllm.ai/blog/2023-06-20-vllm.html">vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention</a>。</li>
+<li><a href="https://docs.vllm.ai/en/latest/">vLLM 官方文档</a>。</li>
+</ol>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  

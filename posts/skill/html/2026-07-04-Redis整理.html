@@ -301,16 +301,16 @@
         
       </div>
       <div class="post-body">
-        <h1>Redis</h1>
-<h2>经典三问题</h2>
-<h3>缓存穿透</h3>
+        <h1 id="redis">Redis</h1>
+<h2 id="经典三问题">经典三问题</h2>
+<h3 id="缓存穿透">缓存穿透</h3>
 <p>1、概念：频繁请求数据库不存在的数据导致数据库宕机</p>
 <p>2、解决方案：</p>
 <pre><code class="language-plaintext">两个方面
 1、缓存空值
 2、布隆过滤器（存在缺陷）
 </code></pre>
-<h3>缓存击穿</h3>
+<h3 id="缓存击穿">缓存击穿</h3>
 <p>1、概念：热点数据过期，导致大量请求直接访问数据库，造成的数据库宕机</p>
 <p>2、解决方案</p>
 <pre><code class="language-plaintext">三个方面：
@@ -318,7 +318,7 @@
 2、布隆过滤器
 3、网关限流/业务限流（网关使用Sentinel/业务使用锁）
 </code></pre>
-<h3>缓存雪崩</h3>
+<h3 id="缓存雪崩">缓存雪崩</h3>
 <p>1、概念：大量缓存同时过期或redis服务不可用，导致全部查询数据库，数据库宕机</p>
 <p>2、解决方案</p>
 <pre><code class="language-plaintext">三个方面：
@@ -326,9 +326,9 @@
 2、对key设置随机过期时间，避免大量key在同一时间实效
 3、构建集群架构
 </code></pre>
-<h2>引申问题</h2>
-<h3>布隆过滤器</h3>
-<h4>设计思想</h4>
+<h2 id="引申问题">引申问题</h2>
+<h3 id="布隆过滤器">布隆过滤器</h3>
+<h4 id="设计思想">设计思想</h4>
 <pre><code class="language-markdown">1、我们真正刚需：百分百准确识别「不存在的数据」，直接拦截，不走 DB；
 2、可以接受极小概率误判「不存在的数据误以为存在」，命中后二次查库兜底即可；
 3、目标：极致压缩内存，牺牲 100% 精准存在判断，换取极低内存开销；
@@ -338,27 +338,27 @@
 商品A哈希后位置1，2，3。商品B哈希后位置也是1，2，3。如果商品A售完要删除，此时会导致商品B也会受影响。
 所以不允许删除
 </code></pre>
-<h4>优点</h4>
+<h4 id="优点">优点</h4>
 <ul class="markdown-list">
 <li>内存占用低</li>
 <li>插入、查询速度快，性能稳定</li>
 <li>无法反向解析原始数据，有隐私性</li>
 <li>没有哈希冲突的性能退化问题</li>
 </ul>
-<h4>缺点</h4>
+<h4 id="缺点">缺点</h4>
 <ul class="markdown-list">
 <li>存在误判，判定“存在”后，必须二次查库校验</li>
 <li>不能删除数据，只能新增</li>
 <li>容量需要提前预估，数据超量误判暴增</li>
 <li>无法精确统计元素总数</li>
 </ul>
-<h4>适用场景</h4>
+<h4 id="适用场景">适用场景</h4>
 <ul class="markdown-list">
 <li>秒杀场景，存储热点商品id</li>
 <li>爬虫URL去重</li>
 <li>黑名单拦截</li>
 </ul>
-<h4>解决方案</h4>
+<h4 id="解决方案">解决方案</h4>
 <p>布隆过滤器存储<strong>全部有效商品</strong>，做第一层拦截；</p>
 <p>单独用 Redis Set 存储<strong>已下架商品 ID</strong>；</p>
 <p>查询逻辑：</p>
@@ -415,7 +415,7 @@ public void rebuildBloomFilter() {
 <p>优点：实现简单、性能高、无内存翻倍；</p>
 <p>缺点：下架商品会一直在布隆中，靠黑名单兜底，依赖定时任务定期清理。</p>
 <hr class="markdown-hr">
-<h3>秒杀场景解决方案</h3>
+<h3 id="秒杀场景解决方案">秒杀场景解决方案</h3>
 <p><strong>大致流程</strong></p>
 <ol class="markdown-ordered-list">
 <li>前端置灰</li>
@@ -430,8 +430,8 @@ public void rebuildBloomFilter() {
 </ol>
 <p>详情可以看高并发秒杀解决方案</p>
 <hr class="markdown-hr">
-<h3>分布式锁</h3>
-<h4>看门狗机制</h4>
+<h3 id="分布式锁">分布式锁</h3>
+<h4 id="看门狗机制">看门狗机制</h4>
 <p><strong>背景</strong>：为了解决锁过期时间设置太长或太短的问题。</p>
 <p><strong>目标</strong>：只要客户端持有锁且正常运行，就自动给锁续期，保证锁不会提前过期；客户端宕机后，锁会自动到期释放。</p>
 <p><strong>核心运行逻辑</strong></p>
@@ -452,9 +452,9 @@ public void rebuildBloomFilter() {
 2、原子性续期：Lua脚本
 续期操作通过 Lua 脚本保证原子性，核心逻辑是：先判断锁是否属于当前客户端 + 线程，匹配则重置过期时间，否则不处理
 </code></pre>
-<h4>主从切换锁数据丢失</h4>
+<h4 id="主从切换锁数据丢失">主从切换锁数据丢失</h4>
 <p><strong>原因</strong>：主节点锁数据未同步到从节点，主节点挂机，从节点没有锁信息，导致锁实效。出现的原因，主从切换，数据丢失</p>
-<h4>红锁</h4>
+<h4 id="红锁">红锁</h4>
 <p><strong>原理</strong>：由于问题是在主从切换时导致的不一致，所以红锁直接去掉这种架构，采用多主节点的单机架构模式，去中心化。同时摈弃集群以及主从架构。直接使用多主投票来设置锁。</p>
 <p><strong>注意点</strong>：</p>
 <p>1、redlock解决的问题是，在主从切换，或者集群切换时导致的锁丢失的问题。所以必须要求使用多节点无状态架构，不能存在主从，集群，哨兵模式</p>
@@ -469,7 +469,7 @@ public void rebuildBloomFilter() {
 <p>1、对锁的安全性有绝对要求，不能接受任何并发冲突的场景</p>
 <p>2、对业务时间不可控，容易出现长时间阻塞的情况</p>
 <p>3、金融交易、资金结算、核心订单状态变更等强一致要求的核心业务，此类场景应优先选择基于 Raft 协议的 etcd 锁、ZooKeeper 分布式锁</p>
-<h4>改造方案（在不变更集群架构的情况下）</h4>
+<h4 id="改造方案在不变更集群架构的情况下">改造方案（在不变更集群架构的情况下）</h4>
 <p><strong>现有架构</strong>：三主三从集群</p>
 <p><strong>实现方案</strong></p>
 <p>1、主从切换丢锁本身是小概率事件，通过基础优化可将概率降到极低，覆盖 90% 以上的业务场景</p>
@@ -554,7 +554,7 @@ node3 127.0.0.1:7003 master - 0 0 3 connected 10923-16383
 5、三个结果在三个区间即可
 </code></pre>
 <hr class="markdown-hr">
-<h3>脑裂</h3>
+<h3 id="脑裂">脑裂</h3>
 <p><strong>可能产生的情况(5种)</strong></p>
 <pre><code class="language-plaintext">a.网络波动（网络问题）
 b.主节点长时间阻塞，导致无法响应心跳（业务服务/服务器问题/网络问题）
@@ -581,8 +581,8 @@ min-replicas-max-lag 10
 <pre><code class="language-plaintext">核心业务增加幂等操作
 </code></pre>
 <hr class="markdown-hr">
-<h3>Redis架构问题</h3>
-<h4>集群架构与哨兵模式的区别</h4>
+<h3 id="redis架构问题">Redis架构问题</h3>
+<h4 id="集群架构与哨兵模式的区别">集群架构与哨兵模式的区别</h4>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -655,7 +655,7 @@ min-replicas-max-lag 10
 <p><strong>总结</strong>：</p>
 <p><strong>哨兵 Sentinel</strong>：<strong>单机全量数据 + 自动容灾</strong>，解决宕机问题，不解决容量和写并发；</p>
 <p><strong>Redis Cluster</strong>：<strong>分布式分片存储 + 自带容灾</strong>，同时解决宕机、超大存储、高并发写入三大问题，但存在跨 key 命令限制，运维和开发成本更高。</p>
-<h4>集群如何构建</h4>
+<h4 id="集群如何构建">集群如何构建</h4>
 <pre><code class="language-plaintext">最低要求三主三从
 原因：
 如果是三个主节点构建集群，那么当其中一个主节点挂机时，整个服务将直接进入不可用的状态。其他节点不会也不能直接接管挂机节点的哈希曹的内容
@@ -664,7 +664,7 @@ Redis Cluster 正常服务的前提是：16384 个哈希槽全部处于已分配
 
 三主三从架构后，如果有一个主节点挂机，那么对应主节点的从节点会升为主节点，接管挂机节点的哈希曹。不影响业务正常使用。
 </code></pre>
-<h4>选举流程</h4>
+<h4 id="选举流程">选举流程</h4>
 <pre><code class="language-plaintext">1、主观下线
 2、客观下线
 3、从节点发起选举
@@ -672,13 +672,13 @@ Redis Cluster 正常服务的前提是：16384 个哈希槽全部处于已分配
 5、槽位接管与集群广播
 6、旧主节点恢复
 </code></pre>
-<h3>持久化机制</h3>
-<h4>RDB（快照）</h4>
-<h5>核心原理</h5>
+<h3 id="持久化机制">持久化机制</h3>
+<h4 id="rdb快照">RDB（快照）</h4>
+<h5 id="核心原理">核心原理</h5>
 <p><strong>全量二进制快照</strong>：在某个时间点，把 Redis 当前内存中<strong>所有键值对数据</strong>一次性写入磁盘二进制文件（<code>.rdb</code>）。</p>
 <p><strong>本质</strong>：内存镜像，压缩二进制存储，恢复速度极快。</p>
 <p><strong>触发分两种</strong>：<strong>自动定时触发</strong>、<strong>手动命令触发</strong>。</p>
-<h5><strong>执行流程</strong></h5>
+<h5 id="执行流程"><strong>执行流程</strong></h5>
 <ol class="markdown-ordered-list">
 <li><p>手动触发</p>
 <ul class="markdown-list">
@@ -709,13 +709,13 @@ save 60 10000
 </ul>
 </li>
 </ol>
-<h5>文件恢复流程</h5>
+<h5 id="文件恢复流程">文件恢复流程</h5>
 <ol class="markdown-ordered-list">
 <li>Redis 启动时，检测目录下是否存在 <code>.rdb</code> 文件</li>
 <li>主线程直接加载二进制文件，一次性把全部数据载入内存</li>
 <li>加载完成后接收客户端连接，提供服务</li>
 </ol>
-<h5>优缺点</h5>
+<h5 id="优缺点">优缺点</h5>
 <ul class="markdown-list">
 <li>优点<ol class="markdown-ordered-list">
 <li>二进制压缩文件，体积小，适合冷备份、异地迁移</li>
@@ -730,11 +730,11 @@ save 60 10000
 </ol>
 </li>
 </ul>
-<h4>AOF（日志）</h4>
-<h5>核心原理</h5>
+<h4 id="aof日志">AOF（日志）</h4>
+<h5 id="核心原理-1">核心原理</h5>
 <p><strong>增量操作日志</strong>：不存数据结果，只记录<strong>所有修改数据的命令</strong>（set/hset/del 等读命令不记录），以文本追加方式写入 <code>.aof</code> 文件。</p>
 <p>恢复时：重新从头到尾执行 AOF 里全部命令，还原内存数据。</p>
-<h5>执行流程</h5>
+<h5 id="执行流程-1">执行流程</h5>
 <p><strong>阶段 1：命令追加写入</strong></p>
 <ol class="markdown-ordered-list">
 <li>客户端发送写命令，Redis 执行完内存修改</li>
@@ -756,13 +756,13 @@ save 60 10000
 4. 子进程完成重写后，主线程把重写缓冲区积压的增量命令追加到新临时文件；
 5. 原子替换旧AOF文件，删除临时文件，重写完成。
 </code></pre>
-<h5>文件恢复流程</h5>
+<h5 id="文件恢复流程-1">文件恢复流程</h5>
 <ol class="markdown-ordered-list">
 <li>Redis 启动读取.aof 文件</li>
 <li>逐条解析、执行文件内所有写命令，还原内存完整数据</li>
 <li>若 AOF 文件损坏，支持 <code>redis-check-aof</code> 工具修复截断损坏日志</li>
 </ol>
-<h5>优缺点</h5>
+<h5 id="优缺点-1">优缺点</h5>
 <ul class="markdown-list">
 <li>优点<ol class="markdown-ordered-list">
 <li>数据丢失极少：默认每秒刷盘，最多丢 1 秒数据；always 策略零丢失</li>
@@ -778,7 +778,7 @@ save 60 10000
 </ol>
 </li>
 </ul>
-<h4>RDB/AOF 核心区别</h4>
+<h4 id="rdbaof-核心区别">RDB/AOF 核心区别</h4>
 <ol class="markdown-ordered-list">
 <li><p>存储内容与形式</p>
 <table class="markdown-table">
@@ -843,8 +843,8 @@ save 60 10000
 </ul>
 </li>
 </ol>
-<h4>生产建议（推荐方案）</h4>
-<h5>方案推荐</h5>
+<h4 id="生产建议推荐方案">生产建议（推荐方案）</h4>
+<h5 id="方案推荐">方案推荐</h5>
 <ol class="markdown-ordered-list">
 <li><strong>同时开启 RDB + AOF（企业标准方案）</strong><ul class="markdown-list">
 <li>AOF 保证数据尽量不丢失</li>
@@ -856,15 +856,15 @@ save 60 10000
 <li>仅 AOF：对数据一致性要求极高、完全无法容忍大量丢失数据的业务</li>
 </ol>
 <p><strong>注意（风险）</strong>：若 Redis 内存极大，且 fork 期间大量写操作，会产生大量内存拷贝，内存占用瞬间翻倍，可能触发 OOM，这是 RDB 与 AOF 重写共同的潜在风险。</p>
-<h5>风险解决方案</h5>
-<h6>概述</h6>
+<h5 id="风险解决方案">风险解决方案</h5>
+<h6 id="概述">概述</h6>
 <p>全套解决方案（分为：系统内核优化、Redis 参数优化、业务架构优化、运维兜底四层）</p>
-<h6>系统内核优化（服务器优化）</h6>
+<h6 id="系统内核优化服务器优化">系统内核优化（服务器优化）</h6>
 <ol class="markdown-ordered-list">
 <li>Linux服务器默认会开启小页合并（但Redis不适用，所以关闭即可）</li>
 <li>调整服务器内核参数（内核内存回收、脏页、swap、内存分配策略），从底层进行优化</li>
 </ol>
-<h6>Redis参数优化</h6>
+<h6 id="redis参数优化">Redis参数优化</h6>
 <ol class="markdown-ordered-list">
 <li>将RDB的快照时间延长，避免频繁fork</li>
 <li>将AOF重写最小文件参数调大，大流量业务调整到 128M/256M，降低AOF重写频率</li>
@@ -875,12 +875,12 @@ save 60 10000
 </li>
 <li>限制Redis的最大内存，为fork提前预留。例：服务器32G内存，Redis限制最大16G，预留8G给fork子进程</li>
 </ol>
-<h6>业务流量优化</h6>
+<h6 id="业务流量优化">业务流量优化</h6>
 <ol class="markdown-ordered-list">
 <li>定时持久化操作（手动 bgsave、定时重写）全部放在凌晨业务低峰，业务代码层面的定时任务</li>
 <li>大促、流量峰值时段关闭自动 RDB 快照，仅保留 AOF 持久化，峰值结束再恢复自动快照</li>
 </ol>
-<h6>业务架构优化</h6>
+<h6 id="业务架构优化">业务架构优化</h6>
 <ol class="markdown-ordered-list">
 <li>Redis集群分片：将海量数据拆分多个小分片，单个实例 fork 内存翻倍也不会耗尽机器内存。</li>
 <li>主从分离，从节点执行 RDB 备份<ul class="markdown-list">
@@ -891,7 +891,7 @@ save 60 10000
 </li>
 <li>替代方案：使用云服务将运维风险转移给三方厂商</li>
 </ol>
-<h6>监控告警（运维优化）</h6>
+<h6 id="监控告警运维优化">监控告警（运维优化）</h6>
 <ol class="markdown-ordered-list">
 <li>监控指标<ul class="markdown-list">
 <li>Redis <code>used_memory_rss</code>：实际物理内存占用，fork 后翻倍立即告警</li>
@@ -904,7 +904,7 @@ save 60 10000
 </ul>
 </li>
 </ol>
-<h6>补充应急方案：已经出现 OOM 临时缓解</h6>
+<h6 id="补充应急方案已经出现-oom-临时缓解">补充应急方案：已经出现 OOM 临时缓解</h6>
 <ol class="markdown-ordered-list">
 <li>重启服务</li>
 <li>临时注释 redis.conf 中 save 规则，关闭自动 RDB，仅保留 AOF</li>
@@ -912,9 +912,9 @@ save 60 10000
 <li>扩容机器物理内存，或拆分实例</li>
 <li>业务限流</li>
 </ol>
-<h4>配置方式</h4>
+<h4 id="配置方式">配置方式</h4>
 <p>修改redis.conf配置文件</p>
-<h5>AOF配置</h5>
+<h5 id="aof配置">AOF配置</h5>
 <pre><code class="language-plaintext"># 开启AOF
 appendonly yes
 # AOF文件名
@@ -924,7 +924,7 @@ appendfsync everysec
 # 开启混合持久化（4.0+必开）
 aof-use-rdb-preamble yes
 </code></pre>
-<h5>RDB配置</h5>
+<h5 id="rdb配置">RDB配置</h5>
 <pre><code class="language-plaintext"># 快照触发规则：60秒修改1万key / 300秒10个 / 900秒1个
 save 900 1
 save 300 10
@@ -940,7 +940,7 @@ rdbcompression yes
 # RDB校验和，防止文件损坏
 rdbchecksum yes
 </code></pre>
-<h5>混合使用配置</h5>
+<h5 id="混合使用配置">混合使用配置</h5>
 <pre><code class="language-plaintext">######################### RDB 配置 #########################
 # 快照策略：平衡磁盘IO与丢失数据量
 save 900 1
@@ -969,7 +969,7 @@ aof-use-rdb-preamble yes
 # AOF文件损坏自动截断修复
 auto-aof-truncate-fsync-error yes
 </code></pre>
-<h5>关键优化配置</h5>
+<h5 id="关键优化配置">关键优化配置</h5>
 <pre><code class="language-plaintext"># AOF 后台重写时，临时关闭每秒刷盘，重写期间内核缓存数据，大幅降低磁盘 IO 压力，仅重写阶段有极小丢数据风险，生产必开。
 no-appendfsync-on-rewrite yes
 # AOF 小于 64M 不触发重写，避免小文件频繁 fork
@@ -979,7 +979,7 @@ auto-aof-rewrite-percentage 100
 # RDB 磁盘满、权限不足无法写入时，Redis 停止接收写请求，业务能及时发现持久化故障，不会出现 “以为持久化成功实际丢失数据”
 stop-writes-on-bgsave-error yes
 </code></pre>
-<h5>配套运维规则</h5>
+<h5 id="配套运维规则">配套运维规则</h5>
 <ol class="markdown-ordered-list">
 <li>定时脚本每日凌晨低峰手动执行 <code>bgsave</code>，将 rdb 文件异地备份</li>
 <li>Prometheus监控指标：<code>rdb_last_bgsave_status</code>、<code>aof_last_bgrewrite_status</code> 监控持久化是否失败</li>

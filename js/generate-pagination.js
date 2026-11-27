@@ -163,26 +163,61 @@ const aiCategorySlugs = {
     'RAG 与智能体': 'rag-agents'
 };
 
+// 同一天的文章按文件名升序排列，保证多次构建结果稳定。
+// 使用代码点比较：localeCompare 在中文环境下会把 ASCII 字母排到中文之后，
+// 与历史构建结果不一致，会造成列表页顺序反复变动。
+function comparePostFileOrder(a, b) {
+    return a < b ? -1 : a > b ? 1 : 0;
+}
+
+// 列出 md 目录下的所有 Markdown 文件，支持系列文章子目录。
+// 返回值使用相对 md 目录的 POSIX 路径，HTML 输出保持相同的子目录结构。
+function listMarkdownFiles(mdDir) {
+    if (!fs.existsSync(mdDir)) return [];
+    const files = [];
+    const walk = currentDir => {
+        const entries = fs.readdirSync(currentDir, { withFileTypes: true })
+            .sort((a, b) => comparePostFileOrder(a.name, b.name));
+        for (const entry of entries) {
+            const fullPath = path.join(currentDir, entry.name);
+            if (entry.isDirectory()) walk(fullPath);
+            else if (entry.name.endsWith('.md')) files.push(path.relative(mdDir, fullPath).split(path.sep).join('/'));
+        }
+    };
+    walk(mdDir);
+    return files;
+}
+
+// md/ 下的相对路径（a/b.md）转换为 html/ 下的对应路径（a/b.html）
+function toHtmlRelativePath(file) {
+    return file.replace(/\.md$/, '.html');
+}
+
 function getSortedPosts(moduleName) {
     const mdDir = path.join(ROOT_DIR, 'posts', moduleName, 'md');
-    return fs.readdirSync(mdDir)
-        .filter(file => file.endsWith('.md'))
+    return listMarkdownFiles(mdDir)
         .map(file => {
             const markdownPath = path.join(mdDir, file);
             return { file, path: `posts/${moduleName}`, parsed: MarkdownParser.parseMarkdown(markdownPath) };
         })
-        .sort((a, b) => (b.parsed.date || '1970-01-01').localeCompare(a.parsed.date || '1970-01-01'));
+        .sort((a, b) => {
+            const dateA = a.parsed.date || '1970-01-01';
+            const dateB = b.parsed.date || '1970-01-01';
+            if (dateA !== dateB) return dateB.localeCompare(dateA);
+            return comparePostFileOrder(a.file, b.file);
+        });
 }
 
 function renderArticleCards(posts, basePath, headingLevel = 2) {
     return posts.map(item => {
         const { title, date, primaryCategory, categories, tags, languages, excerpt } = item.parsed || MarkdownParser.parseMarkdown(path.join(ROOT_DIR, item.path, 'md', item.file));
-        const cleanTitle = title || item.file.replace('.md', '').replace(/-/g, ' ');
+        const cleanTitle = title || item.file.replace(/\.md$/, '').replace(/-/g, ' ');
         const displayCategory = primaryCategory || categories[0] || '';
+        const articleUrl = `${item.path}/html/${toHtmlRelativePath(item.file)}`;
         return `
       <article class="article-card skill-card">
         <div class="skill-header">
-          <h${headingLevel} class="skill-title"><a href="${basePath}${item.path}/html/${item.file.replace('.md', '.html')}">${MarkdownParser.escapeHtml(cleanTitle)}</a></h${headingLevel}>
+          <h${headingLevel} class="skill-title"><a href="${basePath}${articleUrl}">${MarkdownParser.escapeHtml(cleanTitle)}</a></h${headingLevel}>
         </div>
         <div class="skill-excerpt">${MarkdownParser.escapeHtml(excerpt || '暂无摘要，阅读全文了解详情。')}</div>
         <div class="skill-meta">
@@ -192,7 +227,7 @@ function renderArticleCards(posts, basePath, headingLevel = 2) {
         </div>
         <div class="skill-card-footer">
           ${tags.length ? `<div class="skill-tags">${tags.map(tag => `<span class="skill-tag">${MarkdownParser.escapeHtml(tag)}</span>`).join(' ')}</div>` : ''}
-          <a href="${basePath}${item.path}/html/${item.file.replace('.md', '.html')}" class="skill-read-more" aria-label="阅读全文：${MarkdownParser.escapeHtml(cleanTitle)}">阅读全文 →</a>
+          <a href="${basePath}${articleUrl}" class="skill-read-more" aria-label="阅读全文：${MarkdownParser.escapeHtml(cleanTitle)}">阅读全文 →</a>
         </div>
       </article>`;
     }).join('');
@@ -273,8 +308,7 @@ function generatePage(pageConfig) {
         allDirs.forEach(dir => {
             const mdDir = path.join(ROOT_DIR, dir, 'md');
             if (fs.existsSync(mdDir)) {
-                const files = fs.readdirSync(mdDir);
-                const mdFiles = files.filter(file => file.endsWith('.md')).map(file => {
+                const mdFiles = listMarkdownFiles(mdDir).map(file => {
                     return {
                         file,
                         path: dir
@@ -291,8 +325,7 @@ function generatePage(pageConfig) {
             return 0;
         }
 
-        const files = fs.readdirSync(mdDir);
-        allMarkdownFiles = files.filter(file => file.endsWith('.md')).map(file => {
+        allMarkdownFiles = listMarkdownFiles(mdDir).map(file => {
             return {
                 file,
                 path: directory
@@ -313,13 +346,15 @@ function generatePage(pageConfig) {
         // 使用解析后的日期进行排序
         const dateA = a.parsedDate || '1970-01-01';
         const dateB = b.parsedDate || '1970-01-01';
-        return dateB.localeCompare(dateA);
+        if (dateA !== dateB) return dateB.localeCompare(dateA);
+        // 同一天的文章按文件名升序，保证多次构建结果稳定。
+        return comparePostFileOrder(a.file, b.file);
     });
 
     // 为每个Markdown文件生成HTML文件
     allMarkdownFiles.forEach(item => {
         const markdownPath = path.join(ROOT_DIR, item.path, 'md', item.file);
-        const htmlPath = path.join(ROOT_DIR, item.path, 'html', item.file.replace('.md', '.html'));
+        const htmlPath = path.join(ROOT_DIR, item.path, 'html', toHtmlRelativePath(item.file));
         generateHtmlFromMarkdown(markdownPath, htmlPath);
     });
 

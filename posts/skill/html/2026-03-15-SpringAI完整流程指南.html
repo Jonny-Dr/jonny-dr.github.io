@@ -301,9 +301,9 @@
         
       </div>
       <div class="post-body">
-        <h1>SpringAI 完整流程指南</h1>
+        <h1 id="springai-完整流程指南">SpringAI 完整流程指南</h1>
 <hr class="markdown-hr">
-<h2>一、大模型部署方式</h2>
+<h2 id="一大模型部署方式">一、大模型部署方式</h2>
 <p>大模型的部署方式主要分为以下两种：</p>
 <table class="markdown-table">
 <thead>
@@ -328,18 +328,18 @@
 <p><strong>企业级建议</strong>：本地部署（优点是数据安全）</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>二、本次讲解方式</h2>
+<h2 id="二本次讲解方式">二、本次讲解方式</h2>
 <p>本次讲解使用大模型云平台的API接口方式。如果本地有ollama下载部署的本地模型，也可以使用。</p>
 <p><strong>以阿里云百炼平台为例：</strong></p>
-<h3>申请API-KEY</h3>
+<h3 id="申请api-key">申请API-KEY</h3>
 <p>注册账号以后还需要申请一个API_KEY才能访问百炼平台的大模型。</p>
 <p>在阿里云百炼平台的右上角，鼠标悬停在用户图标上，可以看到下拉菜单：</p>
 <img src="../../../../md/assets/image-20260317173304793.png" alt="image-20260317173304793" style="zoom:50%;" /><p>选择<code>API-KEY</code>，进入<code>API-KEY</code>管理页面：</p>
 <img src="../../../../md/assets/image-20260317173334595.png" alt="image-20260317173334595" style="zoom:50%;" /><p>选择<code>创建我的API-KEY</code>，会弹出表单：</p>
 <img src="../../../../md/assets/image-20260317173410291.png" alt="image-20260317173410291" style="zoom:50%;" /><p>填写完毕，点击确定，即可生成一个新的<code>API-KEY</code>：</p>
 <img src="../../../../md/assets/image-20260317173443040.png" alt="image-20260317173443040" style="zoom:50%;" /><hr class="markdown-hr">
-<h2>三、脚手架配置</h2>
-<h3>1. 依赖配置</h3>
+<h2 id="三脚手架配置">三、脚手架配置</h2>
+<h3 id="1-依赖配置">1. 依赖配置</h3>
 <p>Spring AI 版本号：</p>
 <pre><code class="language-xml">&lt;spring-ai.version&gt;1.1.2&lt;/spring-ai.version&gt;
 </code></pre>
@@ -365,7 +365,7 @@
     &lt;version&gt;${spring-ai.version}&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
-<h3>2. 脚手架配置文件</h3>
+<h3 id="2-脚手架配置文件">2. 脚手架配置文件</h3>
 <pre><code class="language-yml">server:
   port: 8084
 
@@ -390,8 +390,8 @@ spring:
           temperature: 0.7
 </code></pre>
 <hr class="markdown-hr">
-<h2>四、使用SpringAI核心依赖构建</h2>
-<h3>创建 DTO</h3>
+<h2 id="四使用springai核心依赖构建">四、使用SpringAI核心依赖构建</h2>
+<h3 id="创建-dto">创建 DTO</h3>
 <pre><code class="language-java">package com.lemon.aiModel.dto;
 
 import lombok.AllArgsConstructor;
@@ -406,7 +406,7 @@ public class ChatRequest {
     private String message;
 }
 </code></pre>
-<h3>配置 Bean 实例</h3>
+<h3 id="配置-bean-实例">配置 Bean 实例</h3>
 <pre><code class="language-java">package com.lemon.aiModel.config;
 
 import org.springframework.ai.chat.client.ChatClient;
@@ -430,7 +430,7 @@ public class AiConfig {
     }
 }
 </code></pre>
-<h3>创建 Controller</h3>
+<h3 id="创建-controller">创建 Controller</h3>
 <pre><code class="language-java">package com.lemon.aiModel.controller;
 
 import com.lemon.aiModel.dto.ChatRequest;
@@ -487,28 +487,28 @@ public class AiChatController {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>五、加载前端页面</h2>
+<h2 id="五加载前端页面">五、加载前端页面</h2>
 <p>此处省略，不是今天的重点。</p>
 <hr class="markdown-hr">
-<h2>六、了解SpringAI的一些核心接口</h2>
+<h2 id="六了解springai的一些核心接口">六、了解SpringAI的一些核心接口</h2>
 <img src="../../../../md/assets/image-20260317180615215.png" alt="image-20260317180615215" style="zoom:50%;" /><hr class="markdown-hr">
-<h2>七、开启日志管理</h2>
-<h3>1. 开启日志管理</h3>
-<img src="../../../../md/assets/image-20260317180737561.png" alt="image-20260317180737561" style="zoom:50%;" /><h3>2. 底层实现原理</h3>
+<h2 id="七开启日志管理">七、开启日志管理</h2>
+<h3 id="1-开启日志管理">1. 开启日志管理</h3>
+<img src="../../../../md/assets/image-20260317180737561.png" alt="image-20260317180737561" style="zoom:50%;" /><h3 id="2-底层实现原理">2. 底层实现原理</h3>
 <p>SimpleLoggerAdvisor 实现日志环绕增强的机制并不依赖于传统的 Spring AOP 代理（如 JDK 动态代理或 CGLIB），而是通过<strong>回调函数 + 责任链模式</strong>来完成的。这种设计在 Spring AI 等现代框架中很常见，它轻量、灵活，且与特定执行环境（如 ChatClient 的调用链）深度集成。</p>
-<img src="../../../../md/assets/image-20260318141104833.png" alt="image-20260318141104833" style="zoom:50%;" /><h3>3. 验证测试</h3>
+<img src="../../../../md/assets/image-20260318141104833.png" alt="image-20260318141104833" style="zoom:50%;" /><h3 id="3-验证测试">3. 验证测试</h3>
 <img src="../../../../md/assets/image-20260317180905897.png" alt="image-20260317180905897" style="zoom:50%;" /><img src="../../../../md/assets/image-20260317180840152.png" alt="image-20260317180840152" style="zoom:50%;" /><hr class="markdown-hr">
-<h2>八、会话记忆</h2>
+<h2 id="八会话记忆">八、会话记忆</h2>
 <blockquote class="markdown-blockquote">
 <p>首先大模型是不具备记忆能力的，要想让大模型记住之前聊天的内容，唯一的办法就是把之前聊天的内容与新的提示词一起发给大模型。</p>
 </blockquote>
-<h3>1. OpenAI的API</h3>
+<h3 id="1-openai的api">1. OpenAI的API</h3>
 <p>下面是 OpenAI 的 API（Python）示例：</p>
 <img src="../../../../md/assets/image-20260313160309364.png" alt="image-20260313160309364" style="zoom:50%;" /><p>大家可以在阿里云百炼平台进行测试。</p>
-<h3>2. 接口规范</h3>
-<img src="../../../../md/assets/image-20260313160513853.png" alt="image-20260313160513853" style="zoom:50%;" /><h3>3. 会话管理流程</h3>
+<h3 id="2-接口规范">2. 接口规范</h3>
+<img src="../../../../md/assets/image-20260313160513853.png" alt="image-20260313160513853" style="zoom:50%;" /><h3 id="3-会话管理流程">3. 会话管理流程</h3>
 <p>下面是会话管理的流程：</p>
-<img src="../../../../md/assets/image-20260313161139914.png" alt="image-20260313161139914" style="zoom:50%;" /><h3>4. 会话存储的3种方式</h3>
+<img src="../../../../md/assets/image-20260313161139914.png" alt="image-20260313161139914" style="zoom:50%;" /><h3 id="4-会话存储的3种方式">4. 会话存储的3种方式</h3>
 <p><strong>三种方式：</strong></p>
 <ol class="markdown-ordered-list">
 <li><p><strong>自己手动创建 Map 来进行管理</strong>，要使用 ConcurrentHashMap 来保证线程安全，避免数据丢失！</p>
@@ -522,29 +522,29 @@ public class AiChatController {
 <p>此处演示选择第二种方式，实际开发中要使用第三种方式</p>
 </blockquote>
 <p>以下是会话记忆的接口：</p>
-<img src="../../../../md/assets/image-20260317171147003.png" alt="image-20260317171147003" style="zoom:50%;" /><h3>5. 配置会话记忆</h3>
+<img src="../../../../md/assets/image-20260317171147003.png" alt="image-20260317171147003" style="zoom:50%;" /><h3 id="5-配置会话记忆">5. 配置会话记忆</h3>
 <p>使用方式：将其配置为 Bean：</p>
 <img src="../../../../md/assets/image-20260317171343778.png" alt="image-20260317171343778" style="zoom:50%;" /><p>此处选择使用 MessageWindowChatMemory，这是 SpringAI 默认的实现类：</p>
-<img src="../../../../md/assets/image-20260317171446104.png" alt="image-20260317171446104" style="zoom:50%;" /><h3>6. 管理会话</h3>
-<h4>配置会话记忆</h4>
+<img src="../../../../md/assets/image-20260317171446104.png" alt="image-20260317171446104" style="zoom:50%;" /><h3 id="6-管理会话">6. 管理会话</h3>
+<h4 id="配置会话记忆">配置会话记忆</h4>
 <img src="../../../../md/assets/image-20260317171619311.png" alt="image-20260317171619311" style="zoom:50%;" /><p>经过如上配置，已经使用了会话管理功能。</p>
 <p>那么引出如下问题：<strong>会话 ID 从哪儿来？如何进行管理？</strong></p>
-<h4>添加会话 ID</h4>
+<h4 id="添加会话-id">添加会话 ID</h4>
 <img src="../../../../md/assets/image-20260317171900741.png" alt="image-20260317171900741" style="zoom:50%;" /><p>通过源码追溯可以看到其底层还是使用的ConcurrentHashMap来实现的</p>
-<img src="../../../../md/assets/image-20260320174013440.png" alt="image-20260320174013440" style="zoom:50%;" /><h3>7. 验证测试</h3>
+<img src="../../../../md/assets/image-20260320174013440.png" alt="image-20260320174013440" style="zoom:50%;" /><h3 id="7-验证测试">7. 验证测试</h3>
 <img src="../../../../md/assets/image-20260317181356220.png" alt="image-20260317181356220" style="zoom:50%;" /><img src="../../../../md/assets/image-20260317181445686.png" alt="image-20260317181445686" style="zoom:50%;" /><img src="../../../../md/assets/image-20260317181529921.png" alt="image-20260317181529921" style="zoom:50%;" /><hr class="markdown-hr">
-<h2>九、历史数据</h2>
-<h3>1. 接口API定义</h3>
+<h2 id="九历史数据">九、历史数据</h2>
+<h3 id="1-接口api定义">1. 接口API定义</h3>
 <p>会话记录列表 API，以及会话详情 API：</p>
-<img src="../../../../md/assets/image-20260318101318599.png" alt="image-20260318101318599" style="zoom:50%;" /><h3>2. 实现方式</h3>
+<img src="../../../../md/assets/image-20260318101318599.png" alt="image-20260318101318599" style="zoom:50%;" /><h3 id="2-实现方式">2. 实现方式</h3>
 <p>具体实现（企业级解决方案是将数据入库处理）：</p>
 <pre><code class="language-markdown">1、引入数据库源依赖，mybatis（或mybatisPlus依赖）
 2、yml配置文件配置数据库源，配置mybatisplus
 3、创建三层架构
 4、代码实现
 </code></pre>
-<h3>3. 具体实现</h3>
-<h4>(1) 创建表</h4>
+<h3 id="3-具体实现">3. 具体实现</h3>
+<h4 id="1-创建表">(1) 创建表</h4>
 <pre><code class="language-sql">CREATE TABLE `ais_list_history` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT &#39;主键ID，自增&#39;,
     `user_id` VARCHAR(36) NOT NULL COMMENT &#39;用户ID，UUID格式（例如：123e4567-e89b-12d3-a456-426614174000）&#39;,
@@ -566,7 +566,7 @@ public class AiChatController {
 ALTER TABLE `ais_list_history`
     ADD COLUMN `rename` VARCHAR(255) DEFAULT NULL COMMENT &#39;重命名后的名称，NULL表示未重命名&#39;;
 </code></pre>
-<h4>(2) 创建 POJO 类</h4>
+<h4 id="2-创建-pojo-类">(2) 创建 POJO 类</h4>
 <pre><code class="language-java">package com.lemon.aiModel.pojo;
 
 import com.baomidou.mybatisplus.annotation.*;
@@ -631,7 +631,7 @@ public class AisListHistory {
     private String rename;
 }
 </code></pre>
-<h4>(3) 数据库存储</h4>
+<h4 id="3-数据库存储">(3) 数据库存储</h4>
 <pre><code class="language-java">@Override
 @Transactional(rollbackFor = Exception.class)
 public void saveHistory(String type, String chatId) {
@@ -647,7 +647,7 @@ public void saveHistory(String type, String chatId) {
     this.save(history);
 }
 </code></pre>
-<h4>(4) 保存管理</h4>
+<h4 id="4-保存管理">(4) 保存管理</h4>
 <p>在调用大模型接口前保存数据：</p>
 <pre><code class="language-java">/**
  * 流式响应（适合长文本）
@@ -663,7 +663,7 @@ public Flux&lt;String&gt; streamChat(@RequestBody ChatRequest chatRequest) {
             .content();
 }
 </code></pre>
-<h4>(5) 列表查询</h4>
+<h4 id="5-列表查询">(5) 列表查询</h4>
 <pre><code class="language-java">@GetMapping(&quot;/{type}&quot;)
 public R&lt;List&lt;AisListHistory&gt;&gt; list(@PathVariable(&quot;type&quot;) String type) {
     List&lt;AisListHistory&gt; historyList = aisListHistoryService.getHistoryList(type);
@@ -680,12 +680,12 @@ public List&lt;AisListHistory&gt; getHistoryList(String type) {
     return aisListHistoryMapper.selectList(queryWrapper);
 }
 </code></pre>
-<h4>(6) 验证测试</h4>
+<h4 id="6-验证测试">(6) 验证测试</h4>
 <img src="../../../../md/assets/image-20260318175112285.png" alt="image-20260318175112285" style="zoom:50%;" /><hr class="markdown-hr">
-<h2>十、获取会话详情</h2>
+<h2 id="十获取会话详情">十、获取会话详情</h2>
 <p>基本逻辑，从存储会话内容的地方获取内容，搜索并展示。</p>
 <p>由于本次演示是使用的 SpringAI 的内存存储，所以需要去内存中获取。</p>
-<h3>1. 新建 VO</h3>
+<h3 id="1-新建-vo">1. 新建 VO</h3>
 <pre><code class="language-java">package com.lemon.aiModel.vo;
 
 import lombok.Data;
@@ -717,7 +717,7 @@ public class MessageVO {
     }
 }
 </code></pre>
-<h3>2. 实现类实现</h3>
+<h3 id="2-实现类实现">2. 实现类实现</h3>
 <pre><code class="language-java">@Autowired
 private AisListHistoryMapper aisListHistoryMapper;
 
@@ -733,17 +733,17 @@ public List&lt;MessageVO&gt; getMessageInfo(String type, Long id) {
     return messages.stream().map(MessageVO::new).toList();
 }
 </code></pre>
-<h3>3. 验证测试</h3>
+<h3 id="3-验证测试-1">3. 验证测试</h3>
 <img src="../../../../md/assets/image-20260320162334102.png" alt="image-20260320162334102" style="zoom:50%;" /><p>符合预期。</p>
 <hr class="markdown-hr">
-<h2>十一、总结</h2>
+<h2 id="十一总结">十一、总结</h2>
 <p>本文档详细介绍了基于 SpringAI 框架构建 AI 对话机器人的完整流程，主要涵盖以下核心内容：</p>
-<h3>1. 大模型部署方案</h3>
+<h3 id="1-大模型部署方案">1. 大模型部署方案</h3>
 <ul class="markdown-list">
 <li><strong>云部署</strong>：通过阿里云百炼等平台提供的 API 接口快速接入，适合快速开发验证</li>
 <li><strong>本地部署</strong>：使用 Ollama 等工具在本地部署，数据安全性更高，适合企业级应用</li>
 </ul>
-<h3>2. 技术架构要点</h3>
+<h3 id="2-技术架构要点">2. 技术架构要点</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -773,7 +773,7 @@ public List&lt;MessageVO&gt; getMessageInfo(String type, Long id) {
 <td>企业级持久化存储方案</td>
 </tr>
 </tbody></table>
-<h3>3. 核心实现流程</h3>
+<h3 id="3-核心实现流程">3. 核心实现流程</h3>
 <pre><code class="language-plaintext">用户请求 → Controller → Service → ChatClient
                                       ↓
                                ChatMemory (会话记忆)
@@ -782,14 +782,14 @@ public List&lt;MessageVO&gt; getMessageInfo(String type, Long id) {
                                       ↓
                                返回响应 → 保存历史记录
 </code></pre>
-<h3>4. 关键设计思想</h3>
+<h3 id="4-关键设计思想">4. 关键设计思想</h3>
 <ul class="markdown-list">
 <li><strong>会话隔离</strong>：通过 <code>conversationId</code> 实现多会话并行管理</li>
 <li><strong>软删除设计</strong>：历史数据采用逻辑删除，便于数据恢复和审计</li>
 <li><strong>责任链模式</strong>：日志管理采用回调函数 + 责任链，轻量灵活</li>
 <li><strong>分层架构</strong>：DTO → Service → Controller，职责清晰</li>
 </ul>
-<h3>5. 生产环境建议</h3>
+<h3 id="5-生产环境建议">5. 生产环境建议</h3>
 <ol class="markdown-ordered-list">
 <li><strong>会话存储</strong>：推荐使用自定义实现类 + 数据库存储，而非内存管理</li>
 <li><strong>数据安全</strong>：敏感数据脱敏处理，API Key 加密存储</li>

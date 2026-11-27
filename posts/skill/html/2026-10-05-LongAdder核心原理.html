@@ -301,13 +301,13 @@
         
       </div>
       <div class="post-body">
-        <h1>LongAdder 核心原理</h1>
+        <h1 id="longadder-核心原理">LongAdder 核心原理</h1>
 <blockquote class="markdown-blockquote">
 <p>目标：用尽量简单的语言理解 LongAdder，但不跳过底层关键细节。</p>
 <p>本文以 <strong>JDK 8 中 LongAdder / Striped64 的经典实现思路</strong>为主进行讲解。不同 JDK 版本的源码在字段、内部实现细节上可能存在差异，但核心思想基本一致。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>1. LongAdder 是干什么的？</h1>
+<h1 id="1-longadder-是干什么的">1. LongAdder 是干什么的？</h1>
 <p>先看一个最简单的问题：</p>
 <p>假设有 100 个线程同时执行：</p>
 <pre><code class="language-java">counter++;
@@ -346,7 +346,7 @@ Thread D：CAS(100 -&gt; 101) 失败
 <p>失败的线程需要重新读取、再次 CAS。</p>
 <p>线程越多，竞争越激烈。</p>
 <hr class="markdown-hr">
-<h1>2. LongAdder 的核心思想</h1>
+<h1 id="2-longadder-的核心思想">2. LongAdder 的核心思想</h1>
 <p>LongAdder 的核心思想可以概括成一句话：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>不要让所有线程竞争一个变量，把一个热点变量拆成多个变量。</strong></p>
@@ -381,7 +381,7 @@ Thread D：CAS(100 -&gt; 101) 失败
 </blockquote>
 <p>这也是原文所说的“分段 CAS / 分治思想”。</p>
 <hr class="markdown-hr">
-<h1>3. LongAdder 的基本使用</h1>
+<h1 id="3-longadder-的基本使用">3. LongAdder 的基本使用</h1>
 <p>最简单的使用方式：</p>
 <pre><code class="language-java">import java.util.concurrent.atomic.LongAdder;
 
@@ -408,7 +408,7 @@ public class LongAdderDemo {
 <pre><code class="language-java">counter.add(1);
 </code></pre>
 <hr class="markdown-hr">
-<h1>4. 为什么 AtomicLong 不够？</h1>
+<h1 id="4-为什么-atomiclong-不够">4. 为什么 AtomicLong 不够？</h1>
 <p>先写一个 AtomicLong Demo：</p>
 <pre><code class="language-java">import java.util.concurrent.atomic.AtomicLong;
 
@@ -458,7 +458,7 @@ CAS 激烈竞争
 </code></pre>
 <p>如果线程数量继续增加，热点会越来越集中。</p>
 <hr class="markdown-hr">
-<h1>5. LongAdder 是怎么解决竞争的？</h1>
+<h1 id="5-longadder-是怎么解决竞争的">5. LongAdder 是怎么解决竞争的？</h1>
 <p>LongAdder 并不是简单地：</p>
 <pre><code class="language-text">所有线程 → 一个变量
 </code></pre>
@@ -488,7 +488,7 @@ Thread D 竞争 cell3
 </code></pre>
 <p>竞争被分散了。</p>
 <hr class="markdown-hr">
-<h1>6. LongAdder 的核心继承关系</h1>
+<h1 id="6-longadder-的核心继承关系">6. LongAdder 的核心继承关系</h1>
 <p>LongAdder 本身的实现并不复杂，真正复杂的代码主要在它的父类：</p>
 <pre><code class="language-text">LongAdder
     ↓
@@ -520,7 +520,7 @@ Cell
 <p><strong>学习 LongAdder，本质上是在学习 Striped64。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>7. LongAdder 的核心字段</h1>
+<h1 id="7-longadder-的核心字段">7. LongAdder 的核心字段</h1>
 <p>JDK 经典实现中，核心结构可以简化理解为：</p>
 <pre><code class="language-java">public class Striped64 extends Number {
 
@@ -542,7 +542,7 @@ cellsBusy
 </code></pre>
 <p>分别负责不同事情。</p>
 <hr class="markdown-hr">
-<h2>7.1 base</h2>
+<h2 id="71-base">7.1 base</h2>
 <p><code>base</code> 是一个基础计数器。</p>
 <p>在低并发情况下：</p>
 <pre><code class="language-text">LongAdder
@@ -556,7 +556,7 @@ cells = null
 </code></pre>
 <p>此时 LongAdder 就非常简单。</p>
 <hr class="markdown-hr">
-<h2>7.2 cells</h2>
+<h2 id="72-cells">7.2 cells</h2>
 <p><code>cells</code> 是核心。</p>
 <p>它本质上是：</p>
 <pre><code class="language-java">Cell[]
@@ -577,7 +577,7 @@ cells = null
     + cell3.value
 </code></pre>
 <hr class="markdown-hr">
-<h2>7.3 cellsBusy</h2>
+<h2 id="73-cellsbusy">7.3 cellsBusy</h2>
 <p><code>cellsBusy</code> 并不是计数器。</p>
 <p>它主要用于：</p>
 <blockquote class="markdown-blockquote">
@@ -596,7 +596,7 @@ cells = null
 <p>同一时间只有一个线程负责初始化/扩容 Cell 数组。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>8. Cell 为什么要单独设计？</h1>
+<h1 id="8-cell-为什么要单独设计">8. Cell 为什么要单独设计？</h1>
 <p>Cell 可以简单理解成：</p>
 <pre><code class="language-java">static final class Cell {
 
@@ -625,7 +625,7 @@ cells = null
 </code></pre>
 <p>否则失败。</p>
 <hr class="markdown-hr">
-<h1>9. 为什么 LongAdder 不一开始就创建 cells？</h1>
+<h1 id="9-为什么-longadder-不一开始就创建-cells">9. 为什么 LongAdder 不一开始就创建 cells？</h1>
 <p>这是一个非常重要的问题。</p>
 <p>如果程序只有一个线程：</p>
 <pre><code class="language-text">Thread A
@@ -658,7 +658,7 @@ base
 </code></pre>
 <p>这也是 LongAdder 的性能关键之一。</p>
 <hr class="markdown-hr">
-<h1>10. add() 的核心执行流程</h1>
+<h1 id="10-add-的核心执行流程">10. add() 的核心执行流程</h1>
 <p>调用：</p>
 <pre><code class="language-java">adder.add(1);
 </code></pre>
@@ -688,7 +688,7 @@ cells 是否已经存在？
                      初始化/扩容/重新定位
 </code></pre>
 <hr class="markdown-hr">
-<h1>11. 第一次：直接更新 base</h1>
+<h1 id="11-第一次直接更新-base">11. 第一次：直接更新 base</h1>
 <p>最开始：</p>
 <pre><code class="language-text">cells = null
 base = 0
@@ -710,7 +710,7 @@ base = 0
 </code></pre>
 <p>这时候完全不需要 Cell。</p>
 <hr class="markdown-hr">
-<h1>12. 第二次：base 发生 CAS 竞争</h1>
+<h1 id="12-第二次base-发生-cas-竞争">12. 第二次：base 发生 CAS 竞争</h1>
 <p>假设两个线程同时执行：</p>
 <pre><code class="language-java">adder.add(1);
 </code></pre>
@@ -739,7 +739,7 @@ Thread B：失败
 </blockquote>
 <p>于是开始考虑使用 <code>cells</code>。</p>
 <hr class="markdown-hr">
-<h1>13. cells 初始化</h1>
+<h1 id="13-cells-初始化">13. cells 初始化</h1>
 <p>经典实现中，第一次创建 Cell 数组时通常是：</p>
 <pre><code class="language-text">cells.length = 2
 </code></pre>
@@ -761,7 +761,7 @@ Thread B CAS cell1
 </code></pre>
 <p>两个线程就不再竞争同一个变量。</p>
 <hr class="markdown-hr">
-<h1>14. 一个非常重要的纠正：不是直接使用线程 ID</h1>
+<h1 id="14-一个非常重要的纠正不是直接使用线程-id">14. 一个非常重要的纠正：不是直接使用线程 ID</h1>
 <p>很多资料会简单说：</p>
 <blockquote class="markdown-blockquote">
 <p>LongAdder 根据线程 ID 找 Cell。</p>
@@ -786,7 +786,7 @@ cells[index]
 </blockquote>
 <p>这是理解源码时非常重要的细节。</p>
 <hr class="markdown-hr">
-<h1>15. probe 是什么？</h1>
+<h1 id="15-probe-是什么">15. probe 是什么？</h1>
 <p>可以把 probe 简单理解成：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>线程用于竞争分散和哈希定位的一个伪随机探针值。</strong></p>
@@ -814,7 +814,7 @@ index = 3 &amp; probe
 </code></pre>
 <p>因为数组长度通常是 2 的幂，所以使用位运算非常高效。</p>
 <hr class="markdown-hr">
-<h1>16. 为什么数组长度必须是 2 的幂？</h1>
+<h1 id="16-为什么数组长度必须是-2-的幂">16. 为什么数组长度必须是 2 的幂？</h1>
 <p>例如：</p>
 <pre><code class="language-text">2
 4
@@ -842,7 +842,7 @@ index = hash &amp; 7
 <p>的数组下标。</p>
 <p>这也是 Java 并发源码里非常常见的性能优化。</p>
 <hr class="markdown-hr">
-<h1>17. Cell 竞争怎么办？</h1>
+<h1 id="17-cell-竞争怎么办">17. Cell 竞争怎么办？</h1>
 <p>假设：</p>
 <pre><code class="language-text">cells.length = 2
 </code></pre>
@@ -863,7 +863,7 @@ Thread D ─┘
 <pre><code class="language-text">扩容
 </code></pre>
 <hr class="markdown-hr">
-<h1>18. cells 扩容</h1>
+<h1 id="18-cells-扩容">18. cells 扩容</h1>
 <p>例如：</p>
 <pre><code class="language-text">第一次：
 
@@ -894,7 +894,7 @@ length = 2
 </code></pre>
 <p>所以数组长度一直是 2 的幂。</p>
 <hr class="markdown-hr">
-<h1>19. 为什么不能无限扩容？</h1>
+<h1 id="19-为什么不能无限扩容">19. 为什么不能无限扩容？</h1>
 <p>因为 Cell 数量并不是越多越好。</p>
 <p>Cell 越多：</p>
 <pre><code class="language-text">内存占用 ↑
@@ -916,7 +916,7 @@ length = 2
 <p>注意：不同 JDK 版本实现细节可能不同，学习源码时应以对应 JDK 版本源码为准。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>20. 完整的 LongAdder add 流程</h1>
+<h1 id="20-完整的-longadder-add-流程">20. 完整的 LongAdder add 流程</h1>
 <p>把前面的内容全部串起来：</p>
 <pre><code class="language-text">                 add(x)
                    │
@@ -942,7 +942,7 @@ length = 2
 </code></pre>
 <p>这就是 LongAdder 的核心。</p>
 <hr class="markdown-hr">
-<h1>21. 为什么 LongAdder 比 AtomicLong 更适合高并发计数？</h1>
+<h1 id="21-为什么-longadder-比-atomiclong-更适合高并发计数">21. 为什么 LongAdder 比 AtomicLong 更适合高并发计数？</h1>
 <p>AtomicLong：</p>
 <pre><code class="language-text">所有线程
     ↓
@@ -977,7 +977,7 @@ T4 ──&gt; cell3
 </code></pre>
 <p>竞争明显降低。</p>
 <hr class="markdown-hr">
-<h1>22. LongAdder 的 sum() 怎么实现？</h1>
+<h1 id="22-longadder-的-sum-怎么实现">22. LongAdder 的 sum() 怎么实现？</h1>
 <p>LongAdder 的 <code>sum()</code> 非常简单：</p>
 <pre><code class="language-java">public long sum() {
 
@@ -1007,7 +1007,7 @@ for every cell:
 </code></pre>
 <p>原文对这一点的描述是正确的。</p>
 <hr class="markdown-hr">
-<h1>23. 为什么高并发下 sum() 可能不是一个“瞬间快照”？</h1>
+<h1 id="23-为什么高并发下-sum-可能不是一个瞬间快照">23. 为什么高并发下 sum() 可能不是一个“瞬间快照”？</h1>
 <p>这是理解 LongAdder 最重要的地方之一。</p>
 <p>假设：</p>
 <pre><code class="language-text">base = 100
@@ -1058,7 +1058,7 @@ sum() 读取 cell2 = 31
 </ul>
 <p>虽然说“高并发下返回近似值”方向是对的，但更准确的表达是“不保证与某个单一时刻严格一致”。</p>
 <hr class="markdown-hr">
-<h1>24. 一个 sum() 并发测试 Demo</h1>
+<h1 id="24-一个-sum-并发测试-demo">24. 一个 sum() 并发测试 Demo</h1>
 <p>下面这个 Demo 专门演示：</p>
 <pre><code class="language-java">import java.util.concurrent.atomic.LongAdder;
 
@@ -1101,7 +1101,7 @@ sum = 82391
 </code></pre>
 <p>只是某个读取时刻观察到的结果。</p>
 <hr class="markdown-hr">
-<h1>25. 为什么 LongAdder 的 sum() 不能用于严格业务判断？</h1>
+<h1 id="25-为什么-longadder-的-sum-不能用于严格业务判断">25. 为什么 LongAdder 的 sum() 不能用于严格业务判断？</h1>
 <p>例如：</p>
 <pre><code class="language-java">if (adder.sum() &gt;= 1000) {
     // 执行某个只允许一次的操作
@@ -1124,8 +1124,8 @@ sum = 82391
 <p>LongAdder 非常适合“统计”，但不适合拿来实现严格的并发状态判断。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>26. LongAdder 最典型的应用场景</h1>
-<h2>26.1 统计请求数量</h2>
+<h1 id="26-longadder-最典型的应用场景">26. LongAdder 最典型的应用场景</h1>
+<h2 id="261-统计请求数量">26.1 统计请求数量</h2>
 <p>例如：</p>
 <pre><code class="language-java">LongAdder requestCount = new LongAdder();
 
@@ -1147,7 +1147,7 @@ public void handleRequest() {
 <pre><code class="language-text">某一个纳秒时刻绝对精确的请求量
 </code></pre>
 <hr class="markdown-hr">
-<h1>27. Web 服务统计 Demo</h1>
+<h1 id="27-web-服务统计-demo">27. Web 服务统计 Demo</h1>
 <pre><code class="language-java">import java.util.concurrent.atomic.LongAdder;
 
 public class RequestCounter {
@@ -1175,7 +1175,7 @@ System.out.println(counter.getRequestCount());
 <pre><code class="language-text">2
 </code></pre>
 <hr class="markdown-hr">
-<h1>28. LongAdder vs AtomicLong</h1>
+<h1 id="28-longadder-vs-atomiclong">28. LongAdder vs AtomicLong</h1>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1240,7 +1240,7 @@ System.out.println(counter.getRequestCount());
 <p><strong>AtomicLong 更像“一个精确的共享计数器”，LongAdder 更像“为了高并发性能而拆开的计数器集合”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>29. LongAdder 为什么不用锁？</h1>
+<h1 id="29-longadder-为什么不用锁">29. LongAdder 为什么不用锁？</h1>
 <p>LongAdder 的核心更新过程依赖：</p>
 <pre><code class="language-text">CAS
 </code></pre>
@@ -1266,7 +1266,7 @@ System.out.println(counter.getRequestCount());
 <p><strong>通过 Cell 把竞争从一个热点变量分散成多个热点变量。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>30. CAS 的底层原理</h1>
+<h1 id="30-cas-的底层原理">30. CAS 的底层原理</h1>
 <p>CAS：</p>
 <pre><code class="language-text">Compare And Swap
 </code></pre>
@@ -1298,7 +1298,7 @@ CAS(10, 11)
 </code></pre>
 <p>失败。</p>
 <hr class="markdown-hr">
-<h1>31. LongAdder 的 CAS 更新为什么线程安全？</h1>
+<h1 id="31-longadder-的-cas-更新为什么线程安全">31. LongAdder 的 CAS 更新为什么线程安全？</h1>
 <p>假设：</p>
 <pre><code class="language-text">cell0.value = 100
 </code></pre>
@@ -1326,7 +1326,7 @@ B：失败
 </code></pre>
 <p>这种更新丢失。</p>
 <hr class="markdown-hr">
-<h1>32. LongAdder 源码核心：add()</h1>
+<h1 id="32-longadder-源码核心add">32. LongAdder 源码核心：add()</h1>
 <p>为了理解源码，可以把复杂实现先简化成下面这样：</p>
 <pre><code class="language-java">public void add(long x) {
 
@@ -1360,7 +1360,7 @@ cellsBusy
 竞争严重就扩容
 </code></pre>
 <hr class="markdown-hr">
-<h1>33. LongAdder 源码核心：sum()</h1>
+<h1 id="33-longadder-源码核心sum">33. LongAdder 源码核心：sum()</h1>
 <p>可以直接记住这个版本：</p>
 <pre><code class="language-java">public long sum() {
 
@@ -1383,7 +1383,7 @@ cellsBusy
 </code></pre>
 <p>这段代码基本就是理解 LongAdder 读取逻辑的钥匙。</p>
 <hr class="markdown-hr">
-<h1>34. Striped64.longAccumulate() 核心重点</h1>
+<h1 id="34-striped64longaccumulate-核心重点">34. Striped64.longAccumulate() 核心重点</h1>
 <p>如果你真正想深入 LongAdder：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>一定要看 <code>Striped64.longAccumulate()</code>。</strong></p>
@@ -1423,7 +1423,7 @@ probe 变化
          └─────┴──→ 完成
 </code></pre>
 <hr class="markdown-hr">
-<h1>35. cellsBusy 是怎么工作的？</h1>
+<h1 id="35-cellsbusy-是怎么工作的">35. cellsBusy 是怎么工作的？</h1>
 <p>初始化/扩容不是所有线程一起做。</p>
 <p>否则会出现：</p>
 <pre><code class="language-text">Thread A → 扩容
@@ -1459,7 +1459,7 @@ Thread C → 扩容
 <p>主要保护 Cell 数组结构变化，而不是保护每一次计数。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>36. 为什么 Cell 不直接用数组锁？</h1>
+<h1 id="36-为什么-cell-不直接用数组锁">36. 为什么 Cell 不直接用数组锁？</h1>
 <p>如果写成：</p>
 <pre><code class="language-java">synchronized (cells) {
     cells[index].value++;
@@ -1480,7 +1480,7 @@ Thread C → 扩容
 </code></pre>
 <p>大家尽量互不影响。</p>
 <hr class="markdown-hr">
-<h1>37. false sharing（伪共享）问题</h1>
+<h1 id="37-false-sharing伪共享问题">37. false sharing（伪共享）问题</h1>
 <p>这是 LongAdder 源码中一个非常容易被忽略的底层细节。</p>
 <p>CPU 并不是按照 Java <code>long</code> 一个一个读取内存。</p>
 <p>现代 CPU 通常以：</p>
@@ -1506,7 +1506,7 @@ CPU Core 2 修改 cell1
 <p><strong>False Sharing（伪共享）</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>38. LongAdder 为什么需要 Cell padding？</h1>
+<h1 id="38-longadder-为什么需要-cell-padding">38. LongAdder 为什么需要 Cell padding？</h1>
 <p>经典 JDK 实现中的 Cell 使用了类似：</p>
 <pre><code class="language-java">@sun.misc.Contended
 static final class Cell {
@@ -1529,7 +1529,7 @@ Cache Line 优化
 </code></pre>
 <p>这也是为什么 LongAdder 的实现比 AtomicLong 复杂很多。</p>
 <hr class="markdown-hr">
-<h1>39. LongAdder 的完整底层结构</h1>
+<h1 id="39-longadder-的完整底层结构">39. LongAdder 的完整底层结构</h1>
 <p>可以把它总结成：</p>
 <pre><code class="language-text">                         LongAdder
                              │
@@ -1553,7 +1553,7 @@ Cache Line 优化
               └────── probe/hash ──────────┘
 </code></pre>
 <hr class="markdown-hr">
-<h1>40. 为什么 LongAdder 叫 LongAdder？</h1>
+<h1 id="40-为什么-longadder-叫-longadder">40. 为什么 LongAdder 叫 LongAdder？</h1>
 <p>因为它的定位就是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>高并发场景下进行累加。</strong></p>
@@ -1576,27 +1576,27 @@ adder.add(10);
 允许 sum 非严格瞬时一致
 </code></pre>
 <hr class="markdown-hr">
-<h1>41. LongAdder 最适合什么场景？</h1>
-<h2>非常适合</h2>
-<h3>1. QPS 统计</h3>
+<h1 id="41-longadder-最适合什么场景">41. LongAdder 最适合什么场景？</h1>
+<h2 id="非常适合">非常适合</h2>
+<h3 id="1-qps-统计">1. QPS 统计</h3>
 <pre><code class="language-text">请求 +1
 请求 +1
 请求 +1
 </code></pre>
 <hr class="markdown-hr">
-<h3>2. 消息消费数量</h3>
+<h3 id="2-消息消费数量">2. 消息消费数量</h3>
 <pre><code class="language-text">消费一条消息
     ↓
 counter.increment()
 </code></pre>
 <hr class="markdown-hr">
-<h3>3. 访问次数</h3>
+<h3 id="3-访问次数">3. 访问次数</h3>
 <pre><code class="language-text">用户访问一次
     ↓
 counter.increment()
 </code></pre>
 <hr class="markdown-hr">
-<h3>4. 监控指标</h3>
+<h3 id="4-监控指标">4. 监控指标</h3>
 <p>例如：</p>
 <pre><code class="language-text">成功请求数
 失败请求数
@@ -1604,7 +1604,7 @@ counter.increment()
 消息消费数
 </code></pre>
 <hr class="markdown-hr">
-<h1>42. LongAdder 不适合什么？</h1>
+<h1 id="42-longadder-不适合什么">42. LongAdder 不适合什么？</h1>
 <p>例如：</p>
 <pre><code class="language-java">if (balance.sum() &gt;= 100) {
     balance.add(-100);
@@ -1630,7 +1630,7 @@ Thread B：也扣 100
 <p>LongAdder 是计数器，不应该拿来实现复杂的原子状态机。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>43. 一个并发测试 Demo</h1>
+<h1 id="43-一个并发测试-demo">43. 一个并发测试 Demo</h1>
 <p>下面测试 LongAdder 的线程安全性：</p>
 <pre><code class="language-java">import java.util.concurrent.atomic.LongAdder;
 
@@ -1678,7 +1678,7 @@ actual   = 2000000
 <p>在所有写线程结束之后，<code>sum()</code> 能正确汇总所有 Cell。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>44. LongAdder 与普通 long 的区别</h1>
+<h1 id="44-longadder-与普通-long-的区别">44. LongAdder 与普通 long 的区别</h1>
 <p>普通：</p>
 <pre><code class="language-java">long count;
 
@@ -1705,7 +1705,7 @@ CAS
 </code></pre>
 <p>因此更新不会因为普通读改写竞争而丢失。</p>
 <hr class="markdown-hr">
-<h1>45. LongAdder 与 synchronized 的区别</h1>
+<h1 id="45-longadder-与-synchronized-的区别">45. LongAdder 与 synchronized 的区别</h1>
 <p><code>synchronized</code>：</p>
 <pre><code class="language-text">线程 A
   ↓
@@ -1729,7 +1729,7 @@ Thread C → CAS cell2
 </code></pre>
 <p>所以 LongAdder 在高并发计数场景通常具有明显优势。</p>
 <hr class="markdown-hr">
-<h1>46. LongAdder 的核心设计思想总结</h1>
+<h1 id="46-longadder-的核心设计思想总结">46. LongAdder 的核心设计思想总结</h1>
 <p>LongAdder 的整个设计可以归纳成五个关键词：</p>
 <pre><code class="language-text">1. CAS
 2. 分散
@@ -1761,7 +1761,7 @@ sum()
 base + 所有 Cell
 </code></pre>
 <hr class="markdown-hr">
-<h1>47. 最重要的源码阅读路线</h1>
+<h1 id="47-最重要的源码阅读路线">47. 最重要的源码阅读路线</h1>
 <p>如果准备深入 学习JUC 源码，建议按照下面顺序阅读：</p>
 <pre><code class="language-text">LongAdder.add()
        ↓
@@ -1790,7 +1790,7 @@ LongAdder.sum()
 最后看 longAccumulate()
 </code></pre>
 <hr class="markdown-hr">
-<h1>48. 一句话理解 LongAdder</h1>
+<h1 id="48-一句话理解-longadder">48. 一句话理解 LongAdder</h1>
 <p>问：</p>
 <blockquote class="markdown-blockquote">
 <p>LongAdder 为什么高并发下比 AtomicLong 更快？</p>
@@ -1800,7 +1800,7 @@ LongAdder.sum()
 <p>AtomicLong 所有线程都竞争同一个变量，CAS 冲突比较严重。LongAdder 通过 Striped64 将计数分散到多个 Cell，不同线程通过 probe 定位到不同 Cell，减少热点竞争；竞争严重时还会扩容 Cell 数组。最终通过 <code>base + 所有 Cell</code> 汇总得到计数结果。因此它牺牲了 <code>sum()</code> 的严格瞬时一致性，换取了高并发写入性能。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>49. 最终脑图</h1>
+<h1 id="49-最终脑图">49. 最终脑图</h1>
 <pre><code class="language-text">                         LongAdder
                              │
                              ↓
@@ -1826,8 +1826,8 @@ LongAdder.sum()
               base + cell0 + cell1 + ...
 </code></pre>
 <hr class="markdown-hr">
-<h1>50. 最后记住三个关键问题</h1>
-<h2>问题一：为什么 LongAdder 快？</h2>
+<h1 id="50-最后记住三个关键问题">50. 最后记住三个关键问题</h1>
+<h2 id="问题一为什么-longadder-快">问题一：为什么 LongAdder 快？</h2>
 <p>因为：</p>
 <pre><code class="language-text">把一个热点变量
       ↓
@@ -1836,7 +1836,7 @@ LongAdder.sum()
 分散 CAS 竞争
 </code></pre>
 <hr class="markdown-hr">
-<h2>问题二：为什么需要 probe？</h2>
+<h2 id="问题二为什么需要-probe">问题二：为什么需要 probe？</h2>
 <p>因为：</p>
 <pre><code class="language-text">线程
  ↓
@@ -1848,7 +1848,7 @@ Cell 下标
 </code></pre>
 <p>让不同线程尽量落到不同 Cell。</p>
 <hr class="markdown-hr">
-<h2>问题三：为什么 sum() 不严格？</h2>
+<h2 id="问题三为什么-sum-不严格">问题三：为什么 sum() 不严格？</h2>
 <p>因为：</p>
 <pre><code class="language-text">sum()
  ↓

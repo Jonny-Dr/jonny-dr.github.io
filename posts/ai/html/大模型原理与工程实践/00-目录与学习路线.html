@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大模型原理与工程实践：目录与学习路线 | 北辰</title>
+  <link rel="stylesheet" href="../../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../../index.html">首页</a>
+  <a href="../../../../html/project/project.html">项目</a>
+  <a href="../../../../html/skill/skill.html">技术</a>
+  <a href="../../../../html/ai/ai.html">AI</a>
+  <a href="../../../../html/daily/daily.html">日常</a>
+  <a href="../../../../about.html">关于</a>
+  <a href="../../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>大模型原理与工程实践：目录与学习路线</h1>
+        <div class="post-meta">发布日期：2026-10-19</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">深度学习基础</span>
+          <span class="post-tag">大模型</span> <span class="post-tag">学习路线</span> <span class="post-tag">术语</span> <span class="post-tag">Transformer</span>
+          
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <h1 id="大模型原理与工程实践目录与学习路线">大模型原理与工程实践：目录与学习路线</h1>
+<blockquote class="markdown-blockquote">
+<p>版本：2026-10-19<br>形式：六个独立章节，可单篇阅读，也可按顺序学习。</p>
+</blockquote>
+<h2 id="文档目录">文档目录</h2>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>顺序</th>
+<th>文档</th>
+<th>核心问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td><a href="./01-Transformer%E5%9F%BA%E7%A1%80.html">第一部分：Transformer 基础</a></td>
+<td>Transformer 内部如何表示、混合和更新 token 信息？</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="./02-LLM%E6%9E%B6%E6%9E%84.html">第二部分：LLM 架构</a></td>
+<td>主流大语言模型的骨架、参数组织和模型家族有什么区别？</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="./03-%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83.html">第三部分：模型训练</a></td>
+<td>基础模型如何通过预训练、指令微调和偏好优化变成可用助手？</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="./04-%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html">第四部分：模型推理</a></td>
+<td>模型如何把输入转成 token，Prefill 和 Decode 有何差别？</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="./05-%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%BC%98%E5%8C%96.html">第五部分：模型部署优化</a></td>
+<td>如何在显存、延迟、吞吐和成本之间做工程权衡？</td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="./06-LLM%E5%BA%94%E7%94%A8.html">第六部分：LLM 应用</a></td>
+<td>如何将模型连接企业知识、工具和多步骤业务流程？</td>
+</tr>
+</tbody></table>
+<h2 id="推荐学习顺序">推荐学习顺序</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Transformer 基础] --&gt; B[LLM 架构]
+    B --&gt; C[模型训练]
+    B --&gt; D[模型推理]
+    D --&gt; E[部署优化]
+    C --&gt; F[LLM 应用]
+    E --&gt; F
+</code></pre>
+<p>建议先弄懂 token、张量维度、前向传播、损失函数和概率分布，再进入并行训练、缓存和服务调度等工程细节。无需一开始就推导所有公式：第一遍理解模块职责，第二遍理解数据流和公式，第三遍通过实验观察性能差异。</p>
+<h2 id="全文统一术语">全文统一术语</h2>
+<ul class="markdown-list">
+<li><strong>Token</strong>：模型处理的离散符号单元，可能是字、词片段、标点或其他符号，不等于一个汉字或一个英文单词。</li>
+<li><strong>参数（Parameter）</strong>：训练得到并在推理时参与计算的数值。参数量不是模型能力或推理速度的唯一指标。</li>
+<li><strong>上下文（Context）</strong>：当前请求中模型能看到的 token 序列；上下文窗口限制的是序列长度，不直接等于长期记忆。</li>
+<li><strong>训练（Training）</strong>：根据数据和目标函数更新参数；<strong>推理（Inference）</strong>：固定参数，基于输入生成输出。</li>
+<li><strong>延迟（Latency）</strong>：一次请求需要等待多久；<strong>吞吐（Throughput）</strong>：单位时间处理多少请求或生成多少 token。</li>
+<li><strong>Dense / MoE</strong>：Dense 模型的主要网络模块通常对每个 token 都执行；MoE 在专家层中只激活部分专家，但仍有路由、通信和负载均衡成本。</li>
+</ul>
+<h2 id="怎么使用这些文档">怎么使用这些文档</h2>
+<ol class="markdown-ordered-list">
+<li>先把每章的“核心结论”读一遍，建立地图。</li>
+<li>遇到公式时，先对照张量维度理解每个符号，再推导细节。</li>
+<li>做实验时固定模型、数据、硬件和评测集，一次只更改一个变量。</li>
+<li>对具体模型，查看对应版本的技术报告和配置文件。相同家族的不同代模型可能改变注意力、位置编码、归一化、专家结构、训练目标或上下文长度。</li>
+</ol>
+<h2 id="参考资料使用说明">参考资料使用说明</h2>
+<p>各章节末尾列出了入门论文、原始技术报告和维护中的工程文档。论文有助于理解设计动机，官方仓库和框架文档则更适合核对某个版本的实现细节。模型能力、API、许可证和框架支持会变化，部署前应再次核对官方资料。</p>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  

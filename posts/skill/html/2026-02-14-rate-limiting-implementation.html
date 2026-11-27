@@ -301,49 +301,49 @@
         
       </div>
       <div class="post-body">
-        <h1>限流技术详解与实践</h1>
-<h2>一、限流的基本概念</h2>
-<h3>1. 什么是限流</h3>
+        <h1 id="限流技术详解与实践">限流技术详解与实践</h1>
+<h2 id="一限流的基本概念">一、限流的基本概念</h2>
+<h3 id="1-什么是限流">1. 什么是限流</h3>
 <p>限流（Rate Limiting）是一种保护系统的机制，通过限制单位时间内的请求数量，防止系统因流量过载而崩溃。它是高并发系统设计中的重要组成部分，与熔断、降级一起构成了系统的保护屏障。</p>
-<h3>2. 为什么需要限流</h3>
+<h3 id="2-为什么需要限流">2. 为什么需要限流</h3>
 <ul class="markdown-list">
 <li><strong>保护系统稳定性</strong>：防止突发流量导致系统资源耗尽</li>
 <li><strong>防止恶意攻击</strong>：抵御DDoS等恶意请求</li>
 <li><strong>合理分配资源</strong>：确保每个用户都能获得公平的服务</li>
 <li><strong>降低运营成本</strong>：避免为应对峰值流量而过度扩容</li>
 </ul>
-<h3>3. 限流的常见指标</h3>
+<h3 id="3-限流的常见指标">3. 限流的常见指标</h3>
 <ul class="markdown-list">
 <li><strong>QPS（Queries Per Second）</strong>：每秒查询数</li>
 <li><strong>TPS（Transactions Per Second）</strong>：每秒事务数</li>
 <li><strong>并发连接数</strong>：同时处理的连接数量</li>
 <li><strong>带宽</strong>：网络传输速率</li>
 </ul>
-<h2>二、常见的限流算法</h2>
-<h3>1. 计数器算法</h3>
+<h2 id="二常见的限流算法">二、常见的限流算法</h2>
+<h3 id="1-计数器算法">1. 计数器算法</h3>
 <p><strong>原理</strong>：维护一个计数器，每次请求到来时加1，当计数器超过阈值时拒绝请求，定期重置计数器。</p>
 <p><strong>优点</strong>：实现简单<br><strong>缺点</strong>：存在边界问题，可能在重置时瞬间接受大量请求</p>
-<h3>2. 滑动窗口算法</h3>
+<h3 id="2-滑动窗口算法">2. 滑动窗口算法</h3>
 <p><strong>原理</strong>：将时间窗口分成多个小格子，每个格子对应一个计数器，窗口滑动时移除旧格子并添加新格子，统计窗口内的总请求数。</p>
 <p><strong>优点</strong>：解决了计数器算法的边界问题<br><strong>缺点</strong>：实现相对复杂</p>
-<h3>3. 令牌桶算法</h3>
+<h3 id="3-令牌桶算法">3. 令牌桶算法</h3>
 <p><strong>原理</strong>：系统以固定速率向桶中放入令牌，请求到来时需要获取令牌才能通过，桶满时多余的令牌会被丢弃。</p>
 <p><strong>优点</strong>：支持突发流量，配置灵活<br><strong>缺点</strong>：实现稍复杂</p>
-<h3>4. 漏桶算法</h3>
+<h3 id="4-漏桶算法">4. 漏桶算法</h3>
 <p><strong>原理</strong>：请求进入漏桶后，以固定速率流出，桶满时新请求被拒绝。</p>
 <p><strong>优点</strong>：平滑流量，避免突发<br><strong>缺点</strong>：无法应对短时突发流量</p>
-<h2>三、使用Sentinel实现限流</h2>
-<h3>1. Sentinel简介</h3>
+<h2 id="三使用sentinel实现限流">三、使用Sentinel实现限流</h2>
+<h3 id="1-sentinel简介">1. Sentinel简介</h3>
 <p>Sentinel是阿里巴巴开源的面向分布式服务架构的高可用流量控制组件，主要功能包括流量控制、熔断降级、系统负载保护等。</p>
-<h3>2. Sentinel的安装与配置</h3>
-<h4>2.1 引入依赖</h4>
+<h3 id="2-sentinel的安装与配置">2. Sentinel的安装与配置</h3>
+<h4 id="21-引入依赖">2.1 引入依赖</h4>
 <pre><code class="language-xml">&lt;dependency&gt;
     &lt;groupId&gt;com.alibaba.csp&lt;/groupId&gt;
     &lt;artifactId&gt;sentinel-core&lt;/artifactId&gt;
     &lt;version&gt;1.8.6&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
-<h4>2.2 配置Sentinel Dashboard（可选）</h4>
+<h4 id="22-配置sentinel-dashboard可选">2.2 配置Sentinel Dashboard（可选）</h4>
 <p>Sentinel Dashboard是一个可视化的控制台，可以实时监控资源的流量控制和熔断情况。</p>
 <pre><code class="language-bash"># 下载Sentinel Dashboard
 wget https://github.com/alibaba/Sentinel/releases/download/v1.8.6/sentinel-dashboard-1.8.6.jar
@@ -352,8 +352,8 @@ wget https://github.com/alibaba/Sentinel/releases/download/v1.8.6/sentinel-dashb
 java -jar sentinel-dashboard-1.8.6.jar
 </code></pre>
 <p>访问 <code>http://localhost:8080</code> 即可打开控制台，默认用户名和密码都是 <code>sentinel</code>。</p>
-<h3>3. Sentinel的基本使用</h3>
-<h4>3.1 定义资源</h4>
+<h3 id="3-sentinel的基本使用">3. Sentinel的基本使用</h3>
+<h4 id="31-定义资源">3.1 定义资源</h4>
 <pre><code class="language-java">import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.alibaba.csp.sentinel.slots.block.RuleConstant;
 import com.alibaba.csp.sentinel.slots.block.flow.FlowRule;
@@ -407,7 +407,7 @@ public class SentinelDemo {
     }
 }
 </code></pre>
-<h4>3.2 基于注解的方式</h4>
+<h4 id="32-基于注解的方式">3.2 基于注解的方式</h4>
 <pre><code class="language-java">import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.alibaba.csp.sentinel.slots.block.BlockException;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -428,8 +428,8 @@ public class TestController {
     }
 }
 </code></pre>
-<h3>4. Sentinel的高级特性</h3>
-<h4>4.1 热点参数限流</h4>
+<h3 id="4-sentinel的高级特性">4. Sentinel的高级特性</h3>
+<h4 id="41-热点参数限流">4.1 热点参数限流</h4>
 <p>针对请求中的热点参数进行限流，例如限制某个用户ID的请求频率。</p>
 <pre><code class="language-java">// 热点参数限流规则
 ParamFlowRule rule = new ParamFlowRule();
@@ -441,12 +441,12 @@ rule.setCount(5);
 // 加载规则
 ParamFlowRuleManager.loadRules(Collections.singletonList(rule));
 </code></pre>
-<h4>4.2 集群限流</h4>
+<h4 id="42-集群限流">4.2 集群限流</h4>
 <p>在分布式环境下，对整个集群的流量进行统一限制。</p>
-<h4>4.3 熔断降级</h4>
+<h4 id="43-熔断降级">4.3 熔断降级</h4>
 <p>当服务出现异常时，自动熔断以避免级联故障。</p>
-<h2>四、使用代码统计IP以限制流量</h2>
-<h3>1. 基于内存的IP限流实现</h3>
+<h2 id="四使用代码统计ip以限制流量">四、使用代码统计IP以限制流量</h2>
+<h3 id="1-基于内存的ip限流实现">1. 基于内存的IP限流实现</h3>
 <p><strong>适用于单机部署的小型应用</strong></p>
 <pre><code class="language-java">import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -491,7 +491,7 @@ public class IpRateLimiter {
     }
 }
 </code></pre>
-<h3>2. 基于Redis的分布式IP限流实现</h3>
+<h3 id="2-基于redis的分布式ip限流实现">2. 基于Redis的分布式IP限流实现</h3>
 <p><strong>适用于分布式部署的大型应用</strong></p>
 <pre><code class="language-java">import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
@@ -525,7 +525,7 @@ public class DistributedIpRateLimiter {
     }
 }
 </code></pre>
-<h3>3. 在Spring Boot中集成IP限流</h3>
+<h3 id="3-在spring-boot中集成ip限流">3. 在Spring Boot中集成IP限流</h3>
 <pre><code class="language-java">import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
@@ -570,32 +570,32 @@ public class IpRateLimitInterceptor implements HandlerInterceptor {
     }
 }
 </code></pre>
-<h2>五、限流的最佳实践</h2>
-<h3>1. 选择合适的限流策略</h3>
+<h2 id="五限流的最佳实践">五、限流的最佳实践</h2>
+<h3 id="1-选择合适的限流策略">1. 选择合适的限流策略</h3>
 <ul class="markdown-list">
 <li><strong>API网关层</strong>：使用令牌桶算法，支持突发流量</li>
 <li><strong>应用层</strong>：根据业务场景选择合适的算法</li>
 <li><strong>数据库层</strong>：使用漏桶算法，平滑数据库压力</li>
 </ul>
-<h3>2. 合理设置限流阈值</h3>
+<h3 id="2-合理设置限流阈值">2. 合理设置限流阈值</h3>
 <ul class="markdown-list">
 <li><strong>基于系统容量</strong>：根据服务器的CPU、内存等资源设置</li>
 <li><strong>基于业务需求</strong>：根据业务的QPS目标设置</li>
 <li><strong>动态调整</strong>：根据系统负载动态调整阈值</li>
 </ul>
-<h3>3. 限流与熔断、降级配合使用</h3>
+<h3 id="3-限流与熔断降级配合使用">3. 限流与熔断、降级配合使用</h3>
 <ul class="markdown-list">
 <li><strong>限流</strong>：控制进入系统的请求数量</li>
 <li><strong>熔断</strong>：当服务异常时断开调用</li>
 <li><strong>降级</strong>：当系统压力过大时，关闭部分非核心功能</li>
 </ul>
-<h3>4. 监控与告警</h3>
+<h3 id="4-监控与告警">4. 监控与告警</h3>
 <ul class="markdown-list">
 <li><strong>实时监控</strong>：监控限流的触发情况</li>
 <li><strong>告警机制</strong>：当限流频繁触发时及时告警</li>
 <li><strong>数据分析</strong>：分析流量模式，优化限流策略</li>
 </ul>
-<h2>六、总结</h2>
+<h2 id="六总结">六、总结</h2>
 <p>限流是保护系统稳定性的重要手段，通过合理的限流策略，可以在保证系统可用性的同时，为用户提供更好的服务体验。本文介绍了常见的限流算法、使用Sentinel实现限流以及基于IP的流量限制实现，希望对您有所帮助。</p>
 <p>在实际项目中，需要根据具体的业务场景和系统架构选择合适的限流方案，并结合监控和告警机制，不断优化限流策略，以达到最佳的系统保护效果。</p>
 

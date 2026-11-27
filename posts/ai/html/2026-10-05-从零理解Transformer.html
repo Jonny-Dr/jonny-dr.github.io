@@ -301,14 +301,14 @@
         
       </div>
       <div class="post-body">
-        <h1>TinyTransformer 学习笔记：从零理解 Transformer</h1>
+        <h1 id="tinytransformer-学习笔记从零理解-transformer">TinyTransformer 学习笔记：从零理解 Transformer</h1>
 <blockquote class="markdown-blockquote">
 <p>本文用最简单直白的方式，把 Datawhale <code>TinyTransformer</code> 中涉及的核心概念一路串起来。</p>
 <p>学习主线：<strong>Token → Embedding → 位置 → Q/K/V → Attention → Causal Mask → Multi-Head → Residual → LayerNorm → MLP → Transformer Layer → Encoder / Decoder → 输出 → Loss → 训练 → 生成</strong>。</p>
 <p>文章地址：<a href="https://github.com/datawhalechina/tiny-universe/tree/main/content/TinyTransformer">https://github.com/datawhalechina/tiny-universe/tree/main/content/TinyTransformer</a></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>一、先用一句话理解 Transformer</h1>
+<h1 id="一先用一句话理解-transformer">一、先用一句话理解 Transformer</h1>
 <p>Transformer 可以简单理解成：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>先把词变成数字向量，再让每个词看看其他词、决定应该关注谁，然后把得到的信息重新加工，重复很多层，最后预测结果。</strong></p>
@@ -318,7 +318,7 @@
 <p><strong>每个词不断参考前面的词，最终预测下一个词。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>二、为什么需要 Transformer？</h1>
+<h1 id="二为什么需要-transformer">二、为什么需要 Transformer？</h1>
 <p>传统 RNN / LSTM 更偏向这样处理：</p>
 <pre><code class="language-text">我
  ↓
@@ -340,7 +340,7 @@
 </blockquote>
 <p>这个机制就是 Attention。</p>
 <hr class="markdown-hr">
-<h1>三、Attention 到底是什么？</h1>
+<h1 id="三attention-到底是什么">三、Attention 到底是什么？</h1>
 <p>一句话：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>Attention = 决定应该关注谁，然后从这些人那里拿信息。</strong></p>
@@ -363,7 +363,7 @@
 按这个比例拿信息
 </code></pre>
 <hr class="markdown-hr">
-<h1>四、Q、K、V 到底是什么？</h1>
+<h1 id="四qkv-到底是什么">四、Q、K、V 到底是什么？</h1>
 <p>最简单的记法：</p>
 <pre><code class="language-text">Q = 我想找什么？
 K = 你是什么？你和我匹不匹配？
@@ -383,7 +383,7 @@ V = 你能给我什么信息？
 <p><strong>Q 和 K 决定“关注谁”，V 决定“拿什么”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>五、Attention 最核心的三步</h1>
+<h1 id="五attention-最核心的三步">五、Attention 最核心的三步</h1>
 <p>整个 Attention 最核心的流程只有三步：</p>
 <pre><code class="language-text">Q × K
 ↓
@@ -408,7 +408,7 @@ Attention × V
 <p><strong>×V：真正拿信息。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>六、<code>@</code> 是什么意思？</h1>
+<h1 id="六-是什么意思">六、<code>@</code> 是什么意思？</h1>
 <p>Python / PyTorch 中：</p>
 <pre><code class="language-python">A @ B
 </code></pre>
@@ -437,7 +437,7 @@ B = [[5, 6],
 <p><strong>Q 和转置后的 K 做矩阵乘法，用来计算词与词之间的关系。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>七、<code>transpose(-2, -1)</code> 是什么意思？</h1>
+<h1 id="七transpose-2--1-是什么意思">七、<code>transpose(-2, -1)</code> 是什么意思？</h1>
 <p>假设：</p>
 <pre><code class="language-text">k.shape = (B, H, T, D)
 </code></pre>
@@ -465,7 +465,7 @@ Kᵀ:     (B,H,D,T)
 </code></pre>
 <p>这里的目的不是“为了形式好看”，而是为了让矩阵乘法能够成立。</p>
 <hr class="markdown-hr">
-<h1>八、为什么 <code>Q × Kᵀ</code> 是 <code>(B,H,T,T)</code>？</h1>
+<h1 id="八为什么-q-×-kᵀ-是-bhtt">八、为什么 <code>Q × Kᵀ</code> 是 <code>(B,H,T,T)</code>？</h1>
 <p>这是整个 Attention 里非常重要的一个理解点。</p>
 <p>假设一句话有 <code>T</code> 个词。</p>
 <p>每一个词都要问：</p>
@@ -500,7 +500,7 @@ Kᵀ:     (B,H,D,T)
 <p><strong>Query 有多少个词 × Key 有多少个词。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>九、为什么 <code>Attention × V</code> 又变回 <code>(B,H,T,D)</code>？</h1>
+<h1 id="九为什么-attention-×-v-又变回-bhtd">九、为什么 <code>Attention × V</code> 又变回 <code>(B,H,T,D)</code>？</h1>
 <p>因为：</p>
 <pre><code class="language-text">Attention：告诉每个词“应该从谁那里拿多少信息”
 V：        保存每个词真正要提供的信息
@@ -537,7 +537,7 @@ V：        保存每个词真正要提供的信息
 <p><strong>QKᵀ 负责“找谁”，Attention×V 负责“从这些人那里拿信息”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>十、B、T、C、H、D 到底是什么？</h1>
+<h1 id="十btchd-到底是什么">十、B、T、C、H、D 到底是什么？</h1>
 <p>这些字母是看 Transformer 源码时最重要的几个符号。</p>
 <pre><code class="language-text">B = Batch Size
 T = Token 数量 / 序列长度
@@ -564,7 +564,7 @@ D = 4
 <pre><code class="language-text">8 = 2 × 4
 </code></pre>
 <hr class="markdown-hr">
-<h1>十一、C = 8 到底意味着什么？</h1>
+<h1 id="十一c-8-到底意味着什么">十一、C = 8 到底意味着什么？</h1>
 <p>例如一个词“我”的向量是：</p>
 <pre><code class="language-text">[0.2, 0.8, 0.1, 0.5, 0.3, 0.9, 0.4, 0.7]
 </code></pre>
@@ -586,7 +586,7 @@ Head 1：4维
 Head 2：4维
 </code></pre>
 <hr class="markdown-hr">
-<h1>十二、<code>view()</code> 为什么要把 C 拆开？</h1>
+<h1 id="十二view-为什么要把-c-拆开">十二、<code>view()</code> 为什么要把 C 拆开？</h1>
 <p>原来：</p>
 <pre><code class="language-text">(B,T,C)
 </code></pre>
@@ -618,7 +618,7 @@ D = 4
 <p><strong>把每个词的 8 维拆成 2 个 Head，每个 Head 4 维。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>十三、为什么还要 <code>transpose(1,2)</code>？</h1>
+<h1 id="十三为什么还要-transpose12">十三、为什么还要 <code>transpose(1,2)</code>？</h1>
 <p><code>view()</code> 后是：</p>
 <pre><code class="language-text">(B,T,H,D)
 </code></pre>
@@ -644,7 +644,7 @@ Head 内部维度
 (B,H,T,D)
 </code></pre>
 <hr class="markdown-hr">
-<h1>十四、Multi-Head 到底是什么？</h1>
+<h1 id="十四multi-head-到底是什么">十四、Multi-Head 到底是什么？</h1>
 <p>假设：</p>
 <pre><code class="language-text">C = 768
 H = 12
@@ -671,7 +671,7 @@ Head 4 → 长距离关系
 <p><strong>Multi-Head = 同时从多个角度看一句话。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>十五、Causal Mask / 下三角到底是什么？</h1>
+<h1 id="十五causal-mask-下三角到底是什么">十五、Causal Mask / 下三角到底是什么？</h1>
 <p>GPT 不能让当前词偷看未来。</p>
 <p>比如：</p>
 <pre><code class="language-text">我 爱 吃 苹果
@@ -689,7 +689,7 @@ Head 4 → 长距离关系
 </code></pre>
 <p>这就是下三角结构。</p>
 <hr class="markdown-hr">
-<h1>十六、为什么用 <code>-∞</code> 做 Mask？</h1>
+<h1 id="十六为什么用--∞-做-mask">十六、为什么用 <code>-∞</code> 做 Mask？</h1>
 <p>例如：</p>
 <pre><code class="language-text">[10, -∞, -∞, -∞]
 </code></pre>
@@ -705,7 +705,7 @@ Head 4 → 长距离关系
 <p><strong>把不允许看的位置变成负无穷。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>十七、为什么训练时可以“一次算完”，却又不会偷看未来？</h1>
+<h1 id="十七为什么训练时可以一次算完却又不会偷看未来">十七、为什么训练时可以“一次算完”，却又不会偷看未来？</h1>
 <p>这是 GPT 很重要的一个特点。</p>
 <p>训练时输入可以是：</p>
 <pre><code class="language-text">我 爱 吃 苹果
@@ -723,13 +723,13 @@ Head 4 → 长距离关系
 <p><strong>Mask 限制的是“信息能不能看到”，不是“计算能不能一起做”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>十八、训练和生成要区分</h1>
-<h2>训练</h2>
+<h1 id="十八训练和生成要区分">十八、训练和生成要区分</h1>
+<h2 id="训练">训练</h2>
 <p>可以一次送入：</p>
 <pre><code class="language-text">我 爱 吃 苹果
 </code></pre>
 <p>Mask 后并行计算。</p>
-<h2>生成</h2>
+<h2 id="生成">生成</h2>
 <p>真正写文章时并不知道未来，因此：</p>
 <pre><code class="language-text">我
 ↓
@@ -749,7 +749,7 @@ Head 4 → 长距离关系
 <p><strong>训练时并行，生成时一步一步。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>十九、Flash Attention 是什么？</h1>
+<h1 id="十九flash-attention-是什么">十九、Flash Attention 是什么？</h1>
 <p>代码：</p>
 <pre><code class="language-python">torch.nn.functional.scaled_dot_product_attention(...)
 </code></pre>
@@ -766,7 +766,7 @@ Head 4 → 长距离关系
 </code></pre>
 <p>有的话就优先使用。</p>
 <hr class="markdown-hr">
-<h1>二十、<code>register_buffer()</code> 是什么？</h1>
+<h1 id="二十register_buffer-是什么">二十、<code>register_buffer()</code> 是什么？</h1>
 <p>Causal Mask 不需要训练，但它属于模型的一部分。</p>
 <p>所以可以：</p>
 <pre><code class="language-python">self.register_buffer(&quot;bias&quot;, mask)
@@ -776,7 +776,7 @@ Head 4 → 长距离关系
 <p><strong>不参与训练，但会跟着模型一起移动到 GPU。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>二十一、Attention 只是 Transformer 的一部分</h1>
+<h1 id="二十一attention-只是-transformer-的一部分">二十一、Attention 只是 Transformer 的一部分</h1>
 <p>这是非常重要的认识：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>Transformer ≠ 只有 Attention。</strong></p>
@@ -788,7 +788,7 @@ Residual
 MLP
 </code></pre>
 <hr class="markdown-hr">
-<h1>二十二、Residual（残差）是什么？</h1>
+<h1 id="二十二residual残差是什么">二十二、Residual（残差）是什么？</h1>
 <p>最简单的形式：</p>
 <pre><code class="language-python">x = x + attention(x)
 </code></pre>
@@ -808,7 +808,7 @@ MLP
 <p><strong>保留旧信息，再叠加新信息。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>二十三、LayerNorm 是什么？</h1>
+<h1 id="二十三layernorm-是什么">二十三、LayerNorm 是什么？</h1>
 <p>初学阶段只需要知道：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>LayerNorm 是把数据整理得更稳定，让训练更容易。</strong></p>
@@ -816,7 +816,7 @@ MLP
 <p>它不是用来“提取信息”的，主要是为了稳定网络内部的数据分布。</p>
 <p>TinyTransformer 的实现使用了 Pre-Norm 风格，也就是先做 LayerNorm，再进入 Attention / MLP。</p>
 <hr class="markdown-hr">
-<h1>二十四、MLP 是什么？</h1>
+<h1 id="二十四mlp-是什么">二十四、MLP 是什么？</h1>
 <p>最简单：</p>
 <pre><code class="language-text">输入
 ↓
@@ -842,7 +842,7 @@ Linear
 <p><strong>Attention 负责“和别人交流”，MLP 负责“自己加工”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>二十五、一个 Transformer Layer 到底做了什么？</h1>
+<h1 id="二十五一个-transformer-layer-到底做了什么">二十五、一个 Transformer Layer 到底做了什么？</h1>
 <p>最简单的流程：</p>
 <pre><code class="language-text">输入
 ↓
@@ -878,7 +878,7 @@ x = x + self.mlp(self.ln_2(x))
 再保留原来的信息
 </code></pre>
 <hr class="markdown-hr">
-<h1>二十六、Encoder 是什么？</h1>
+<h1 id="二十六encoder-是什么">二十六、Encoder 是什么？</h1>
 <p>一个 Transformer Layer 不够，就堆很多个：</p>
 <pre><code class="language-text">Layer
 ↓
@@ -897,14 +897,14 @@ Layer
 <p><strong>把输入一步一步加工得越来越“懂”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>二十七、Decoder 是什么？</h1>
+<h1 id="二十七decoder-是什么">二十七、Decoder 是什么？</h1>
 <p>经典 Encoder-Decoder Transformer 的 Decoder Layer 多一类重要操作：</p>
 <pre><code class="language-text">1. Masked Self-Attention
 2. Cross-Attention
 3. MLP
 </code></pre>
 <hr class="markdown-hr">
-<h1>二十八、Cross-Attention 是什么？</h1>
+<h1 id="二十八cross-attention-是什么">二十八、Cross-Attention 是什么？</h1>
 <p>Self-Attention：</p>
 <pre><code class="language-text">Q、K、V 都来自自己
 </code></pre>
@@ -917,7 +917,7 @@ K、V 来自 Encoder
 <p><strong>Decoder 在问 Encoder：“你那里有什么信息可以帮助我？”</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>二十九、Encoder 和 Decoder 最简单的区别</h1>
+<h1 id="二十九encoder-和-decoder-最简单的区别">二十九、Encoder 和 Decoder 最简单的区别</h1>
 <pre><code class="language-text">Encoder：自己看自己
 
 Decoder：
@@ -925,7 +925,7 @@ Decoder：
 再去看 Encoder
 </code></pre>
 <hr class="markdown-hr">
-<h1>三十、Embedding 是什么？</h1>
+<h1 id="三十embedding-是什么">三十、Embedding 是什么？</h1>
 <p>模型不直接理解：</p>
 <pre><code class="language-text">我
 喜欢
@@ -950,7 +950,7 @@ Decoder：
 <p><strong>Embedding = Token ID → 可学习向量。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>三十一、为什么需要位置编码？</h1>
+<h1 id="三十一为什么需要位置编码">三十一、为什么需要位置编码？</h1>
 <p>Attention 本身很擅长处理“谁和谁相关”，但它天然不会直接知道顺序。</p>
 <p>例如：</p>
 <pre><code class="language-text">我 喜欢 你
@@ -966,7 +966,7 @@ Decoder：
 </blockquote>
 <p>TinyTransformer 的教学实现使用了经典的正余弦位置编码。</p>
 <hr class="markdown-hr">
-<h1>三十二、完整 Transformer 的整体流程</h1>
+<h1 id="三十二完整-transformer-的整体流程">三十二、完整 Transformer 的整体流程</h1>
 <pre><code class="language-text">Token ID
 ↓
 Embedding
@@ -1003,7 +1003,7 @@ Linear
 词概率
 </code></pre>
 <hr class="markdown-hr">
-<h1>三十三、最后的 Linear 是做什么？</h1>
+<h1 id="三十三最后的-linear-是做什么">三十三、最后的 Linear 是做什么？</h1>
 <p>假设：</p>
 <pre><code class="language-text">Transformer 输出 = 768维
 </code></pre>
@@ -1025,7 +1025,7 @@ Linear
 <p>这些分数通常叫 logits。</p>
 <p>再经过 Softmax，就可以得到概率。</p>
 <hr class="markdown-hr">
-<h1>三十四、Loss 是什么？</h1>
+<h1 id="三十四loss-是什么">三十四、Loss 是什么？</h1>
 <p>假设正确答案是：</p>
 <pre><code class="language-text">苹果
 </code></pre>
@@ -1056,7 +1056,7 @@ Loss 变小
 </code></pre>
 <p>TinyTransformer 的训练部分使用交叉熵来计算预测损失。</p>
 <hr class="markdown-hr">
-<h1>三十五、AdamW 是什么？</h1>
+<h1 id="三十五adamw-是什么">三十五、AdamW 是什么？</h1>
 <p>模型里有很多参数。</p>
 <p>Loss 算出来以后，要解决一个问题：</p>
 <blockquote class="markdown-blockquote">
@@ -1069,7 +1069,7 @@ Loss 变小
 <p><strong>AdamW = 帮模型更新参数，让 Loss 越来越小的工具。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>三十六、生成文字是怎么做的？</h1>
+<h1 id="三十六生成文字是怎么做的">三十六、生成文字是怎么做的？</h1>
 <p>生成是一步一步来的：</p>
 <pre><code class="language-text">我 喜欢
 ↓
@@ -1094,7 +1094,7 @@ Loss 变小
 </code></pre>
 <p>这就是自回归生成。</p>
 <hr class="markdown-hr">
-<h1>三十七、Temperature 是什么？</h1>
+<h1 id="三十七temperature-是什么">三十七、Temperature 是什么？</h1>
 <p>Temperature 可以简单理解成：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>控制模型输出的随机程度。</strong></p>
@@ -1109,7 +1109,7 @@ Loss 变小
 <pre><code class="language-python">logits = logits / temperature
 </code></pre>
 <hr class="markdown-hr">
-<h1>三十八、Top-K 是什么？</h1>
+<h1 id="三十八top-k-是什么">三十八、Top-K 是什么？</h1>
 <p>假设词表里有 50000 个候选词。</p>
 <p>Top-K 会只保留最可能的前 K 个词，例如：</p>
 <pre><code class="language-text">只保留前 50 个
@@ -1120,7 +1120,7 @@ Loss 变小
 <p><strong>别让模型在所有词里胡乱选择，只在最有可能的一小部分里选。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>三十九、TinyTransformer 整体流程</h1>
+<h1 id="三十九tinytransformer-整体流程">三十九、TinyTransformer 整体流程</h1>
 <pre><code class="language-text">                 Token
                    ↓
                Embedding
@@ -1153,7 +1153,7 @@ Loss 变小
 </code></pre>
 <p>这张图基本可以概括整个 TinyTransformer 的学习主线。</p>
 <hr class="markdown-hr">
-<h1>四十、经典 Transformer 和 GPT 的关系</h1>
+<h1 id="四十经典-transformer-和-gpt-的关系">四十、经典 Transformer 和 GPT 的关系</h1>
 <p>TinyTransformer 教的是比较经典的 Transformer 思路，也就是 Encoder + Decoder。</p>
 <p>而现代 GPT、Llama、Qwen、很多 Decoder-only LLM 更常见的是：</p>
 <pre><code class="language-text">只有 Decoder
@@ -1176,7 +1176,7 @@ Linear 输出
 </code></pre>
 <p>所以学习 TinyTransformer 之后，再进入 GPT 类模型是很自然的。</p>
 <hr class="markdown-hr">
-<h1>四十一、核心代码分析</h1>
+<h1 id="四十一核心代码分析">四十一、核心代码分析</h1>
 <p>核心代码：</p>
 <pre><code class="language-python">q, k, v = ...
 </code></pre>
@@ -1239,7 +1239,7 @@ Linear 输出
 <p>再把所有 Head 的信息重新混合一下。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>四十二、特别重要的“人话翻译”</h1>
+<h1 id="四十二特别重要的人话翻译">四十二、特别重要的“人话翻译”</h1>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1333,8 +1333,8 @@ Linear 输出
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h1>四十三、重点理解</h1>
-<h2>1. C、H、D</h2>
+<h1 id="四十三重点理解">四十三、重点理解</h1>
+<h2 id="1-chd">1. C、H、D</h2>
 <pre><code class="language-text">C = H × D
 </code></pre>
 <p>其中：</p>
@@ -1343,7 +1343,7 @@ H = Head 数量
 D = 每个 Head 的维度
 </code></pre>
 <hr class="markdown-hr">
-<h2>2. Attention 的两个关键操作</h2>
+<h2 id="2-attention-的两个关键操作">2. Attention 的两个关键操作</h2>
 <pre><code class="language-text">Q × Kᵀ
 ↓
 找谁重要
@@ -1353,14 +1353,14 @@ D = 每个 Head 的维度
 拿信息
 </code></pre>
 <hr class="markdown-hr">
-<h2>3. Causal Attention</h2>
+<h2 id="3-causal-attention">3. Causal Attention</h2>
 <pre><code class="language-text">词1 → 看词1
 词2 → 看词1、词2
 词3 → 看词1、词2、词3
 词4 → 看词1、词2、词3、词4
 </code></pre>
 <hr class="markdown-hr">
-<h2>4. Transformer Layer</h2>
+<h2 id="4-transformer-layer">4. Transformer Layer</h2>
 <pre><code class="language-text">LayerNorm
 ↓
 Attention
@@ -1374,49 +1374,49 @@ MLP
 Residual
 </code></pre>
 <hr class="markdown-hr">
-<h1>四十四、把 Transformer 想成一个“开会”系统</h1>
+<h1 id="四十四把-transformer-想成一个开会系统">四十四、把 Transformer 想成一个“开会”系统</h1>
 <p>这是最适合长期记忆的类比。</p>
 <p>一句话中的每个 Token 都可以看成一个人。</p>
-<h3>Attention</h3>
+<h3 id="attention">Attention</h3>
 <p>大家互相交流：</p>
 <blockquote class="markdown-blockquote">
 <p>“你知道的东西和我有没有关系？”</p>
 </blockquote>
-<h3>Q</h3>
+<h3 id="q">Q</h3>
 <blockquote class="markdown-blockquote">
 <p>“我想找什么？”</p>
 </blockquote>
-<h3>K</h3>
+<h3 id="k">K</h3>
 <blockquote class="markdown-blockquote">
 <p>“我有什么特点？”</p>
 </blockquote>
-<h3>V</h3>
+<h3 id="v">V</h3>
 <blockquote class="markdown-blockquote">
 <p>“这是我真正能提供的信息。”</p>
 </blockquote>
-<h3>Multi-Head</h3>
+<h3 id="multi-head">Multi-Head</h3>
 <blockquote class="markdown-blockquote">
 <p>“我们从多个角度讨论。”</p>
 </blockquote>
-<h3>Causal Mask</h3>
+<h3 id="causal-mask">Causal Mask</h3>
 <blockquote class="markdown-blockquote">
 <p>“不能讨论未来发生的事情。”</p>
 </blockquote>
-<h3>Residual</h3>
+<h3 id="residual">Residual</h3>
 <blockquote class="markdown-blockquote">
 <p>“刚才我自己的想法也别丢。”</p>
 </blockquote>
-<h3>LayerNorm</h3>
+<h3 id="layernorm">LayerNorm</h3>
 <blockquote class="markdown-blockquote">
 <p>“先把状态整理稳定一点。”</p>
 </blockquote>
-<h3>MLP</h3>
+<h3 id="mlp">MLP</h3>
 <blockquote class="markdown-blockquote">
 <p>“交流结束后，我自己再想一想。”</p>
 </blockquote>
 <p>这个类比基本可以覆盖 Transformer 的大部分核心概念。</p>
 <hr class="markdown-hr">
-<h1>四十五、最终总结</h1>
+<h1 id="四十五最终总结">四十五、最终总结</h1>
 <ol class="markdown-ordered-list">
 <li><strong>Embedding：把 Token 变成向量。</strong></li>
 <li><strong>位置编码：告诉模型 Token 在哪里。</strong></li>
@@ -1434,7 +1434,7 @@ Residual
 <p><strong>让每个词在不偷看未来的前提下，参考上下文中的其他词，然后不断加工这些信息，最终做出预测。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>附：最值得反复看的核心图</h2>
+<h2 id="附最值得反复看的核心图">附：最值得反复看的核心图</h2>
 <pre><code class="language-text">输入 Token
     ↓
 Embedding

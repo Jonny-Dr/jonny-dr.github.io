@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第六部分：LLM 应用 | 北辰</title>
+  <link rel="stylesheet" href="../../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../../index.html">首页</a>
+  <a href="../../../../html/project/project.html">项目</a>
+  <a href="../../../../html/skill/skill.html">技术</a>
+  <a href="../../../../html/ai/ai.html">AI</a>
+  <a href="../../../../html/daily/daily.html">日常</a>
+  <a href="../../../../about.html">关于</a>
+  <a href="../../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>第六部分：LLM 应用</h1>
+        <div class="post-meta">发布日期：2026-11-11</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">RAG 与智能体</span>
+          <span class="post-tag">RAG</span> <span class="post-tag">Agent</span> <span class="post-tag">MCP</span> <span class="post-tag">Multi-Agent</span> <span class="post-tag">企业落地</span>
+          
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <h1 id="第六部分llm-应用">第六部分：LLM 应用</h1>
+<blockquote class="markdown-blockquote">
+<p>本章主题：RAG、Agent、MCP、Multi-Agent<br>目标：从模型能力出发，建立可控、可评测、可治理的业务应用系统。</p>
+</blockquote>
+<h2 id="1-应用架构的核心思想">1. 应用架构的核心思想</h2>
+<p>不要把大模型当成一个能够独立、稳定完成所有业务的黑盒。可靠的 LLM 应用通常由模型、数据检索、工具、权限、安全策略、状态管理和评测共同组成。</p>
+<pre><code class="language-mermaid">flowchart TD
+    U[用户请求] --&gt; G[API Gateway / 身份认证]
+    G --&gt; O[应用编排层]
+    O --&gt; R[RAG 检索]
+    O --&gt; A[Agent 决策与工具调用]
+    R --&gt; M[LLM 推理服务]
+    A --&gt; M
+    A --&gt; T[业务工具 / MCP Server]
+    T --&gt; D[业务系统与数据库]
+    M --&gt; V[输出校验与安全策略]
+    V --&gt; L[日志、评测与审计]
+    V --&gt; U
+</code></pre>
+<p>模型负责语言理解、生成和部分规划；业务系统仍应负责身份验证、数据权限、事务一致性和最终状态变更。</p>
+<h2 id="2-rag检索增强生成">2. RAG：检索增强生成</h2>
+<p>RAG（Retrieval-Augmented Generation）在回答时先从外部知识源检索相关信息，再把证据放进模型上下文，帮助模型回答企业知识、更新信息和私有文档问题。它能降低某些知识缺失和过时问题，但不会自动保证答案正确。</p>
+<h3 id="21-离线索引流程">2.1 离线索引流程</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[文件/知识源] --&gt; B[解析与清洗]
+    B --&gt; C[结构识别：标题、段落、表格、图片]
+    C --&gt; D[分块与元数据]
+    D --&gt; E[Embedding 向量化]
+    D --&gt; F[关键词索引]
+    E --&gt; G[向量库]
+    F --&gt; H[倒排索引]
+    G --&gt; I[索引版本与权限管理]
+    H --&gt; I
+</code></pre>
+<p>建议不同文件类型使用不同解析策略，再归一化到通用 Document/Chunk 数据结构。段落、表格、图片和版面信息可以分别抽取，随后保留来源、页码、标题路径、ACL、时间戳与版本等元数据。</p>
+<h3 id="22-在线问答流程">2.2 在线问答流程</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Q[用户问题] --&gt; N[问题规范化/改写]
+    N --&gt; R1[向量检索]
+    N --&gt; R2[关键词检索]
+    R1 --&gt; C[候选合并与去重]
+    R2 --&gt; C
+    C --&gt; P[权限过滤与 Rerank]
+    P --&gt; K[选取证据片段]
+    K --&gt; G[带引用上下文的 Prompt]
+    G --&gt; L[LLM 生成]
+    L --&gt; V[引用/事实与安全校验]
+    V --&gt; O[回答 + 来源]
+</code></pre>
+<p>常见的混合检索做法是将向量检索与关键词检索融合，再用 reranker 重排候选。并不是每个项目都必须同时使用所有组件，应通过测试决定复杂度是否值得。</p>
+<h3 id="23-分块策略">2.3 分块策略</h3>
+<ul class="markdown-list">
+<li><strong>固定长度分块</strong>：实现简单，但可能切断语义或表格结构。</li>
+<li><strong>按标题/段落分块</strong>：保留文档结构，通常更易解释。</li>
+<li><strong>语义分块</strong>：在语义变化处切分，效果依赖模型与参数。</li>
+<li><strong>父子分块</strong>：用小片段检索，返回较大的父段落提供上下文。</li>
+<li><strong>表格专用处理</strong>：尽量保留行列、标题、单位和合并单元格关系；必要时同时存结构化表示。</li>
+</ul>
+<p>Chunk 不应只追求“越小越精准”或“越大信息越全”。过小可能缺上下文，过大可能降低检索精准度并浪费上下文窗口。应以真实问题集测 Recall@K、MRR/NDCG、答案正确率和引用准确率。</p>
+<h3 id="24-rag-质量指标">2.4 RAG 质量指标</h3>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>层次</th>
+<th>可以测什么</th>
+<th>常见问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据解析</td>
+<td>文本覆盖率、表格字段正确率、OCR 错误率</td>
+<td>原文件结构被破坏</td>
+</tr>
+<tr>
+<td>检索</td>
+<td>Recall@K、MRR、NDCG、权限过滤正确率</td>
+<td>找不到关键证据或检错租户数据</td>
+</tr>
+<tr>
+<td>生成</td>
+<td>正确性、完整性、拒答质量、引用支持度</td>
+<td>模型编造或引用不支持结论</td>
+</tr>
+<tr>
+<td>系统</td>
+<td>延迟、成本、缓存命中、失败率</td>
+<td>链路太长、依赖不稳定</td>
+</tr>
+<tr>
+<td>治理</td>
+<td>可追溯性、删除/更新一致性、审计覆盖</td>
+<td>旧数据残留、无法解释答案来源</td>
+</tr>
+</tbody></table>
+<h3 id="25-rag-的边界">2.5 RAG 的边界</h3>
+<p>RAG 主要解决“回答时提供外部证据”，不等于给模型永久记忆，也不等于训练模型。如果问题需要精确数据库查询、权限强约束或实时事务，应优先调用正式业务 API 或 SQL 服务，而不是把所有数据都塞进向量库。</p>
+<h2 id="3-agent让模型参与多步骤任务执行">3. Agent：让模型参与多步骤任务执行</h2>
+<p>Agent 通常指一个以模型为决策组件、能观察结果并调用工具完成多步骤任务的系统。工具可以是搜索、数据库查询、代码执行、业务 API 或人工审批。</p>
+<p>一个典型闭环：</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[接收目标] --&gt; B[读取上下文与权限]
+    B --&gt; C[模型选择下一步]
+    C --&gt; D{需要调用工具?}
+    D --&gt;|否| E[生成最终回答]
+    D --&gt;|是| F[参数校验与权限检查]
+    F --&gt; G[执行工具]
+    G --&gt; H[检查工具结果]
+    H --&gt; I{目标达成或达到预算?}
+    I --&gt;|否| C
+    I --&gt;|是| E
+</code></pre>
+<h3 id="31-agent-不能只靠-prompt">3.1 Agent 不能只靠 Prompt</h3>
+<p>生产级 Agent 需要显式的控制面：</p>
+<ul class="markdown-list">
+<li>工具清单和严格参数 Schema；</li>
+<li>访问控制与用户身份传递；</li>
+<li>执行超时、重试、取消和幂等策略；</li>
+<li>步数、token、成本和运行时间预算；</li>
+<li>计划/步骤状态持久化与失败恢复；</li>
+<li>高风险动作的人类确认；</li>
+<li>结构化日志、工具输入输出审计和回放能力。</li>
+</ul>
+<p>模型可以提出调用意图，但服务端必须做真正的授权。不能因为模型说“用户已授权”就跳过权限检查。</p>
+<h3 id="32-什么时候不需要-agent">3.2 什么时候不需要 Agent</h3>
+<p>如果任务只是单轮问答、固定模板生成、一次检索或一条确定性的业务流程，普通应用编排更容易测试、便宜且可预测。只有当任务确实需要根据中间结果选择后续步骤、调用多个工具或动态规划时，Agent 的额外复杂度才可能值得。</p>
+<h2 id="4-mcpmodel-context-protocol">4. MCP：Model Context Protocol</h2>
+<p>MCP（模型上下文协议）是一种连接 AI 应用与外部工具、资源和提示模板的开放协议。它的定位是标准化能力发现与调用的交互方式，而不是替业务系统定义完整的授权、事务或领域语义。</p>
+<p>概念角色：</p>
+<ul class="markdown-list">
+<li><strong>MCP Host</strong>：承载 AI 应用的主程序。</li>
+<li><strong>MCP Client</strong>：在 Host 内与某个 Server 建立协议交互的客户端组件。</li>
+<li><strong>MCP Server</strong>：对外暴露工具、资源或提示等能力的服务。</li>
+<li><strong>Tools</strong>：可以被客户端请求执行的动作。</li>
+<li><strong>Resources</strong>：可读取的上下文数据。</li>
+<li><strong>Prompts</strong>：可复用的提示模板或交互入口。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    U[用户] --&gt; H[MCP Host / AI 应用]
+    H --&gt; C[MCP Client]
+    C &lt;--&gt;|MCP 协议| S[MCP Server]
+    S --&gt; T[工具 Tools]
+    S --&gt; R[资源 Resources]
+    S --&gt; P[提示 Prompts]
+    T --&gt; B[后端业务系统]
+</code></pre>
+<h3 id="mcp-与函数调用的区别">MCP 与函数调用的区别</h3>
+<p>模型的 function/tool calling 通常是模型 API 层的调用表达能力；MCP 则定义客户端与工具/资源服务之间的协议边界。两者可以配合：模型提出结构化工具调用意图，应用层验证后再通过 MCP 调用相应 Server。</p>
+<h3 id="生产落地需要注意">生产落地需要注意</h3>
+<ul class="markdown-list">
+<li>只连接经过审核的 Server；工具名称和描述都不能替代权限校验。</li>
+<li>对工具参数做 Schema 校验、输入净化和业务规则检查。</li>
+<li>为修改数据、发消息、付款、删除等副作用操作设置二次确认或审批。</li>
+<li>将密钥放在安全的服务端配置中，避免把凭证注入模型上下文。</li>
+<li>需要审计调用者、工具、参数摘要、执行结果和错误原因。</li>
+<li>协议规范会持续演进；实现前要核对所用 SDK 与目标规范版本。本文参考资料中的官方发布说明显示，MCP 在 2026-07-28 发布过一版规范更新，涉及无状态协议核心等变化；旧版客户端/服务端不一定可直接套用新版本行为。</li>
+</ul>
+<h2 id="5-multi-agent多个-agent-协作">5. Multi-Agent：多个 Agent 协作</h2>
+<p>Multi-Agent 系统把任务拆分给多个角色化 Agent，或由一个协调 Agent 调度多个专长组件。例如一个 Agent 检索资料，一个 Agent 分析数据，一个 Agent 审核输出。但“多个 Agent”不天然比单 Agent 更智能；它会增加通信、上下文复制、协调和故障处理成本。</p>
+<h3 id="常见组织方式">常见组织方式</h3>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>模式</th>
+<th>结构</th>
+<th>适用情况</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主管-工作者</td>
+<td>Manager 分配任务并汇总</td>
+<td>任务可拆成若干相对独立子任务</td>
+<td>Manager 成为瓶颈，子任务边界不清</td>
+</tr>
+<tr>
+<td>顺序流水线</td>
+<td>A 的输出进入 B，再进入 C</td>
+<td>研究→分析→校验等明确阶段</td>
+<td>错误沿链路传播，延迟累积</td>
+</tr>
+<tr>
+<td>并行专家</td>
+<td>多个 Agent 独立产出后聚合</td>
+<td>多视角调查、候选生成</td>
+<td>成本高、答案冲突、重复工作</td>
+</tr>
+<tr>
+<td>评审-修订</td>
+<td>一个生成，另一个检查</td>
+<td>有清晰验收标准的内容任务</td>
+<td>评审者可能与生成者共享盲点</td>
+</tr>
+<tr>
+<td>共享黑板/状态</td>
+<td>多个角色读写共享任务状态</td>
+<td>长任务和复杂状态协作</td>
+<td>并发冲突、状态污染和权限边界复杂</td>
+</tr>
+</tbody></table>
+<h3 id="是否拆成多-agent-的判断">是否拆成多 Agent 的判断</h3>
+<p>优先问三个问题：</p>
+<ol class="markdown-ordered-list">
+<li>子任务能否被清楚定义，并拥有独立的输入和验收标准？</li>
+<li>并行或角色隔离是否能带来可测量的质量收益？</li>
+<li>收益是否大于额外 token、工具调用、协调延迟和治理成本？</li>
+</ol>
+<p>如果只是把同一个任务拆成多个角色重复“思考”，却没有独立证据、独立工具或清晰验收条件，系统可能只会更贵、更慢而不是更可靠。</p>
+<h2 id="6-ragagentmcpmulti-agent-的关系">6. RAG、Agent、MCP、Multi-Agent 的关系</h2>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>组件</th>
+<th>主要解决的问题</th>
+<th>自身不负责什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RAG</td>
+<td>让回答引用外部知识和数据</td>
+<td>不负责授权、事务和答案绝对正确</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>根据结果选择多步操作</td>
+<td>不自动拥有权限，也不保证规划正确</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>标准化 AI 应用与工具/资源的连接方式</td>
+<td>不替代业务 API 的身份、授权和事务治理</td>
+</tr>
+<tr>
+<td>Multi-Agent</td>
+<td>任务分工、多角色或并行协作</td>
+<td>不保证比单 Agent 更好</td>
+</tr>
+</tbody></table>
+<p>它们可以组合：Agent 通过 MCP 调工具，用 RAG 检索企业知识；多 Agent 可以分别负责检索、分析与校验。但组件越多，越需要控制好接口、状态、权限、错误和评测。</p>
+<h2 id="7-企业级落地建议">7. 企业级落地建议</h2>
+<ol class="markdown-ordered-list">
+<li><strong>先做可评测的最小闭环</strong>：选择高频任务，定义正确答案和失败边界。</li>
+<li><strong>数据先治理，再接入模型</strong>：文件权限、来源、版本、删除和审计要有明确处理方式。</li>
+<li><strong>优先确定性组件</strong>：数据库查询、计算、权限检查和事务应交给可测试的程序，而非让模型自由发挥。</li>
+<li><strong>限制模型自由度</strong>：结构化输出、工具白名单、步数预算、超时和人工确认。</li>
+<li><strong>建设可观测性</strong>：记录检索证据、提示词版本、模型版本、工具调用、成本、延迟和人工反馈。</li>
+<li><strong>持续回归测试</strong>：模型、Prompt、Embedding、Chunk、Reranker、工具 Schema 任一变化都可能影响结果。</li>
+<li><strong>进行安全设计</strong>：防止提示词注入、越权检索、工具滥用、敏感信息泄漏和不可信输出执行。</li>
+</ol>
+<h2 id="8-上线前检查清单">8. 上线前检查清单</h2>
+<ul class="markdown-list">
+<li><input disabled="" type="checkbox"> 数据源和文件解析覆盖率可量化。</li>
+<li><input disabled="" type="checkbox"> RAG 的检索召回、重排、引用支持度和权限隔离有测试集。</li>
+<li><input disabled="" type="checkbox"> Agent 工具都有参数校验、授权、超时、幂等和审计。</li>
+<li><input disabled="" type="checkbox"> 高风险副作用操作有确认或审批。</li>
+<li><input disabled="" type="checkbox"> MCP Server 的能力列表、权限和版本经过审核。</li>
+<li><input disabled="" type="checkbox"> 多 Agent 的任务边界、共享状态和失败恢复明确。</li>
+<li><input disabled="" type="checkbox"> 有完整链路追踪、成本统计、质量回归和故障降级策略。</li>
+</ul>
+<h2 id="参考资料">参考资料</h2>
+<ol class="markdown-ordered-list">
+<li>Lewis et al., <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>。</li>
+<li><a href="https://modelcontextprotocol.io/">Model Context Protocol 官方文档</a> 与 <a href="https://github.com/modelcontextprotocol/modelcontextprotocol">官方规范仓库</a>。</li>
+<li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP 2026-07-28 规范发布说明</a>。</li>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>。</li>
+</ol>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  

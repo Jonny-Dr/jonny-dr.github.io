@@ -301,11 +301,11 @@
         
       </div>
       <div class="post-body">
-        <h1>Spring Boot 常用注解手册</h1>
+        <h1 id="spring-boot-常用注解手册">Spring Boot 常用注解手册</h1>
 <p>本文档基于提供的文章内容，提炼了其中涉及的40个Spring Boot常用注解的核心定义、主要用途、关键属性及用法示例。</p>
 <hr class="markdown-hr">
-<h2>一、Spring Web MVC 注解</h2>
-<h3>1. @RequestMapping</h3>
+<h2 id="一spring-web-mvc-注解">一、Spring Web MVC 注解</h2>
+<h3 id="1-requestmapping">1. @RequestMapping</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 将Web请求（URL）映射到控制器类或处理方法上。是Spring MVC和WebFlux的核心注解。</p>
 </li>
@@ -331,7 +331,7 @@ public class DemoController {
 </code></pre>
 </li>
 </ul>
-<h3>2. @GetMapping, @PostMapping, @PutMapping, @DeleteMapping, @PatchMapping</h3>
+<h3 id="2-getmapping-postmapping-putmapping-deletemapping-patchmapping">2. @GetMapping, @PostMapping, @PutMapping, @DeleteMapping, @PatchMapping</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 分别是 <code>@RequestMapping(method = RequestMethod.GET/POST/PUT/DELETE/PATCH)</code>的组合注解（快捷方式），用于处理特定类型的HTTP请求。</p>
 </li>
@@ -354,7 +354,7 @@ public class UserController {
 </code></pre>
 </li>
 </ul>
-<h3>3. @RequestBody</h3>
+<h3 id="3-requestbody">3. @RequestBody</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 将HTTP请求体（JSON/XML等）中的参数绑定到一个方法参数对象上，通常用于接收POST/PUT请求的JSON数据。</p>
 </li>
@@ -368,7 +368,7 @@ public User createUser(@Valid @RequestBody User user) {
 </code></pre>
 </li>
 </ul>
-<h3>4. @PathVariable</h3>
+<h3 id="4-pathvariable">4. @PathVariable</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 将URI模板变量（<code>{id}</code>）的值绑定到方法参数上。</p>
 </li>
@@ -385,7 +385,7 @@ public Role getRole(@PathVariable(&quot;id&quot;) Long userId,
 </code></pre>
 </li>
 </ul>
-<h3>5. @RequestParam</h3>
+<h3 id="5-requestparam">5. @RequestParam</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 将HTTP请求参数（<code>?key=value</code>）绑定到方法参数上。</p>
 </li>
@@ -403,20 +403,20 @@ public List&lt;User&gt; search(@RequestParam(&quot;keyword&quot;) String keyword
 </code></pre>
 </li>
 </ul>
-<h3>6. @ResponseBody</h3>
+<h3 id="6-responsebody">6. @ResponseBody</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 将方法返回值直接写入HTTP响应体，通常用于返回JSON/XML数据。</li>
 <li><strong>注意</strong>： 在<code>@RestController</code>标注的类中，所有方法默认添加了此注解。</li>
 </ul>
-<h3>7. @RestController</h3>
+<h3 id="7-restcontroller">7. @RestController</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 是<code>@Controller</code>和<code>@ResponseBody</code>的组合注解。标注的类本身是控制器，且其中所有方法返回值均直接写入响应体。</li>
 </ul>
-<h3>8. @Controller</h3>
+<h3 id="8-controller">8. @Controller</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 标记一个类为Spring MVC控制器，配合视图解析器返回视图名称。需与<code>@ResponseBody</code>配合返回数据。</li>
 </ul>
-<h3>9. @ControllerAdvice</h3>
+<h3 id="9-controlleradvice">9. @ControllerAdvice</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 标注一个类，用于全局控制器增强。常与<code>@ExceptionHandler</code>、<code>@InitBinder</code>、<code>@ModelAttribute</code>搭配使用，进行全局异常处理、数据绑定、模型属性设置。</p>
 </li>
@@ -432,11 +432,11 @@ public class GlobalExceptionHandler {
 </code></pre>
 </li>
 </ul>
-<h3>10. @ExceptionHandler</h3>
+<h3 id="10-exceptionhandler">10. @ExceptionHandler</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 在控制器或<code>@ControllerAdvice</code>类中，标注处理特定异常的方法。</li>
 </ul>
-<h3>11. @ResponseStatus</h3>
+<h3 id="11-responsestatus">11. @ResponseStatus</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 标注在方法或异常类上，定义HTTP响应的状态码。</p>
 </li>
@@ -446,7 +446,7 @@ public class UserNotFoundException extends RuntimeException { ... }
 </code></pre>
 </li>
 </ul>
-<h3>12. @ModelAttribute</h3>
+<h3 id="12-modelattribute">12. @ModelAttribute</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>：</p>
 <ol class="markdown-ordered-list">
@@ -467,12 +467,12 @@ public String addMsg() {
 </code></pre>
 </li>
 </ul>
-<h3>13. @CrossOrigin</h3>
+<h3 id="13-crossorigin">13. @CrossOrigin</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 在类或方法上启用跨源资源共享（CORS），允许跨域请求。</li>
 <li><strong>属性</strong>： 可微调<code>origins</code>（允许的源）、<code>methods</code>（允许的方法）等。</li>
 </ul>
-<h3>14. @InitBinder</h3>
+<h3 id="14-initbinder">14. @InitBinder</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 标注方法，用于初始化<code>WebDataBinder</code>，进行请求参数的预处理，如自定义日期格式、字符串过滤。</p>
 </li>
@@ -486,27 +486,27 @@ public void initBinder(WebDataBinder binder) {
 </li>
 </ul>
 <hr class="markdown-hr">
-<h2>二、Spring Bean 注解</h2>
-<h3>15. @ComponentScan</h3>
+<h2 id="二spring-bean-注解">二、Spring Bean 注解</h2>
+<h3 id="15-componentscan">15. @ComponentScan</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 在配置类上使用，指定Spring要扫描的基包路径，以发现被<code>@Component</code>及其衍生注解标记的Bean。</li>
 <li><strong>属性</strong>： <code>basePackages</code>/ <code>value</code>。</li>
 </ul>
-<h3>16. @Component</h3>
+<h3 id="16-component">16. @Component</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 通用的原型注解，标记一个类为Spring容器管理的Bean（组件）。无明确的业务分层语义。</li>
 </ul>
-<h3>17. @Service</h3>
+<h3 id="17-service">17. @Service</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： <code>@Component</code>的特化，用于标记业务逻辑层（Service层）的类。</li>
 </ul>
-<h3>18. @Repository</h3>
+<h3 id="18-repository">18. @Repository</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： <code>@Component</code>的特化，用于标记数据访问层（DAO层）的类。其额外优势是能将平台特定的持久化异常转换为Spring统一的<code>DataAccessException</code>。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>三、Spring Dependency Inject 与 Bean Scopes 注解</h2>
-<h3>19. @Autowired</h3>
+<h2 id="三spring-dependency-inject-与-bean-scopes-注解">三、Spring Dependency Inject 与 Bean Scopes 注解</h2>
+<h3 id="19-autowired">19. @Autowired</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： Spring的依赖注入注解，可自动装配Bean。可用于构造器、Setter方法、字段。</p>
 </li>
@@ -533,7 +533,7 @@ private UserService userService;
 </ul>
 </li>
 </ul>
-<h3>20. @Qualifier</h3>
+<h3 id="20-qualifier">20. @Qualifier</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 当有多个同类型Bean时，与<code>@Autowired</code>配合使用，通过指定Bean的名称（<code>@Service(“name”)</code>）来消除歧义，明确注入哪一个。</p>
 </li>
@@ -553,11 +553,11 @@ public class MyComponent {
 </code></pre>
 </li>
 </ul>
-<h3>21. @Primary</h3>
+<h3 id="21-primary">21. @Primary</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 当存在多个同类型Bean时，被<code>@Primary</code>标注的Bean将被优先注入（作为默认选择）。</li>
 </ul>
-<h3>22. @Bean</h3>
+<h3 id="22-bean">22. @Bean</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 在Java配置类（<code>@Configuration</code>）的方法上使用，声明该方法将返回一个由Spring IoC容器管理的Bean。</p>
 </li>
@@ -578,7 +578,7 @@ public class AppConfig {
 </code></pre>
 </li>
 </ul>
-<h3>23. @Scope</h3>
+<h3 id="23-scope">23. @Scope</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 定义Bean的作用域。</p>
 </li>
@@ -597,7 +597,7 @@ public class ShoppingCart { ... }
 </code></pre>
 </li>
 </ul>
-<h3>24. @DependsOn</h3>
+<h3 id="24-dependson">24. @DependsOn</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 强制Spring在初始化当前Bean之前，先初始化指定的其他Bean。</p>
 </li>
@@ -608,17 +608,17 @@ public MyService myService() { ... }
 </code></pre>
 </li>
 </ul>
-<h3>25. @PostConstruct (JSR-250)</h3>
+<h3 id="25-postconstruct-jsr-250">25. @PostConstruct (JSR-250)</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 标注在Bean的初始化方法上，在依赖注入完成后、Bean投入使用前，由Spring调用。</li>
 </ul>
-<h3>26. @PreDestroy (JSR-250)</h3>
+<h3 id="26-predestroy-jsr-250">26. @PreDestroy (JSR-250)</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 标注在Bean的销毁方法上，在Bean被容器销毁之前调用。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>四、Spring Boot 核心与条件注解</h2>
-<h3>27. @SpringBootApplication</h3>
+<h2 id="四spring-boot-核心与条件注解">四、Spring Boot 核心与条件注解</h2>
+<h3 id="27-springbootapplication">27. @SpringBootApplication</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： Spring Boot应用的主入口注解，是<code>@Configuration</code>、<code>@EnableAutoConfiguration</code>和<code>@ComponentScan</code>三个注解的组合。</p>
 </li>
@@ -632,31 +632,31 @@ public class MyApplication {
 </code></pre>
 </li>
 </ul>
-<h3>28. @EnableAutoConfiguration</h3>
+<h3 id="28-enableautoconfiguration">28. @EnableAutoConfiguration</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 启用Spring Boot的自动配置机制。Spring Boot会根据类路径下的jar包依赖，自动配置Spring应用。</li>
 </ul>
-<h3>29. @Configuration</h3>
+<h3 id="29-configuration">29. @Configuration</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 标记一个类为配置类，其内部可定义多个<code>@Bean</code>方法，替代XML配置。</li>
 </ul>
-<h3>30. @ConditionalOnClass</h3>
+<h3 id="30-conditionalonclass">30. @ConditionalOnClass</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 类路径下存在指定的类时，才生效配置。</li>
 </ul>
-<h3>31. @ConditionalOnMissingClass</h3>
+<h3 id="31-conditionalonmissingclass">31. @ConditionalOnMissingClass</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 类路径下不存在指定的类时，才生效配置。</li>
 </ul>
-<h3>32. @ConditionalOnBean</h3>
+<h3 id="32-conditionalonbean">32. @ConditionalOnBean</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 当容器中存在指定的Bean时，才生效配置。</li>
 </ul>
-<h3>33. @ConditionalOnMissingBean</h3>
+<h3 id="33-conditionalonmissingbean">33. @ConditionalOnMissingBean</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 当容器中不存在指定的Bean时，才生效配置。常用于定义默认Bean。</li>
 </ul>
-<h3>34. @ConditionalOnProperty</h3>
+<h3 id="34-conditionalonproperty">34. @ConditionalOnProperty</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 当指定的配置属性满足条件时，才生效配置。</p>
 </li>
@@ -667,19 +667,19 @@ public MyFeature myFeature() { ... }
 </code></pre>
 </li>
 </ul>
-<h3>35. @ConditionalOnResource</h3>
+<h3 id="35-conditionalonresource">35. @ConditionalOnResource</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 当类路径下存在指定的资源文件时，才生效配置。</li>
 </ul>
-<h3>36. @ConditionalOnWebApplication</h3>
+<h3 id="36-conditionalonwebapplication">36. @ConditionalOnWebApplication</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 当应用是Web应用时，才生效配置。</li>
 </ul>
-<h3>37. @ConditionalOnNotWebApplication</h3>
+<h3 id="37-conditionalonnotwebapplication">37. @ConditionalOnNotWebApplication</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 当应用不是Web应用时，才生效配置。</li>
 </ul>
-<h3>38. @ConditionalOnExpression</h3>
+<h3 id="38-conditionalonexpression">38. @ConditionalOnExpression</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 基于SpEL表达式的结果（<code>true</code>/<code>false</code>）来决定是否生效配置。</p>
 </li>
@@ -690,11 +690,11 @@ public ClusterService clusterService() { ... }
 </code></pre>
 </li>
 </ul>
-<h3>39. @Conditional</h3>
+<h3 id="39-conditional">39. @Conditional</h3>
 <ul class="markdown-list">
 <li><strong>用途</strong>： 最通用的条件注解，需要实现<code>Condition</code>接口，实现自定义的复杂条件判断逻辑。</li>
 </ul>
-<h3>40. @Value</h3>
+<h3 id="40-value">40. @Value</h3>
 <ul class="markdown-list">
 <li><p><strong>用途</strong>： 用于注入外部配置（如<code>application.properties</code>）的值到Bean的字段、构造器或方法参数。</p>
 </li>

@@ -301,11 +301,11 @@
         
       </div>
       <div class="post-body">
-        <h1>AI 智能体工具调用</h1>
-<h2>背景（需求定义）</h2>
+        <h1 id="ai-智能体工具调用">AI 智能体工具调用</h1>
+<h2 id="背景需求定义">背景（需求定义）</h2>
 <p>使用智能客服进行业务操作，本次示例为担保预约功能。</p>
 <p><img src="../../../../md/assets/image-20260519161001980.png" alt="image-20260519161001980"></p>
-<h2>一、定义智能体（bean）</h2>
+<h2 id="一定义智能体bean">一、定义智能体（bean）</h2>
 <pre><code class="language-java">  /**
      * 配置 ChatClient Bean（用于客服）
      * 注意：OpenAiChatModel 的 Bean（这里命名为 DsModel）需要在其他地方定义，
@@ -327,7 +327,7 @@
                 .build();
     }
 </code></pre>
-<h2>二、定义角色提示词</h2>
+<h2 id="二定义角色提示词">二、定义角色提示词</h2>
 <pre><code class="language-java">package com.lemon.aiModel.constants;
 
 public class SystemConstant {
@@ -367,8 +367,8 @@ public class SystemConstant {
              &quot;&quot;&quot;;
 }
 </code></pre>
-<h2>三、定义工具</h2>
-<h3>1、创建工具类</h3>
+<h2 id="三定义工具">三、定义工具</h2>
+<h3 id="1创建工具类">1、创建工具类</h3>
 <p>需要交给Spring管理</p>
 <p>功能包括：</p>
 <ol class="markdown-ordered-list">
@@ -443,7 +443,7 @@ public class CommonTools {
 
 }
 </code></pre>
-<h3>2、工具DTO查询类</h3>
+<h3 id="2工具dto查询类">2、工具DTO查询类</h3>
 <pre><code class="language-java">package com.lemon.aiModel.entity.tools;
 
 import lombok.Data;
@@ -468,13 +468,13 @@ public class ProductQuery {
     private String type;
 }
 </code></pre>
-<h2>四、调用流程</h2>
+<h2 id="四调用流程">四、调用流程</h2>
 <p><img src="../../../../md/assets/image-20260519163041644.png" alt="image-20260519163041644"></p>
-<h2>五、Spring AI 工具调用机制详解</h2>
-<h3>核心设计理念</h3>
+<h2 id="五spring-ai-工具调用机制详解">五、Spring AI 工具调用机制详解</h2>
+<h3 id="核心设计理念">核心设计理念</h3>
 <p>Spring AI 的工具调用机制遵循 <strong>&quot;智能体（Agent）+ 工具（Tools）&quot;</strong> 的范式，让大语言模型能够按需调用后端业务能力，实现真正的<strong>工具增强型智能体</strong>。这种设计将 LLM 的自然语言理解能力与业务系统的执行能力解耦，通过标准化接口实现协同工作。</p>
-<h3>关键组件与注解</h3>
-<h4>1. 工具定义（@Tool 注解）</h4>
+<h3 id="关键组件与注解">关键组件与注解</h3>
+<h4 id="1-工具定义tool-注解">1. 工具定义（@Tool 注解）</h4>
 <p>工具类必须是 Spring Bean，通过 <code>@Tool</code> 注解标记可被 LLM 调用的方法：</p>
 <pre><code class="language-java">@Component
 public class CommonTools {
@@ -522,7 +522,7 @@ public class CommonTools {
     }
 }
 </code></pre>
-<h4>2. 参数定义（@ToolParam 注解）</h4>
+<h4 id="2-参数定义toolparam-注解">2. 参数定义（@ToolParam 注解）</h4>
 <p>使用 <code>@ToolParam</code> 注解定义工具参数，支持复杂对象：</p>
 <pre><code class="language-java">@Data
 public class ProductQuery {
@@ -539,7 +539,7 @@ public class ProductQuery {
     private String type;
 }
 </code></pre>
-<h4>3. ChatClient 配置</h4>
+<h4 id="3-chatclient-配置">3. ChatClient 配置</h4>
 <p>在 Bean 配置中注入工具，建立智能体与工具的连接：</p>
 <pre><code class="language-java">@Bean
 @Qualifier(&quot;serviceChatClient&quot;)
@@ -556,14 +556,14 @@ public ChatClient serviceChatClient(
         .build();
 }
 </code></pre>
-<h3>工作机制流程</h3>
-<h4>阶段一：启动时注册（初始化阶段）</h4>
+<h3 id="工作机制流程">工作机制流程</h3>
+<h4 id="阶段一启动时注册初始化阶段">阶段一：启动时注册（初始化阶段）</h4>
 <ol class="markdown-ordered-list">
 <li><strong>Bean 扫描</strong>：Spring 容器初始化时扫描所有 <code>@Component</code> 类</li>
 <li><strong>方法解析</strong>：发现 <code>@Tool</code> 注解的方法，提取元数据（名称、描述、参数类型）</li>
 <li><strong>工具注册</strong>：将工具信息注册到 <code>ChatClient</code> 的 <code>toolCallbacks</code> 集合</li>
 </ol>
-<h4>阶段二：运行时决策（交互逻辑）</h4>
+<h4 id="阶段二运行时决策交互逻辑">阶段二：运行时决策（交互逻辑）</h4>
 <p>用户交互时，系统通过决策器判断是否需要工具调用：</p>
 <pre><code class="language-java">// 决策器内部逻辑
 public boolean isToolExecutionRequired(PromptOptions options, ChatResponse response) {
@@ -582,7 +582,7 @@ if (isToolExecutionRequired(prompt.getOptions(), response)) {
     return response;
 }
 </code></pre>
-<h4>阶段三：工具执行（策略执行）</h4>
+<h4 id="阶段三工具执行策略执行">阶段三：工具执行（策略执行）</h4>
 <p>构建工具调用上下文，执行具体工具，并决定返回策略：</p>
 <pre><code class="language-java">public ToolExecutionResult executeToolCalls(Prompt prompt, ChatResponse response) {
     // 1. 提取工具调用请求
@@ -609,8 +609,8 @@ if (isToolExecutionRequired(prompt.getOptions(), response)) {
         .build();
 }
 </code></pre>
-<h3>两种返回策略</h3>
-<h4>策略一：直接返回（Direct Return）</h4>
+<h3 id="两种返回策略">两种返回策略</h3>
+<h4 id="策略一直接返回direct-return">策略一：直接返回（Direct Return）</h4>
 <p>适用于简单查询、数据获取场景，响应快，减少 LLM 调用次数：</p>
 <pre><code class="language-java">// 当 toolExecutionResult.returnDirect() == true 时
 if (toolExecutionResult.returnDirect()) {
@@ -628,7 +628,7 @@ if (toolExecutionResult.returnDirect()) {
 <li>获取产品基本信息</li>
 <li>简单的数据检索</li>
 </ul>
-<h4>策略二：二次推理（Recursive Reasoning）</h4>
+<h4 id="策略二二次推理recursive-reasoning">策略二：二次推理（Recursive Reasoning）</h4>
 <p>适用于复杂分析、决策支持场景，充分利用 LLM 推理能力：</p>
 <pre><code class="language-java">// 当 toolExecutionResult.returnDirect() == false 时
 if (!toolExecutionResult.returnDirect()) {
@@ -654,8 +654,8 @@ if (!toolExecutionResult.returnDirect()) {
 <li>多步骤决策分析</li>
 <li>需要自然语言解释的复杂操作</li>
 </ul>
-<h3>高级特性</h3>
-<h4>1. 工具链（Tool Chaining）</h4>
+<h3 id="高级特性">高级特性</h3>
+<h4 id="1-工具链tool-chaining">1. 工具链（Tool Chaining）</h4>
 <p>支持在单个工具方法内部调用其他工具，实现复杂业务流程：</p>
 <pre><code class="language-java">@Tool(description = &quot;完整担保流程服务&quot;)
 public String completeGuaranteeService(CompleteGuaranteeRequest request) {
@@ -683,7 +683,7 @@ public String completeGuaranteeService(CompleteGuaranteeRequest request) {
         reservationId, products.get(0).getName(), nearestBranch.getName());
 }
 </code></pre>
-<h4>2. 条件工具调用</h4>
+<h4 id="2-条件工具调用">2. 条件工具调用</h4>
 <p>基于配置或环境动态启用/禁用工具：</p>
 <pre><code class="language-java">@ConditionalOnProperty(name = &quot;ai.tools.reservation.enabled&quot;, havingValue = &quot;true&quot;)
 @Component
@@ -695,7 +695,7 @@ public class ReservationTools {
     }
 }
 </code></pre>
-<h4>3. 安全增强工具</h4>
+<h4 id="3-安全增强工具">3. 安全增强工具</h4>
 <p>集成 Spring Security 进行权限控制：</p>
 <pre><code class="language-java">@Tool(description = &quot;管理员专属操作&quot;)
 @PreAuthorize(&quot;hasRole(&#39;ADMIN&#39;)&quot;)
@@ -705,8 +705,8 @@ public AdminResult adminOperation(AdminRequest request) {
     return adminService.process(request);
 }
 </code></pre>
-<h3>最佳实践建议</h3>
-<h4>1. 工具设计原则</h4>
+<h3 id="最佳实践建议">最佳实践建议</h3>
+<h4 id="1-工具设计原则">1. 工具设计原则</h4>
 <pre><code class="language-java">// ✅ 推荐：单一职责，清晰描述
 @Tool(description = &quot;根据企业阶段和类型查询担保产品&quot;)
 public List&lt;Product&gt; queryProductsByCriteria(ProductQuery query) {
@@ -719,7 +719,7 @@ public Object handleEverything(Request request) {
     // 混杂了查询、计算、保存等多种职责
 }
 </code></pre>
-<h4>2. 错误处理策略</h4>
+<h4 id="2-错误处理策略">2. 错误处理策略</h4>
 <pre><code class="language-java">@Tool(description = &quot;可靠的业务工具&quot;)
 public Result reliableTool(Input input) {
     try {
@@ -735,7 +735,7 @@ public Result reliableTool(Input input) {
     }
 }
 </code></pre>
-<h4>3. 性能优化</h4>
+<h4 id="3-性能优化">3. 性能优化</h4>
 <pre><code class="language-java">@Component
 @Cacheable(cacheNames = &quot;branchCache&quot;)
 public class CachedTools {
@@ -756,15 +756,15 @@ public class CachedTools {
     }
 }
 </code></pre>
-<h3>调试与监控</h3>
-<h4>1. 启用调试日志</h4>
+<h3 id="调试与监控">调试与监控</h3>
+<h4 id="1-启用调试日志">1. 启用调试日志</h4>
 <pre><code class="language-yaml"># application.yml
 logging:
   level:
     org.springframework.ai: DEBUG
     com.lemon.aiModel.tools: DEBUG
 </code></pre>
-<h4>2. 工具调用追踪</h4>
+<h4 id="2-工具调用追踪">2. 工具调用追踪</h4>
 <pre><code class="language-java">@Aspect
 @Component
 @Slf4j
@@ -790,7 +790,7 @@ public class ToolCallMonitor {
     }
 }
 </code></pre>
-<h3>常见问题与解决方案</h3>
+<h3 id="常见问题与解决方案">常见问题与解决方案</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -815,7 +815,7 @@ public class ToolCallMonitor {
 <td>1. 添加缓存机制<br>2. 优化工具实现<br>3. 考虑异步执行</td>
 </tr>
 </tbody></table>
-<h3>与主流 AI 服务集成</h3>
+<h3 id="与主流-ai-服务集成">与主流 AI 服务集成</h3>
 <p>Spring AI 的工具调用机制兼容多种后端模型：</p>
 <pre><code class="language-java">// OpenAI Function Calling
 @Bean
@@ -841,7 +841,7 @@ public ChatClient localChatClient() {
         .build();
 }
 </code></pre>
-<h3>源码跟踪要点</h3>
+<h3 id="源码跟踪要点">源码跟踪要点</h3>
 <p>基于上述机制，回顾原始实现中的关键源码路径：</p>
 <ol class="markdown-ordered-list">
 <li><strong>Bean 初始化阶段</strong>：<code>ChatClient.builder(model).defaultTools(courseTools)</code> 触发工具扫描</li>
@@ -850,8 +850,8 @@ public ChatClient localChatClient() {
 <li><strong>工具执行策略</strong>：<code>ToolCallingManager.executeToolCalls()</code> 执行工具并处理返回策略</li>
 </ol>
 <p>这种设计确保了工具调用的灵活性、安全性和可维护性，为构建企业级 AI 应用提供了坚实基础。</p>
-<h2>六、总结</h2>
-<h3>方案价值与核心优势</h3>
+<h2 id="六总结">六、总结</h2>
+<h3 id="方案价值与核心优势">方案价值与核心优势</h3>
 <p>本AI智能体工具调用方案展示了如何将大语言模型能力与具体业务系统深度融合，实现了从技术演示到生产应用的实质性跨越。方案具备以下核心优势：</p>
 <ol class="markdown-ordered-list">
 <li><strong>业务与技术深度融合</strong>：将专业的融资担保业务流程与AI技术完美结合，既保持了业务合规性，又提升了服务效率。</li>
@@ -859,36 +859,36 @@ public ChatClient localChatClient() {
 <li><strong>生产级可靠性</strong>：集成了工具调用、对话记忆、错误处理、安全防护等企业级功能，确保系统稳定运行。</li>
 <li><strong>灵活扩展能力</strong>：基于Spring AI的工具调用机制，支持业务功能的渐进式开发和扩展。</li>
 </ol>
-<h3>关键技术成果</h3>
+<h3 id="关键技术成果">关键技术成果</h3>
 <ol class="markdown-ordered-list">
 <li><strong>智能客服系统构建</strong>：成功实现&quot;小鼎&quot;智能客服，具备专业的融资担保咨询和预约服务能力。</li>
 <li><strong>工具调用最佳实践</strong>：展示了<code>@Tool</code>、<code>@ToolParam</code>注解的正确使用方式，以及工具类设计的规范。</li>
 <li><strong>业务流程自动化</strong>：将复杂的担保业务流程（咨询→信息收集→产品推荐→预约生成）实现全自动化处理。</li>
 <li><strong>安全防护体系</strong>：建立了多层安全防护机制，包括prompt注入防护、敏感信息控制、权限验证等。</li>
 </ol>
-<h3>实施建议与后续规划</h3>
-<h4>1. 分阶段实施建议</h4>
+<h3 id="实施建议与后续规划">实施建议与后续规划</h3>
+<h4 id="1-分阶段实施建议">1. 分阶段实施建议</h4>
 <ul class="markdown-list">
 <li><strong>第一阶段</strong>：基础工具调用实现（已完成）</li>
 <li><strong>第二阶段</strong>：工具性能优化与缓存机制</li>
 <li><strong>第三阶段</strong>：工具链编排与复杂业务流程支持</li>
 <li><strong>第四阶段</strong>：多模型支持与智能体协作</li>
 </ul>
-<h4>2. 监控与运维体系</h4>
+<h4 id="2-监控与运维体系">2. 监控与运维体系</h4>
 <ul class="markdown-list">
 <li>建立工具调用性能监控</li>
 <li>实施错误追踪与告警机制</li>
 <li>定期进行工具效果评估与优化</li>
 <li>建立知识库更新与维护流程</li>
 </ul>
-<h4>3. 扩展方向</h4>
+<h4 id="3-扩展方向">3. 扩展方向</h4>
 <ul class="markdown-list">
 <li><strong>横向扩展</strong>：将模式复制到其他业务领域（保险、咨询、法律等）</li>
 <li><strong>纵向深化</strong>：增加更多专业工具，提升服务深度</li>
 <li><strong>技术升级</strong>：集成最新AI模型能力，提升智能水平</li>
 <li><strong>生态建设</strong>：构建工具市场，支持第三方工具集成</li>
 </ul>
-<h3>行业影响与借鉴意义</h3>
+<h3 id="行业影响与借鉴意义">行业影响与借鉴意义</h3>
 <p>本方案为金融科技领域的AI应用提供了宝贵经验：</p>
 <ol class="markdown-ordered-list">
 <li><strong>合规性示范</strong>：展示了如何在严格监管环境下安全使用AI技术。</li>
@@ -896,7 +896,7 @@ public ChatClient localChatClient() {
 <li><strong>客户体验创新</strong>：通过7×24小时智能服务，重新定义了客户服务标准。</li>
 <li><strong>技术选型参考</strong>：为类似项目提供了Spring AI框架的实际应用案例。</li>
 </ol>
-<h3>最终结论</h3>
+<h3 id="最终结论">最终结论</h3>
 <p>本AI智能体工具调用方案不仅成功解决了具体的业务需求，更重要的是构建了一套完整、可复用、可扩展的技术体系。它体现了&quot;业务驱动技术，技术赋能业务&quot;的理念，为传统行业数字化转型提供了切实可行的实施路径。</p>
 <p>通过将大语言模型的自然语言理解能力与专业业务系统的执行能力有机结合，本方案实现了1+1&gt;2的效果，为企业级AI应用的发展探索出了一条务实而创新的道路。</p>
 <hr class="markdown-hr">

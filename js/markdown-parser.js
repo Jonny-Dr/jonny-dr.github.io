@@ -156,8 +156,40 @@ class MarkdownParser {
         return result;
     }
 
+    // 生成与目录锚点一致的标题 id（形如 1-先建立正确的模型认知）。
+    // 规则与 GitHub 相同：英文标点和中英文标点整体去掉，空白转成连字符。
+    static slugifyHeading(text) {
+        return text
+            .replace(/<[^>]+>/g, '')
+            .replace(/&[a-z#0-9]+;/gi, ' ')
+            .trim()
+            .toLowerCase()
+            .replace(/[!"#$%&'()*+,.\/:;<=>?@\[\\\]^`{|}~]/g, '')
+            .replace(/[\u2000-\u206F\u3000-\u303F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65]/g, '')
+            .replace(/\s+/g, '-');
+    }
+
+    // 为正文标题补充 id，让文章内的目录锚点可以跳转。
+    static addHeadingIds(html) {
+        const used = new Map();
+        return html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (match, level, inner) => {
+            const slug = this.slugifyHeading(inner);
+            if (!slug) return match;
+            const count = used.get(slug) || 0;
+            used.set(slug, count + 1);
+            const id = count ? `${slug}-${count}` : slug;
+            return `<h${level} id="${id}">${inner}</h${level}>`;
+        });
+    }
+
     static markdownToHtml(markdown, basePath = '', markdownPath = '', htmlPath = '') {
         let html = marked.parse(markdown);
+
+        // 站内 Markdown 互相链接时指向生成的 HTML 页面；输出保持 md/ 的子目录结构，
+        // 因此相对链接只需把扩展名换成 .html。
+        html = html.replace(/href="((?!#|https?:|mailto:|tel:|\/\/|\/)[^"]*?)\.md((?:\?[^"#]*)?(?:#[^"]*)?)"/g,
+            (match, target, suffix) => `href="${target}.html${suffix}"`);
+        html = this.addHeadingIds(html);
 
         if (markdownPath && htmlPath) {
             const mdDir = path.dirname(markdownPath);

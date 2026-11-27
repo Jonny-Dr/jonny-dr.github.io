@@ -301,14 +301,14 @@
         
       </div>
       <div class="post-body">
-        <h1>多轮对话记忆设计</h1>
+        <h1 id="多轮对话记忆设计">多轮对话记忆设计</h1>
 <blockquote class="markdown-blockquote">
 <p>核心主题：<strong>如何在有限 Token 和有限上下文窗口内，让大模型稳定地理解多轮对话、持续推进任务，并正确处理目标变化、约束变化和长期偏好。</strong></p>
 <p>本文在原有内容基础上，对章节结构、概念关系、工程流程和落地方法进行了重新整理与补强。核心观点保持不变。</p>
 <p>原文章引用地址：<a href="https://my.feishu.cn/docx/MiIpdF2XBoaQdox9OOhcob6anOe">https://my.feishu.cn/docx/MiIpdF2XBoaQdox9OOhcob6anOe</a></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>1. 为什么需要多轮对话 Memory</h2>
+<h2 id="1-为什么需要多轮对话-memory">1. 为什么需要多轮对话 Memory</h2>
 <p>做大模型多轮对话时，最容易遇到的工程问题之一就是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>对话越来越长，模型越来越“不稳定”。</strong></p>
@@ -337,7 +337,7 @@
 </code></pre>
 <p>这就是整套设计的核心。</p>
 <hr class="markdown-hr">
-<h2>2. 对话历史不等于 Memory</h2>
+<h2 id="2-对话历史不等于-memory">2. 对话历史不等于 Memory</h2>
 <p>可以先建立一个非常重要的认知：</p>
 <pre><code class="language-text">Conversation History
         ↓
@@ -375,7 +375,7 @@
 <p><strong>Memory 不是简单的“存储”，而是一套面向未来推理的信息治理机制。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>3. 先看模型边界：长上下文为什么不能解决一切</h1>
+<h1 id="3-先看模型边界长上下文为什么不能解决一切">3. 先看模型边界：长上下文为什么不能解决一切</h1>
 <p>现在很多模型都支持长上下文，几万 Token、几十万 Token 甚至更长。</p>
 <p>于是很容易产生一种想法：</p>
 <pre><code class="language-text">既然上下文窗口足够大，
@@ -401,7 +401,7 @@
 约束变化、方案废弃和状态推进。
 </code></pre>
 <hr class="markdown-hr">
-<h2>3.1 大海捞针和多轮记忆不是一回事</h2>
+<h2 id="31-大海捞针和多轮记忆不是一回事">3.1 大海捞针和多轮记忆不是一回事</h2>
 <p>“大海捞针”类能力主要考察：</p>
 <blockquote class="markdown-blockquote">
 <p>模型能不能在很长的上下文中找到一条明确存在的信息。</p>
@@ -428,7 +428,7 @@
   ]
 }
 </code></pre>
-<h3>字段含义</h3>
+<h3 id="字段含义">字段含义</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -453,7 +453,7 @@
 <p><strong>长上下文模型可以减少压缩频率，但不能替代上下文治理和 Memory。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>4. 多轮对话记忆到底要解决什么问题</h1>
+<h1 id="4-多轮对话记忆到底要解决什么问题">4. 多轮对话记忆到底要解决什么问题</h1>
 <p>从工程角度，可以把问题拆成 6 类。</p>
 <table class="markdown-table">
 <thead>
@@ -507,7 +507,7 @@
 </code></pre>
 <p>不同 Memory 负责不同生命周期、不同重要程度的信息。</p>
 <hr class="markdown-hr">
-<h1>5. 常见上下文处理方案</h1>
+<h1 id="5-常见上下文处理方案">5. 常见上下文处理方案</h1>
 <p>多轮对话处理不存在“一种方法打天下”。</p>
 <p>从简单到复杂，可以分成以下方案：</p>
 <table class="markdown-table">
@@ -604,18 +604,18 @@
 </code></pre>
 <p>而不是只使用其中一种。</p>
 <hr class="markdown-hr">
-<h1>6. 全量历史：最简单的 Baseline</h1>
+<h1 id="6-全量历史最简单的-baseline">6. 全量历史：最简单的 Baseline</h1>
 <p>最简单的方法：</p>
 <pre><code class="language-text">system prompt + all previous messages + current user input
 </code></pre>
-<h2>6.1 优点</h2>
+<h2 id="61-优点">6.1 优点</h2>
 <ul class="markdown-list">
 <li>实现简单</li>
 <li>原始信息保留完整</li>
 <li>不需要设计 Memory Schema</li>
 <li>便于问题排查和历史追溯</li>
 </ul>
-<h2>6.2 缺点</h2>
+<h2 id="62-缺点">6.2 缺点</h2>
 <ul class="markdown-list">
 <li>对话越长，Token 成本越高</li>
 <li>请求延迟不断增加</li>
@@ -624,7 +624,7 @@
 <li>旧目标与新目标混在一起</li>
 <li>模型需要自己判断哪些信息仍然有效</li>
 </ul>
-<h2>6.3 适用场景</h2>
+<h2 id="63-适用场景">6.3 适用场景</h2>
 <p>适合：</p>
 <ul class="markdown-list">
 <li>非常短的对话</li>
@@ -644,7 +644,7 @@
 <p><strong>最朴素的 Baseline：适合先跑起来，不适合作为长期方案。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>7. 滑动窗口：解决“最近语境”</h1>
+<h1 id="7-滑动窗口解决最近语境">7. 滑动窗口：解决“最近语境”</h1>
 <p>滑动窗口是最容易落地的上下文处理方法。</p>
 <p>核心思想：</p>
 <pre><code class="language-text">只保留最近 N 轮消息
@@ -658,7 +658,7 @@
 <p>或者：</p>
 <pre><code class="language-text">最近 3000 Token
 </code></pre>
-<h2>7.1 滑动窗口最擅长什么</h2>
+<h2 id="71-滑动窗口最擅长什么">7.1 滑动窗口最擅长什么</h2>
 <p>它最擅长保持局部语境，例如：</p>
 <pre><code class="language-text">用户：这个方案不太好。
 
@@ -675,7 +675,7 @@
 <li>当前话题连续性明显的场景</li>
 <li>最近信息明显比早期信息重要的场景</li>
 </ul>
-<h2>7.2 它解决不了什么</h2>
+<h2 id="72-它解决不了什么">7.2 它解决不了什么</h2>
 <p>假设用户很早之前说：</p>
 <pre><code class="language-text">不要自动提交订单。
 </code></pre>
@@ -688,7 +688,7 @@
 <pre><code class="language-text">滑动窗口 = 解决长期记忆
 </code></pre>
 <hr class="markdown-hr">
-<h1>8. 固定 Token 截断：底层安全阀</h1>
+<h1 id="8-固定-token-截断底层安全阀">8. 固定 Token 截断：底层安全阀</h1>
 <p>固定 Token 截断比单纯按轮数更加可控。</p>
 <p>基本逻辑：</p>
 <pre><code class="language-text">if history_tokens &gt; token_budget:
@@ -735,7 +735,7 @@
 再对普通历史做 Token 截断
 </code></pre>
 <hr class="markdown-hr">
-<h1>9. Summary Memory：保存历史背景</h1>
+<h1 id="9-summary-memory保存历史背景">9. Summary Memory：保存历史背景</h1>
 <p>Summary 是最常见的上下文压缩方法。</p>
 <p>典型结构：</p>
 <pre><code class="language-text">system instruction
@@ -748,7 +748,7 @@
 <p>用更少 Token 保留旧对话的语义背景。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>9.1 不要做“流水账摘要”</h2>
+<h2 id="91-不要做流水账摘要">9.1 不要做“流水账摘要”</h2>
 <p>例如：</p>
 <pre><code class="language-text">用户先问 A，
 然后问 B，
@@ -763,7 +763,7 @@
 <pre><code class="language-text">现在应该依据什么继续
 </code></pre>
 <hr class="markdown-hr">
-<h2>9.2 更推荐“状态摘要”</h2>
+<h2 id="92-更推荐状态摘要">9.2 更推荐“状态摘要”</h2>
 <p>例如：</p>
 <pre><code class="language-text">当前任务：协助用户完成一次售后问题处理。
 
@@ -777,7 +777,7 @@
 </code></pre>
 <p>这样的 Summary 对后续模型更有价值。</p>
 <hr class="markdown-hr">
-<h2>9.3 Summary 适合什么</h2>
+<h2 id="93-summary-适合什么">9.3 Summary 适合什么</h2>
 <p>适合：</p>
 <ul class="markdown-list">
 <li>长对话背景保留</li>
@@ -799,10 +799,10 @@
 <p><strong>有损压缩。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>10. 递归摘要与分段压缩</h1>
+<h1 id="10-递归摘要与分段压缩">10. 递归摘要与分段压缩</h1>
 <p>当对话极长时，一次摘要可能仍然不够。</p>
 <p>可以采用两类方法。</p>
-<h2>10.1 分段摘要</h2>
+<h2 id="101-分段摘要">10.1 分段摘要</h2>
 <pre><code class="language-text">长历史
   ↓
 拆成多个片段
@@ -814,7 +814,7 @@
 合成全局摘要
 </code></pre>
 <p>适合超长历史。</p>
-<h2>10.2 递归摘要</h2>
+<h2 id="102-递归摘要">10.2 递归摘要</h2>
 <pre><code class="language-text">旧 Summary + 新增 Messages
             ↓
        新 Summary
@@ -835,7 +835,7 @@ summary_2 + 新消息
 summary_3
 </code></pre>
 <hr class="markdown-hr">
-<h2>10.3 递归摘要最大的风险：摘要漂移</h2>
+<h2 id="103-递归摘要最大的风险摘要漂移">10.3 递归摘要最大的风险：摘要漂移</h2>
 <p>例如原始约束：</p>
 <pre><code class="language-text">不要自动提交退款申请。
 </code></pre>
@@ -870,7 +870,7 @@ summary_3
 }
 </code></pre>
 <hr class="markdown-hr">
-<h1>11. Task State：让模型知道“现在做到哪一步”</h1>
+<h1 id="11-task-state让模型知道现在做到哪一步">11. Task State：让模型知道“现在做到哪一步”</h1>
 <p>Task State 是比 Summary 更强的一种 Memory。</p>
 <p>它不是把历史压缩成一段自然语言，而是：</p>
 <blockquote class="markdown-blockquote">
@@ -901,7 +901,7 @@ summary_3
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>11.1 Task State 可以拆成什么</h2>
+<h2 id="111-task-state-可以拆成什么">11.1 Task State 可以拆成什么</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -947,7 +947,7 @@ summary_3
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>11.2 Summary 和 Task State 的区别</h2>
+<h2 id="112-summary-和-task-state-的区别">11.2 Summary 和 Task State 的区别</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -992,7 +992,7 @@ summary_3
 task state = 当前任务面板
 </code></pre>
 <hr class="markdown-hr">
-<h1>12. Decision / Fact Memory：保存不能丢的信息</h1>
+<h1 id="12-decision-fact-memory保存不能丢的信息">12. Decision / Fact Memory：保存不能丢的信息</h1>
 <p>有些信息不能只靠 Summary。</p>
 <p>这类信息包括：</p>
 <ul class="markdown-list">
@@ -1017,7 +1017,7 @@ task state = 当前任务面板
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>12.1 Decisions 和 Constraints 的区别</h2>
+<h2 id="121-decisions-和-constraints-的区别">12.1 Decisions 和 Constraints 的区别</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1046,7 +1046,7 @@ Decision：
 </code></pre>
 <p>两者都属于高优先级 Memory。</p>
 <hr class="markdown-hr">
-<h1>13. 目标变化：Memory 不能只 Append</h1>
+<h1 id="13-目标变化memory-不能只-append">13. 目标变化：Memory 不能只 Append</h1>
 <p>多轮对话中，最容易出问题的地方之一就是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>用户会改变想法。</strong></p>
@@ -1086,7 +1086,7 @@ Decision：
 生成新状态
 </code></pre>
 <hr class="markdown-hr">
-<h2>13.1 常见更新关系</h2>
+<h2 id="131-常见更新关系">13.1 常见更新关系</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1133,7 +1133,7 @@ Decision：
 <p><strong>决策覆盖，而不是决策并列。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>14. User Profile：跨任务长期记忆</h1>
+<h1 id="14-user-profile跨任务长期记忆">14. User Profile：跨任务长期记忆</h1>
 <p>User Profile 用来保存：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>跨任务、跨会话仍然相对稳定的信息。</strong></p>
@@ -1147,7 +1147,7 @@ Decision：
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>14.1 常见字段</h2>
+<h2 id="141-常见字段">14.1 常见字段</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1178,7 +1178,7 @@ Decision：
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>14.2 最大风险：临时要求长期化</h2>
+<h2 id="142-最大风险临时要求长期化">14.2 最大风险：临时要求长期化</h2>
 <p>例如：</p>
 <pre><code class="language-text">用户：这次回答简洁一点。
 </code></pre>
@@ -1205,7 +1205,7 @@ User Profile
     → user profile
 </code></pre>
 <hr class="markdown-hr">
-<h1>15. Memory 分层：真实系统通常怎么组合</h1>
+<h1 id="15-memory-分层真实系统通常怎么组合">15. Memory 分层：真实系统通常怎么组合</h1>
 <p>真实系统很少只使用一种 Memory。</p>
 <p>一个比较清晰的分层结构：</p>
 <pre><code class="language-json">{
@@ -1222,7 +1222,7 @@ User Profile
 <p><strong>不同信息应该有不同的生命周期、优先级和更新方式。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>15.1 各层职责</h2>
+<h2 id="151-各层职责">15.1 各层职责</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1291,7 +1291,7 @@ User Profile
 解决“这个用户长期有什么偏好”
 </code></pre>
 <hr class="markdown-hr">
-<h1>16. Prompt 组装：不是把所有 Memory 平铺进去</h1>
+<h1 id="16-prompt-组装不是把所有-memory-平铺进去">16. Prompt 组装：不是把所有 Memory 平铺进去</h1>
 <p>有了 Memory 之后，还要考虑：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>到底以什么顺序送给模型？</strong></p>
@@ -1321,7 +1321,7 @@ Current User Input
 当前用户输入
 </code></pre>
 <hr class="markdown-hr">
-<h2>16.1 为什么要分优先级</h2>
+<h2 id="161-为什么要分优先级">16.1 为什么要分优先级</h2>
 <p>假设：</p>
 <pre><code class="language-text">长期偏好：回答简洁
 当前指令：这次详细展开
@@ -1367,7 +1367,7 @@ task state：
 <p>这里强调的是<strong>信息冲突时的决策优先级</strong>，不是简单地认为越靠前的内容在 Prompt 中一定越强。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>17. 如何设计 Memory 更新机制</h1>
+<h1 id="17-如何设计-memory-更新机制">17. 如何设计 Memory 更新机制</h1>
 <p>Memory 系统最核心的动作不是“读”，而是：</p>
 <pre><code class="language-text">Extract
 → Merge
@@ -1375,7 +1375,7 @@ task state：
 → Retrieve
 </code></pre>
 <p>可以拆成一个标准流程。</p>
-<h2>17.1 Extract：从当前对话提取变化</h2>
+<h2 id="171-extract从当前对话提取变化">17.1 Extract：从当前对话提取变化</h2>
 <p>输入：</p>
 <pre><code class="language-text">历史 Memory
 +
@@ -1392,7 +1392,7 @@ task state：
 进展变化
 </code></pre>
 <hr class="markdown-hr">
-<h2>17.2 Merge：合并新旧状态</h2>
+<h2 id="172-merge合并新旧状态">17.2 Merge：合并新旧状态</h2>
 <p>例如旧状态：</p>
 <pre><code class="language-json">{
   &quot;current_goal&quot;: &quot;生成旅行计划&quot;
@@ -1410,7 +1410,7 @@ task state：
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>17.3 Store：按类型分别保存</h2>
+<h2 id="173-store按类型分别保存">17.3 Store：按类型分别保存</h2>
 <p>不要把所有内容都拼成一个大字符串。</p>
 <p>更合理的方式是逻辑分层：</p>
 <pre><code class="language-text">conversation
@@ -1426,7 +1426,7 @@ task state：
 <p><strong>逻辑上一定要分层。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>17.4 Retrieve：只取当前需要的 Memory</h2>
+<h2 id="174-retrieve只取当前需要的-memory">17.4 Retrieve：只取当前需要的 Memory</h2>
 <p>不要把所有 Memory 都无脑传给模型。</p>
 <p>例如：</p>
 <pre><code class="language-text">当前是简单聊天
@@ -1448,7 +1448,7 @@ task state：
 <pre><code class="language-text">怎么取
 </code></pre>
 <hr class="markdown-hr">
-<h1>18. 如何设计压缩 Prompt</h1>
+<h1 id="18-如何设计压缩-prompt">18. 如何设计压缩 Prompt</h1>
 <p>压缩 Prompt 的目标不应该是：</p>
 <pre><code class="language-text">请把历史总结一下。
 </code></pre>
@@ -1491,7 +1491,7 @@ task state：
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>18.1 字段职责</h2>
+<h2 id="181-字段职责">18.1 字段职责</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1552,7 +1552,7 @@ task state：
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h1>19. 如何防止 Summary 漂移</h1>
+<h1 id="19-如何防止-summary-漂移">19. 如何防止 Summary 漂移</h1>
 <p>Summary 漂移指：</p>
 <blockquote class="markdown-blockquote">
 <p>多次压缩后，重要信息逐渐丢失、变形或弱化。</p>
@@ -1570,7 +1570,7 @@ summary_n
 </code></pre>
 <p>每次都是有损压缩。</p>
 <hr class="markdown-hr">
-<h2>19.1 核心方案：拆分“可压缩”和“不可漂移”</h2>
+<h2 id="191-核心方案拆分可压缩和不可漂移">19.1 核心方案：拆分“可压缩”和“不可漂移”</h2>
 <p>例如：</p>
 <pre><code class="language-json">{
   &quot;summary&quot;: &quot;&quot;,
@@ -1616,7 +1616,7 @@ decisions 不允许漂移
 state 必须可更新、可检查
 </code></pre>
 <hr class="markdown-hr">
-<h2>19.2 给关键 Memory 保留来源</h2>
+<h2 id="192-给关键-memory-保留来源">19.2 给关键 Memory 保留来源</h2>
 <p>更稳妥的工程做法是：</p>
 <pre><code class="language-json">{
   &quot;constraint&quot;: &quot;不能自动提交退款申请&quot;,
@@ -1632,7 +1632,7 @@ state 必须可更新、可检查
 <pre><code class="language-text">Memory + 来源 + 状态 + 更新时间
 </code></pre>
 <hr class="markdown-hr">
-<h1>20. 哪些信息应该被遗忘</h1>
+<h1 id="20-哪些信息应该被遗忘">20. 哪些信息应该被遗忘</h1>
 <p>好的上下文系统不只是会记：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>还必须会忘。</strong></p>
@@ -1668,7 +1668,7 @@ deprecated_goals
 生成完整旅行计划
 </code></pre>
 <hr class="markdown-hr">
-<h1>21. 一个更完整的 Memory 生命周期</h1>
+<h1 id="21-一个更完整的-memory-生命周期">21. 一个更完整的 Memory 生命周期</h1>
 <p>如果从整个系统生命周期来看，可以把 Memory 理解为：</p>
 <pre><code class="language-text">Raw Message
      ↓
@@ -1699,7 +1699,7 @@ Validate
 Retrieve
 </code></pre>
 <hr class="markdown-hr">
-<h2>21.1 Validate：不要完全信任 Memory 提取结果</h2>
+<h2 id="211-validate不要完全信任-memory-提取结果">21.1 Validate：不要完全信任 Memory 提取结果</h2>
 <p>Memory 本质上可能来自模型生成，因此应该允许校验。</p>
 <p>例如：</p>
 <pre><code class="language-text">旧约束：
@@ -1724,7 +1724,7 @@ Retrieve
 </blockquote>
 <p>结构化只是让它更容易检查、更新和控制。</p>
 <hr class="markdown-hr">
-<h1>22. 整体工程架构</h1>
+<h1 id="22-整体工程架构">22. 整体工程架构</h1>
 <p>一个完整的上下文处理系统，可以设计为：</p>
 <pre><code class="language-text">                 ┌──────────────────┐
                  │   Raw Messages   │
@@ -1759,7 +1759,7 @@ Retrieve
                     └───────────┘
 </code></pre>
 <hr class="markdown-hr">
-<h2>22.1 各模块职责</h2>
+<h2 id="221-各模块职责">22.1 各模块职责</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1801,7 +1801,7 @@ Retrieve
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h1>23. Context Policy：不要每次都使用相同策略</h1>
+<h1 id="23-context-policy不要每次都使用相同策略">23. Context Policy：不要每次都使用相同策略</h1>
 <p>真正的工程系统最好不要简单写死：</p>
 <pre><code class="language-text">永远最近 10 轮
 </code></pre>
@@ -1832,7 +1832,7 @@ Retrieve
 <p><strong>本次请求到底应该把哪些 Memory 送给模型。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>24. 不同场景应该选什么方案</h1>
+<h1 id="24-不同场景应该选什么方案">24. 不同场景应该选什么方案</h1>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1914,7 +1914,7 @@ Retrieve
 → 越需要 User Profile
 </code></pre>
 <hr class="markdown-hr">
-<h1>25. 不同模型能力下的策略调整</h1>
+<h1 id="25-不同模型能力下的策略调整">25. 不同模型能力下的策略调整</h1>
 <p>上下文策略也与模型能力有关。</p>
 <table class="markdown-table">
 <thead>
@@ -1956,7 +1956,7 @@ Retrieve
 → 越不能只靠 Recent Messages
 </code></pre>
 <hr class="markdown-hr">
-<h1>26. Token Budget：Context 不是越多越好</h1>
+<h1 id="26-token-budgetcontext-不是越多越好">26. Token Budget：Context 不是越多越好</h1>
 <p>工程上还应该考虑一个问题：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>本次请求到底给 Context 分配多少 Token？</strong></p>
@@ -2005,7 +2005,7 @@ Recent 中较旧的部分
 不要首先牺牲高优先级 Memory
 </code></pre>
 <hr class="markdown-hr">
-<h1>27. Memory 与原始消息应该分离</h1>
+<h1 id="27-memory-与原始消息应该分离">27. Memory 与原始消息应该分离</h1>
 <p>一个成熟系统不要因为 Memory 已经提取出来了，就删除原始消息。</p>
 <p>推荐：</p>
 <pre><code class="language-text">Raw Messages
@@ -2025,7 +2025,7 @@ Memory Store
 加工后的 Memory
 </code></pre>
 <p>两套信息各自承担不同职责。</p>
-<h3>Raw Messages</h3>
+<h3 id="raw-messages">Raw Messages</h3>
 <p>负责：</p>
 <ul class="markdown-list">
 <li>追溯</li>
@@ -2035,7 +2035,7 @@ Memory Store
 <li>重新摘要</li>
 <li>重新构建状态</li>
 </ul>
-<h3>Memory</h3>
+<h3 id="memory">Memory</h3>
 <p>负责：</p>
 <ul class="markdown-list">
 <li>快速推理</li>
@@ -2053,7 +2053,7 @@ Memory Store
 Memory = 面向推理的派生状态
 </code></pre>
 <hr class="markdown-hr">
-<h1>28. 记忆冲突处理</h1>
+<h1 id="28-记忆冲突处理">28. 记忆冲突处理</h1>
 <p>多轮系统中经常会出现：</p>
 <pre><code class="language-text">旧信息 A
 +
@@ -2101,9 +2101,9 @@ Memory = 面向推理的派生状态
 <p><strong>让模型看到“当前有效状态”，而不是一堆未经治理的历史记录。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h1>29. 一个完整的多轮对话例子</h1>
+<h1 id="29-一个完整的多轮对话例子">29. 一个完整的多轮对话例子</h1>
 <p>假设用户在进行一个复杂售后任务。</p>
-<h2>第 1 轮</h2>
+<h2 id="第-1-轮">第 1 轮</h2>
 <pre><code class="language-text">用户：
 帮我看看订单能不能退款。
 </code></pre>
@@ -2115,7 +2115,7 @@ Memory = 面向推理的派生状态
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>第 2 轮</h2>
+<h2 id="第-2-轮">第 2 轮</h2>
 <pre><code class="language-text">用户：
 订单号是 A10086。
 </code></pre>
@@ -2130,7 +2130,7 @@ Memory = 面向推理的派生状态
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>第 3 轮</h2>
+<h2 id="第-3-轮">第 3 轮</h2>
 <pre><code class="language-text">用户：
 如果可以退款，你直接帮我退，不用再问我。
 </code></pre>
@@ -2146,7 +2146,7 @@ Memory = 面向推理的派生状态
 <p><strong>Memory 是上下文管理机制，不应该取代业务权限和安全规则。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>第 4 轮</h2>
+<h2 id="第-4-轮">第 4 轮</h2>
 <pre><code class="language-text">用户：
 等等，先别退，我想先看看退款规则。
 </code></pre>
@@ -2163,40 +2163,40 @@ Memory = 面向推理的派生状态
 </code></pre>
 <p>下一轮模型就不会再次直接执行原来的目标。</p>
 <hr class="markdown-hr">
-<h1>30. Memory 设计中的几个核心原则</h1>
+<h1 id="30-memory-设计中的几个核心原则">30. Memory 设计中的几个核心原则</h1>
 <p>可以把前面的内容压缩成以下原则。</p>
-<h2>30.1 History 和 Memory 分离</h2>
+<h2 id="301-history-和-memory-分离">30.1 History 和 Memory 分离</h2>
 <pre><code class="language-text">History = 原始事实
 Memory = 推理状态
 </code></pre>
-<h2>30.2 Summary 和 State 分离</h2>
+<h2 id="302-summary-和-state-分离">30.2 Summary 和 State 分离</h2>
 <pre><code class="language-text">Summary = 背景
 State = 当前状态
 </code></pre>
-<h2>30.3 Background 和 Constraint 分离</h2>
+<h2 id="303-background-和-constraint-分离">30.3 Background 和 Constraint 分离</h2>
 <pre><code class="language-text">Summary 可以损失
 Constraint 不能漂移
 </code></pre>
-<h2>30.4 Current 和 Deprecated 分离</h2>
+<h2 id="304-current-和-deprecated-分离">30.4 Current 和 Deprecated 分离</h2>
 <pre><code class="language-text">当前有效状态
 +
 已经废弃的历史状态
 </code></pre>
-<h2>30.5 Current Task 和 Long-term Profile 分离</h2>
+<h2 id="305-current-task-和-long-term-profile-分离">30.5 Current Task 和 Long-term Profile 分离</h2>
 <pre><code class="language-text">Task State = 当前任务
 User Profile = 长期用户
 </code></pre>
-<h2>30.6 Append 不等于 Memory Update</h2>
+<h2 id="306-append-不等于-memory-update">30.6 Append 不等于 Memory Update</h2>
 <p>真正的更新应该是：</p>
 <pre><code class="language-text">merge
 </code></pre>
 <p>而不是：</p>
 <pre><code class="language-text">append
 </code></pre>
-<h2>30.7 Retrieval 和 Storage 同样重要</h2>
+<h2 id="307-retrieval-和-storage-同样重要">30.7 Retrieval 和 Storage 同样重要</h2>
 <p>存得再完整，如果取错信息，模型一样会答错。</p>
 <hr class="markdown-hr">
-<h1>31. 如何评估上下文处理效果</h1>
+<h1 id="31-如何评估上下文处理效果">31. 如何评估上下文处理效果</h1>
 <p>上下文处理不能只看：</p>
 <pre><code class="language-text">压缩了多少 Token
 </code></pre>
@@ -2250,7 +2250,7 @@ User Profile = 长期用户
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>31.1 建议设计的测试问题</h2>
+<h2 id="311-建议设计的测试问题">31.1 建议设计的测试问题</h2>
 <p>每一次 Memory 方案升级后，可以反复测试：</p>
 <pre><code class="language-text">1. 当前目标是否清楚？
 2. 关键约束是否还在？
@@ -2267,7 +2267,7 @@ User Profile = 长期用户
 <pre><code class="language-text">真正设计 Memory
 </code></pre>
 <hr class="markdown-hr">
-<h1>32. 推荐的整体落地方案</h1>
+<h1 id="32-推荐的整体落地方案">32. 推荐的整体落地方案</h1>
 <p>如果从“工程上既稳定又不过度复杂”的角度出发，可以采用下面这套组合：</p>
 <pre><code class="language-text">                    用户输入
                        ↓
@@ -2297,7 +2297,7 @@ User Profile = 长期用户
 <pre><code class="language-text">User Profile
 </code></pre>
 <hr class="markdown-hr">
-<h2>32.1 推荐的默认 Context</h2>
+<h2 id="321-推荐的默认-context">32.1 推荐的默认 Context</h2>
 <p>对于一个普通的复杂多轮任务，可以优先使用：</p>
 <pre><code class="language-text">system instruction
 +
@@ -2334,7 +2334,7 @@ current input
 </code></pre>
 <p>同时又避免把所有原始消息全部塞入模型。</p>
 <hr class="markdown-hr">
-<h1>33. 最终总结</h1>
+<h1 id="33-最终总结">33. 最终总结</h1>
 <p>多轮对话中的上下文处理，不是一个单一技术点，而是一套信息治理策略。</p>
 <pre><code class="language-text">全量历史
 → 最简单，但成本高、稳定性差

@@ -301,9 +301,9 @@
         
       </div>
       <div class="post-body">
-        <h1>Java后端核心技术实战方案手册</h1>
-<h2>一、JVM 线上OOM故障排查与内存调优</h2>
-<h3>1.1 线上OOM标准排查顺序</h3>
+        <h1 id="java后端核心技术实战方案手册">Java后端核心技术实战方案手册</h1>
+<h2 id="一jvm-线上oom故障排查与内存调优">一、JVM 线上OOM故障排查与内存调优</h2>
+<h3 id="11-线上oom标准排查顺序">1.1 线上OOM标准排查顺序</h3>
 <p>针对「线上OOM先看日志还是先dump」的问题，按照**「止血保服务 → 定位根因 → 修复验证」**的优先级，标准排查流程如下：</p>
 <ol class="markdown-ordered-list">
 <li><p><strong>应急止血（第一优先级）</strong></p>
@@ -336,7 +336,7 @@
 </ul>
 </li>
 </ol>
-<h3>1.2 老年代占用率飙升核心监控指标</h3>
+<h3 id="12-老年代占用率飙升核心监控指标">1.2 老年代占用率飙升核心监控指标</h3>
 <p>当老年代占用率飙高时，按优先级重点盯以下指标：</p>
 <ol class="markdown-ordered-list">
 <li><strong>Full GC 频率与耗时</strong>：最核心指标。正常服务Full GC频率应在数小时一次以上，若几分钟一次、单次耗时超过1秒，说明内存已出现瓶颈；</li>
@@ -344,7 +344,7 @@
 <li><strong>对象晋升速率与年龄</strong>：观察Young GC后有多少对象进入老年代，是否存在「对象年龄未达阈值就提前晋升」（比如Survivor区太小）；</li>
 <li><strong>元空间使用率</strong>：排除类加载过多导致的非堆内存溢出。</li>
 </ol>
-<h3>1.3 常用排查命令</h3>
+<h3 id="13-常用排查命令">1.3 常用排查命令</h3>
 <pre><code class="language-bash"># 查看JVM内存概览
 jstat -gc &lt;pid&gt; 1000 10  # 每秒打印一次GC统计，共10次
 jmap -heap &lt;pid&gt;          # 查看堆内存详细配置与使用情况
@@ -356,8 +356,8 @@ jmap -dump:format=b,file=heap_$(date +%Y%m%d%H%M).hprof &lt;pid&gt;
 jstack &lt;pid&gt; &gt; thread_dump.txt
 </code></pre>
 <hr class="markdown-hr">
-<h2>二、并发编程：线程池核心运行逻辑</h2>
-<h3>2.1 任务提交完整执行链路</h3>
+<h2 id="二并发编程线程池核心运行逻辑">二、并发编程：线程池核心运行逻辑</h2>
+<h3 id="21-任务提交完整执行链路">2.1 任务提交完整执行链路</h3>
 <p>针对「核心线程满了放哪？队列满了怎么办？最大线程满了谁干活？」的问题，任务提交后执行流程按顺序如下：</p>
 <ol class="markdown-ordered-list">
 <li><p><strong>步骤1：核心线程处理</strong><br>提交任务时，若当前运行线程数 &lt; 核心线程数（<code>corePoolSize</code>），直接创建新的核心线程执行任务。</p>
@@ -369,7 +369,7 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 <li><p><strong>步骤4：执行拒绝策略</strong><br>若当前线程数已达最大线程数，队列也全满，触发拒绝策略（<code>RejectedExecutionHandler</code>），默认抛出异常。</p>
 </li>
 </ol>
-<h3>2.2 七大参数对应链路作用</h3>
+<h3 id="22-七大参数对应链路作用">2.2 七大参数对应链路作用</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -414,15 +414,15 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 <td>步骤4：超出承载能力时的兜底</td>
 </tr>
 </tbody></table>
-<h3>2.3 常见场景调优</h3>
+<h3 id="23-常见场景调优">2.3 常见场景调优</h3>
 <ul class="markdown-list">
 <li><strong>CPU密集型任务</strong>：核心线程数 = CPU核心数，队列不宜过长，避免堆积；</li>
 <li><strong>IO密集型任务</strong>：核心线程数可设为CPU核心数*2，最大线程数可更大，利用IO等待时间；</li>
 <li><strong>队列选择</strong>：执行短任务用有界队列防OOM，执行长任务可考虑直接扩容（SynchronousQueue）。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>三、MySQL慢SQL调优三招实战</h2>
-<h3>3.1 第一招：explain 优先看 type 与 rows</h3>
+<h2 id="三mysql慢sql调优三招实战">三、MySQL慢SQL调优三招实战</h2>
+<h3 id="31-第一招explain-优先看-type-与-rows">3.1 第一招：explain 优先看 type 与 rows</h3>
 <p>执行<code>explain &lt;SQL语句&gt;</code>后，优先关注两个核心字段，快速判断SQL性能基线：</p>
 <ol class="markdown-ordered-list">
 <li><p><strong>type列：访问类型</strong><br>性能从优到劣排序：<code>system &gt; const &gt; eq_ref &gt; ref &gt; range &gt; index &gt; ALL</code></p>
@@ -437,7 +437,7 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 </ul>
 </li>
 </ol>
-<h3>3.2 第二招：Extra 出现 Using filesort 优化方案</h3>
+<h3 id="32-第二招extra-出现-using-filesort-优化方案">3.2 第二招：Extra 出现 Using filesort 优化方案</h3>
 <p><code>Using filesort</code>表示MySQL无法利用索引完成排序，需要在内存/磁盘中进行文件排序，性能损耗大。</p>
 <p><strong>优化方法：</strong></p>
 <ol class="markdown-ordered-list">
@@ -449,7 +449,7 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 <blockquote class="markdown-blockquote">
 <p>示例：SQL为<code>select id,name from user where age = 20 order by create_time</code>，建立联合索引<code>idx_age_create_time(age, create_time)</code>，即可消除Using filesort。</p>
 </blockquote>
-<h3>3.3 第三招：优化器选错索引的强制修正</h3>
+<h3 id="33-第三招优化器选错索引的强制修正">3.3 第三招：优化器选错索引的强制修正</h3>
 <p>当MySQL优化器因统计信息不准、数据分布不均等原因选错索引时，使用<strong>强制索引</strong>命令手动指定索引。</p>
 <ol class="markdown-ordered-list">
 <li><strong>强制走指定索引</strong></li>
@@ -471,28 +471,28 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 </li>
 </ol>
 <hr class="markdown-hr">
-<h2>四、Redis 缓存防护与分布式锁方案</h2>
-<h3>4.1 缓存穿透、击穿、雪崩三层防护</h3>
+<h2 id="四redis-缓存防护与分布式锁方案">四、Redis 缓存防护与分布式锁方案</h2>
+<h3 id="41-缓存穿透击穿雪崩三层防护">4.1 缓存穿透、击穿、雪崩三层防护</h3>
 <p>按照「事前预防、事中处理、事后兜底」三层架构，三类问题的防护方案如下：</p>
-<h4>缓存穿透（查询不存在的数据，直接打到数据库）</h4>
+<h4 id="缓存穿透查询不存在的数据直接打到数据库">缓存穿透（查询不存在的数据，直接打到数据库）</h4>
 <ul class="markdown-list">
 <li><strong>事前</strong>：接口层做参数校验，过滤非法值；引入<strong>布隆过滤器</strong>，将所有存在的key预先存入，不存在的key直接拦截。</li>
 <li><strong>事中</strong>：对数据库查不到的数据，在缓存中存入空值（<code>null</code>）并设置短过期时间（如30秒），避免重复打库。</li>
 <li><strong>事后</strong>：接口增加限流机制，异常IP加入黑名单。</li>
 </ul>
-<h4>缓存击穿（热点key过期，瞬间流量打穿数据库）</h4>
+<h4 id="缓存击穿热点key过期瞬间流量打穿数据库">缓存击穿（热点key过期，瞬间流量打穿数据库）</h4>
 <ul class="markdown-list">
 <li><strong>事前</strong>：热点数据设置<strong>逻辑过期</strong>（不设置物理过期时间，后台异步更新），或永不过期；提前预热热点数据。</li>
 <li><strong>事中</strong>：使用互斥锁（分布式锁），只让一个请求去数据库查数据并更新缓存，其余请求等待重试。</li>
 <li><strong>事后</strong>：监控热点key，动态延长过期时间。</li>
 </ul>
-<h4>缓存雪崩（大量key同时过期 / Redis宕机，数据库压力暴增）</h4>
+<h4 id="缓存雪崩大量key同时过期-redis宕机数据库压力暴增">缓存雪崩（大量key同时过期 / Redis宕机，数据库压力暴增）</h4>
 <ul class="markdown-list">
 <li><strong>事前</strong>：缓存过期时间增加随机偏移量，避免集体过期；部署Redis哨兵/集群，保证高可用。</li>
 <li><strong>事中</strong>：服务端做限流与降级，非核心业务暂时关闭缓存、返回默认值；核心业务走熔断机制。</li>
 <li><strong>事后</strong>：开启RDB+AOF持久化，Redis重启后快速恢复缓存数据。</li>
 </ul>
-<h3>4.2 Redisson分布式锁与WatchDog机制</h3>
+<h3 id="42-redisson分布式锁与watchdog机制">4.2 Redisson分布式锁与WatchDog机制</h3>
 <p>原生<code>setnx</code>实现分布式锁存在<strong>无法自动续期、死锁、不可重入</strong>等问题，生产环境标准方案是Redisson分布式锁，核心是WatchDog（看门狗）自动续期机制。</p>
 <ol class="markdown-ordered-list">
 <li><p><strong>核心原理</strong></p>
@@ -511,9 +511,9 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 </li>
 </ol>
 <hr class="markdown-hr">
-<h2>五、Spring Boot Bean生命周期核心链路</h2>
+<h2 id="五spring-boot-bean生命周期核心链路">五、Spring Boot Bean生命周期核心链路</h2>
 <p>Spring Boot启动流程无需全量背诵，核心抓住「Controller如何变成一个Bean」的主线：<strong>扫描 → 实例化 → 依赖注入 → 初始化 → 放入容器</strong>。</p>
-<h3>5.1 完整执行链路</h3>
+<h3 id="51-完整执行链路">5.1 完整执行链路</h3>
 <ol class="markdown-ordered-list">
 <li><p><strong>组件扫描（Scan）</strong><br>启动类<code>@SpringBootApplication</code>注解包含<code>@ComponentScan</code>，启动时扫描指定包路径下所有带<code>@Component</code>及其衍生注解（<code>@Controller</code>、<code>@Service</code>、<code>@Repository</code>等）的类，将其解析为<code>BeanDefinition</code>（Bean的定义信息，包含类名、作用域、依赖关系等）。</p>
 </li>
@@ -537,11 +537,11 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 </li>
 </ol>
 <hr class="markdown-hr">
-<h2>六、消息队列核心问题解决方案</h2>
+<h2 id="六消息队列核心问题解决方案">六、消息队列核心问题解决方案</h2>
 <p>任选RocketMQ或RabbitMQ深入，核心只抓两个问题：<strong>消息丢失怎么办、消息积压了怎么扩</strong>。</p>
-<h3>6.1 消息丢失的三端保障方案</h3>
+<h3 id="61-消息丢失的三端保障方案">6.1 消息丢失的三端保障方案</h3>
 <p>从生产端、Broker存储端、消费端三个环节全程保障，避免消息丢失。</p>
-<h4>生产端</h4>
+<h4 id="生产端">生产端</h4>
 <ul class="markdown-list">
 <li><strong>发送确认机制</strong>：<ul class="markdown-list">
 <li>RocketMQ：使用同步发送方式，等待Broker返回ACK确认；重要消息使用事务消息，保证本地事务与消息发送的一致性。</li>
@@ -550,7 +550,7 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 </li>
 <li><strong>失败重试</strong>：发送失败后自动重试，重试次数与间隔可配置，多次失败后告警并落库人工处理。</li>
 </ul>
-<h4>Broker存储端</h4>
+<h4 id="broker存储端">Broker存储端</h4>
 <ul class="markdown-list">
 <li><strong>持久化配置</strong>：<ul class="markdown-list">
 <li>RocketMQ：配置同步刷盘（<code>FlushDiskType=SYNC_FLUSH</code>），确保消息写入磁盘后再返回ACK；</li>
@@ -559,12 +559,12 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 </li>
 <li><strong>集群高可用</strong>：部署主从集群/多副本，单节点故障不丢消息。</li>
 </ul>
-<h4>消费端</h4>
+<h4 id="消费端">消费端</h4>
 <ul class="markdown-list">
 <li><strong>手动ACK机制</strong>：关闭自动确认，业务逻辑真正执行完成后，再手动提交确认；</li>
 <li><strong>失败重试 + 死信队列</strong>：消费失败的消息自动重试，达到最大重试次数后进入死信队列，避免阻塞正常消费，后续人工兜底处理。</li>
 </ul>
-<h3>6.2 消息积压的扩容与处理方案</h3>
+<h3 id="62-消息积压的扩容与处理方案">6.2 消息积压的扩容与处理方案</h3>
 <ol class="markdown-ordered-list">
 <li><p><strong>第一步：定位积压根因</strong><br>先排查是消费速度慢（业务逻辑耗时久、下游接口超时），还是消费者实例不足，还是流量突增。优先修复消费逻辑瓶颈（如优化SQL、增加缓存、异步化）。</p>
 </li>
@@ -582,8 +582,8 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 </li>
 </ol>
 <hr class="markdown-hr">
-<h2>七、分库分表（ShardingSphere）核心三要点</h2>
-<h3>7.1 基础配置方式</h3>
+<h2 id="七分库分表shardingsphere核心三要点">七、分库分表（ShardingSphere）核心三要点</h2>
+<h3 id="71-基础配置方式">7.1 基础配置方式</h3>
 <p>以ShardingSphere-JDBC为例，核心配置三步：</p>
 <ol class="markdown-ordered-list">
 <li><strong>配置多数据源</strong>：声明多个数据库的连接信息；</li>
@@ -606,14 +606,14 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
           shardingAlgorithmName: table_mod
 </code></pre>
 </blockquote>
-<h3>7.2 分片键选择原则</h3>
+<h3 id="72-分片键选择原则">7.2 分片键选择原则</h3>
 <p>分片键是分库分表的核心，选择直接决定查询性能，遵循以下原则：</p>
 <ol class="markdown-ordered-list">
 <li><strong>高频查询维度</strong>：选择最常用的查询条件作为分片键，让大部分SQL都能路由到单库单表，避免跨片；</li>
 <li><strong>数据均匀分布</strong>：分片键的值分布要均匀，避免出现热点分片（某一个库/表数据量远大于其他）；</li>
 <li><strong>业务关联原则</strong>：关联表尽量使用相同分片键，比如订单表和订单明细表都用order_id分片，关联查询可路由到同分片。</li>
 </ol>
-<h3>7.3 跨分片查询兜底方案</h3>
+<h3 id="73-跨分片查询兜底方案">7.3 跨分片查询兜底方案</h3>
 <p>跨分片查询性能差，优先从业务设计上避免，无法避免时按以下方案兜底：</p>
 <ol class="markdown-ordered-list">
 <li><strong>二级索引方案</strong>：将查询条件与分片键的映射关系存入ES/Redis，先通过查询条件找到分片键，再路由到对应分片查询；</li>
@@ -622,68 +622,68 @@ jstack &lt;pid&gt; &gt; thread_dump.txt
 <li><strong>分页优化</strong>：跨分片分页查询禁止深分页，改用游标分页（按ID滚动），避免全分片扫描后归并。</li>
 </ol>
 <hr class="markdown-hr">
-<h2>八、业务系统设计方案</h2>
-<h3>8.1 秒杀系统完整设计</h3>
+<h2 id="八业务系统设计方案">八、业务系统设计方案</h2>
+<h3 id="81-秒杀系统完整设计">8.1 秒杀系统完整设计</h3>
 <p>围绕「流量怎么挡、库存怎么扣、订单怎么落、数据怎么拆」四层展开，逐层削峰，保护底层数据库。</p>
-<h4>1. 流量怎么挡：多层限流削峰</h4>
+<h4 id="1-流量怎么挡多层限流削峰">1. 流量怎么挡：多层限流削峰</h4>
 <ul class="markdown-list">
 <li><strong>前端层</strong>：按钮置灰、倒计时限制，减少重复点击；静态资源CDN加速。</li>
 <li><strong>接入层</strong>：Nginx限流（按IP限流）、网关层令牌桶限流，拦截非法与超额流量。</li>
 <li><strong>服务层</strong>：接口限流（Sentinel/Guava RateLimiter），按用户维度限流，防止刷单。</li>
 <li><strong>核心思路</strong>：将流量层层过滤，最终落到数据库的流量只有原来的几十分之一。</li>
 </ul>
-<h4>2. 库存怎么扣：Redis预扣 + 数据库兜底</h4>
+<h4 id="2-库存怎么扣redis预扣-数据库兜底">2. 库存怎么扣：Redis预扣 + 数据库兜底</h4>
 <ul class="markdown-list">
 <li><strong>库存预热</strong>：活动开始前，将商品库存同步到Redis中；</li>
 <li><strong>Redis预扣库存</strong>：使用Lua脚本原子执行「判断库存 → 扣减库存」操作，防止超卖，性能极高；</li>
 <li><strong>数据库最终扣减</strong>：订单创建成功后，异步扣减数据库库存，以数据库库存为准，做最终一致性校验；</li>
 <li><strong>库存回补</strong>：订单超时未支付，释放Redis库存与数据库库存。</li>
 </ul>
-<h4>3. 订单怎么落：异步下单 + 状态流转</h4>
+<h4 id="3-订单怎么落异步下单-状态流转">3. 订单怎么落：异步下单 + 状态流转</h4>
 <ul class="markdown-list">
 <li><strong>异步削峰</strong>：扣减Redis库存成功后，将下单信息发送到消息队列，不直接操作数据库；</li>
 <li><strong>消费下单</strong>：消费者监听队列，批量生成订单，写入数据库；</li>
 <li><strong>超时取消</strong>：使用延迟队列（RocketMQ延迟消息），订单超时未支付自动取消，回补库存。</li>
 </ul>
-<h4>4. 数据怎么拆：分库分表 + 冷热分离</h4>
+<h4 id="4-数据怎么拆分库分表-冷热分离">4. 数据怎么拆：分库分表 + 冷热分离</h4>
 <ul class="markdown-list">
 <li>订单表按用户ID或订单ID分库分表，分散单表数据量；</li>
 <li>秒杀活动数据冷热分离，历史活动数据归档；</li>
 <li>热点商品数据单独缓存，与普通商品隔离。</li>
 </ul>
-<h3>8.2 消息分发平台设计</h3>
+<h3 id="82-消息分发平台设计">8.2 消息分发平台设计</h3>
 <p>围绕「怎么接、怎么存、怎么推、失败怎么补、最终一致性、对账」六大核心点设计。</p>
-<h4>1. 海量消息怎么接</h4>
+<h4 id="1-海量消息怎么接">1. 海量消息怎么接</h4>
 <ul class="markdown-list">
 <li>接入层集群部署，水平扩展；</li>
 <li>接口限流与鉴权，防止非法请求；</li>
 <li>接收后直接写入消息队列暂存，异步处理，不直接落库，提升接入吞吐量。</li>
 </ul>
-<h4>2. 怎么存</h4>
+<h4 id="2-怎么存">2. 怎么存</h4>
 <ul class="markdown-list">
 <li>消息主体数据分库分表存储，按消息ID或接收时间分片；</li>
 <li>消息状态、推送记录单独存储，便于追溯；</li>
 <li>历史消息归档，冷热数据分离。</li>
 </ul>
-<h4>3. 怎么推</h4>
+<h4 id="3-怎么推">3. 怎么推</h4>
 <ul class="markdown-list">
 <li>多通道推送（短信、APP推送、邮件等），按优先级分级推送；</li>
 <li>批量推送机制，合并小批量请求，提升推送效率；</li>
 <li>推送链路异步化，解耦接收与推送。</li>
 </ul>
-<h4>4. 失败了怎么补</h4>
+<h4 id="4-失败了怎么补">4. 失败了怎么补</h4>
 <ul class="markdown-list">
 <li><strong>重试机制</strong>：推送失败后自动重试，采用指数退避算法（间隔逐渐拉长），避免打爆下游；</li>
 <li><strong>死信队列</strong>：达到最大重试次数仍失败的消息，进入死信队列，告警通知人工介入；</li>
 <li><strong>降级兜底</strong>：某一推送通道故障时，自动切换到备用通道。</li>
 </ul>
-<h4>5. 最终一致性保障</h4>
+<h4 id="5-最终一致性保障">5. 最终一致性保障</h4>
 <ul class="markdown-list">
 <li>本地消息表方案：消息入库与业务操作在同一个本地事务中，保证消息不丢；</li>
 <li>事务消息：RocketMQ事务消息，保证业务执行与消息发送的原子性；</li>
 <li>状态机流转：消息全生命周期状态可追溯，每一步都有记录。</li>
 </ul>
-<h4>6. 对账怎么跑</h4>
+<h4 id="6-对账怎么跑">6. 对账怎么跑</h4>
 <ul class="markdown-list">
 <li><strong>定时对账任务</strong>：T+1跑批，核对发送端、存储端、推送端三方数据；</li>
 <li><strong>差异处理</strong>：对得上的标记成功，对不上的分类处理：漏发的补推，多发的标记异常；</li>

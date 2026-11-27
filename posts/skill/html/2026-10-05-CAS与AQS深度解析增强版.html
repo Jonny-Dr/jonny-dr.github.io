@@ -301,7 +301,7 @@
         
       </div>
       <div class="post-body">
-        <h1>CAS / AQS 深度解析与实战</h1>
+        <h1 id="cas-aqs-深度解析与实战">CAS / AQS 深度解析与实战</h1>
 <blockquote class="markdown-blockquote">
 <p>主题：CAS、AQS、LockSupport（park/unpark）、Thread.join()、公平/非公平锁、无锁 vs 加锁选型<br>适用：Java 8 ~ Java 21<br>定位：从「会用」到「能讲清原理 + 能排错 + 能扛追问」</p>
 <p><strong>阅读方式：</strong><br>本文保留原文的核心内容和重点 Demo，但重新组织知识顺序，并补充 JMM、内存语义、取消机制、Condition 迁移、版本差异、工程陷阱等容易被遗漏的部分。</p>
@@ -313,7 +313,7 @@
 </ul>
 </blockquote>
 <hr class="markdown-hr">
-<h2>1. 先建立一张总图：为什么需要 CAS、LockSupport 和 AQS</h2>
+<h2 id="1-先建立一张总图为什么需要-caslocksupport-和-aqs">1. 先建立一张总图：为什么需要 CAS、LockSupport 和 AQS</h2>
 <p>很多人学习并发时容易把 CAS、AQS、LockSupport 当成三个平行知识点。</p>
 <p>实际上，它们是一条逐层递进的链：</p>
 <pre><code class="language-mermaid">graph TD
@@ -341,7 +341,7 @@
     K --&gt; R[CountDownLatch]
     K --&gt; S[ReentrantReadWriteLock]
 </code></pre>
-<h3>1.1 一句话理解三者关系</h3>
+<h3 id="11-一句话理解三者关系">1.1 一句话理解三者关系</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -372,7 +372,7 @@
 </blockquote>
 <p>这也是理解全文最重要的一条主线。</p>
 <hr class="markdown-hr">
-<h2>2. 先补齐一个非常重要的基础：原子性、可见性、有序性不是一回事</h2>
+<h2 id="2-先补齐一个非常重要的基础原子性可见性有序性不是一回事">2. 先补齐一个非常重要的基础：原子性、可见性、有序性不是一回事</h2>
 <p>并发问题经常被混成一句“线程安全”。</p>
 <p>实际上至少需要区分：</p>
 <table class="markdown-table">
@@ -399,7 +399,7 @@
 <td><code>volatile</code>、锁、happens-before 规则</td>
 </tr>
 </tbody></table>
-<h3>2.1 <code>i++</code> 为什么不是原子操作</h3>
+<h3 id="21-i-为什么不是原子操作">2.1 <code>i++</code> 为什么不是原子操作</h3>
 <pre><code class="language-java">i++;
 </code></pre>
 <p>逻辑上至少可以拆成：</p>
@@ -420,7 +420,7 @@
 <p><code>volatile</code> 可以解决可见性，但不能把 <code>i++</code> 变成原子操作。</p>
 </blockquote>
 <p>此时要么使用锁，要么使用 CAS 类原子更新。</p>
-<h3>2.2 CAS 为什么不仅仅是“原子”</h3>
+<h3 id="22-cas-为什么不仅仅是原子">2.2 CAS 为什么不仅仅是“原子”</h3>
 <p>以 <code>AtomicInteger.compareAndSet()</code> 为例，它不仅提供条件更新，还具有相应的内存语义。</p>
 <p>JDK 21 的 <code>AtomicInteger.compareAndSet()</code> 明确规定，其内存效果遵循 <code>VarHandle.compareAndSet(...)</code>；普通 <code>get()</code> 对应 volatile 读取语义。</p>
 <p>因此，理解原子类时不要只记：</p>
@@ -432,8 +432,8 @@
 <p><strong>原子更新 + 合适的内存语义，才能组成可靠的并发同步机制。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>3. CAS：最小粒度的乐观并发原语</h2>
-<h3>3.1 什么是 CAS</h3>
+<h2 id="3-cas最小粒度的乐观并发原语">3. CAS：最小粒度的乐观并发原语</h2>
+<h3 id="31-什么是-cas">3.1 什么是 CAS</h3>
 <p>CAS：</p>
 <blockquote class="markdown-blockquote">
 <p>Compare-And-Swap / Compare-And-Set</p>
@@ -470,12 +470,12 @@ B：希望写入的新值
 <p><strong>比较 + 条件更新必须作为一个不可分割的原子动作完成。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>3.2 CPU 层的 CAS 到底是什么</h3>
+<h3 id="32-cpu-层的-cas-到底是什么">3.2 CPU 层的 CAS 到底是什么</h3>
 <p>在 Java 层看到的是：</p>
 <pre><code class="language-java">compareAndSet(expect, update)
 </code></pre>
 <p>但真正落到 CPU 时，会根据平台和 JVM 的实现映射到相应的原子指令序列。</p>
-<h4>3.2.1 x86</h4>
+<h4 id="321-x86">3.2.1 x86</h4>
 <p>典型指令为：</p>
 <pre><code class="language-text">lock cmpxchg
 </code></pre>
@@ -488,7 +488,7 @@ B：希望写入的新值
 <blockquote class="markdown-blockquote">
 <p><code>lock</code> 提供强原子性保证，具体实现会利用缓存锁定/缓存一致性机制，而不是简单粗暴地理解为“锁住整条 CPU 总线”。</p>
 </blockquote>
-<h4>3.2.2 ARM</h4>
+<h4 id="322-arm">3.2.2 ARM</h4>
 <p>不能再简单地写成：</p>
 <blockquote class="markdown-blockquote">
 <p>“ARM 没有 CAS，只能用 <code>LDREX/STREX</code>。”</p>
@@ -507,7 +507,7 @@ JVM intrinsic / Unsafe / VarHandle
 </code></pre>
 <p>不要把某一代 CPU 的汇编实现当成 Java 规范。</p>
 <hr class="markdown-hr">
-<h3>3.3 CAS 的经典自旋模型</h3>
+<h3 id="33-cas-的经典自旋模型">3.3 CAS 的经典自旋模型</h3>
 <p>CAS 最经典的上层使用方式：</p>
 <pre><code class="language-java">while (true) {
     int old = getCurrentValue();
@@ -539,7 +539,7 @@ JVM intrinsic / Unsafe / VarHandle
 <p><strong>CAS 失败本身就是并发竞争的一部分。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>3.4 CAS 与自旋：什么时候划算</h3>
+<h3 id="34-cas-与自旋什么时候划算">3.4 CAS 与自旋：什么时候划算</h3>
 <p>CAS 的优势：</p>
 <pre><code class="language-text">不需要进入内核阻塞
 没有锁队列
@@ -570,7 +570,7 @@ JVM intrinsic / Unsafe / VarHandle
 </blockquote>
 <p>这也是为什么 AQS 不是简单地把 CAS 再套一层，而是要进一步解决“抢不到之后怎么办”。</p>
 <hr class="markdown-hr">
-<h3>3.5 CAS 的四类典型问题</h3>
+<h3 id="35-cas-的四类典型问题">3.5 CAS 的四类典型问题</h3>
 <p>原文主要覆盖了 ABA、自旋、单变量更新，这里再把它们和实际工程含义连起来。</p>
 <table class="markdown-table">
 <thead>
@@ -602,7 +602,7 @@ JVM intrinsic / Unsafe / VarHandle
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h3>3.6 ABA：值相同，不代表状态没有变化</h3>
+<h3 id="36-aba值相同不代表状态没有变化">3.6 ABA：值相同，不代表状态没有变化</h3>
 <p>经典过程：</p>
 <pre><code class="language-text">线程A读取：A
 
@@ -621,7 +621,7 @@ CAS(A → C)
 <pre><code class="language-text">A → B → A
 </code></pre>
 <p>如果“中间发生过变化”本身有业务意义，那么 CAS 就可能做出错误判断。</p>
-<h4>3.6.1 典型危险场景</h4>
+<h4 id="361-典型危险场景">3.6.1 典型危险场景</h4>
 <p>链表/栈等无锁数据结构中，节点可能被弹出后又重新进入结构：</p>
 <pre><code class="language-text">栈顶：A
     ↓
@@ -637,7 +637,7 @@ A 又被压回
 </code></pre>
 <p>可能导致错误的 CAS 成功、链表断裂甚至数据结构损坏。</p>
 <hr class="markdown-hr">
-<h3>3.7 ABA 的修复：版本戳</h3>
+<h3 id="37-aba-的修复版本戳">3.7 ABA 的修复：版本戳</h3>
 <p><code>AtomicStampedReference</code> 可以把：</p>
 <pre><code class="language-text">值
 +
@@ -660,7 +660,7 @@ A 又被压回
 <p>也不再等于最初：</p>
 <pre><code class="language-text">A + stamp 0
 </code></pre>
-<h4>3.7.1 Demo</h4>
+<h4 id="371-demo">3.7.1 Demo</h4>
 <pre><code class="language-java">import java.util.concurrent.atomic.AtomicStampedReference;
 
 public class AbaDemo {
@@ -711,7 +711,7 @@ public class AbaDemo {
     }
 }
 </code></pre>
-<h4>3.7.2 一个容易踩的坑：引用比较</h4>
+<h4 id="372-一个容易踩的坑引用比较">3.7.2 一个容易踩的坑：引用比较</h4>
 <p><code>AtomicReference</code> / <code>AtomicStampedReference</code> 对引用类型进行 CAS 时，本质上比较的是引用身份，而不是 <code>equals()</code>。</p>
 <p>错误理解：</p>
 <pre><code class="language-java">new String(&quot;A&quot;)
@@ -736,7 +736,7 @@ ref.compareAndSet(
 </code></pre>
 <p>不要依赖 <code>Integer</code> 缓存范围去“碰运气”。</p>
 <hr class="markdown-hr">
-<h3>3.8 AtomicInteger 的源码模型</h3>
+<h3 id="38-atomicinteger-的源码模型">3.8 AtomicInteger 的源码模型</h3>
 <p>JDK 8 经典实现可以抽象成：</p>
 <pre><code class="language-java">public final int getAndAddInt(Object o, long offset, int delta) {
     int v;
@@ -762,7 +762,7 @@ CAS 尝试更新
 </code></pre>
 <p>JDK 9+ 之后，<code>VarHandle</code> 还进一步提供了 acquire/release/opaque 等更细粒度的内存访问语义。</p>
 <hr class="markdown-hr">
-<h3>3.9 CAS 的 Java 入口</h3>
+<h3 id="39-cas-的-java-入口">3.9 CAS 的 Java 入口</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -792,7 +792,7 @@ CAS 尝试更新
 <p>优先使用 <code>AtomicXXX</code> 或 <code>VarHandle</code>，不要在业务代码中直接依赖内部 <code>Unsafe</code> API。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>3.10 高竞争计数：为什么会出现 LongAdder</h3>
+<h3 id="310-高竞争计数为什么会出现-longadder">3.10 高竞争计数：为什么会出现 LongAdder</h3>
 <p>假设：</p>
 <pre><code class="language-text">AtomicLong
     |
@@ -825,14 +825,14 @@ T100┘
 <p><strong>把一个热点拆成多个热点，使用空间换取并发吞吐。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>3.11 LongAdder 的关键点</h3>
-<h4>3.11.1 低竞争</h4>
+<h3 id="311-longadder-的关键点">3.11 LongAdder 的关键点</h3>
+<h4 id="3111-低竞争">3.11.1 低竞争</h4>
 <pre><code class="language-text">CAS(base)
 </code></pre>
-<h4>3.11.2 高竞争</h4>
+<h4 id="3112-高竞争">3.11.2 高竞争</h4>
 <pre><code class="language-text">base + Cell1 + Cell2 + Cell3 + ...
 </code></pre>
-<h4>3.11.3 读取</h4>
+<h4 id="3113-读取">3.11.3 读取</h4>
 <pre><code class="language-java">long total = adder.sum();
 </code></pre>
 <p>但是必须记住：</p>
@@ -848,7 +848,7 @@ T100┘
 </code></pre>
 <p>最终拿到的值可能没有包含所有并发更新。</p>
 <p>所以：</p>
-<h4>3.11.4 适合</h4>
+<h4 id="3114-适合">3.11.4 适合</h4>
 <pre><code class="language-text">QPS
 请求数
 成功数
@@ -856,7 +856,7 @@ T100┘
 监控统计
 Metrics
 </code></pre>
-<h4>3.11.5 不适合</h4>
+<h4 id="3115-不适合">3.11.5 不适合</h4>
 <pre><code class="language-text">账户余额
 精确库存
 精确扣减
@@ -870,7 +870,7 @@ AtomicReference
 </code></pre>
 <p>而不是把 <code>LongAdder</code> 当成精确状态机。</p>
 <hr class="markdown-hr">
-<h3>3.12 LongAdder 与伪共享</h3>
+<h3 id="312-longadder-与伪共享">3.12 LongAdder 与伪共享</h3>
 <p>多个 Cell 如果频繁写入相邻缓存行，可能发生：</p>
 <pre><code class="language-text">CPU Core 1 → 写 Cell1
 CPU Core 2 → 写 Cell2
@@ -886,7 +886,7 @@ CPU Core 2 → 写 Cell2
 <p><strong>64B 是常见缓存行大小，但不要把“64B”当成所有 CPU 的绝对规律。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>3.13 CAS Demo：基础计数</h3>
+<h3 id="313-cas-demo基础计数">3.13 CAS Demo：基础计数</h3>
 <pre><code class="language-java">import java.util.concurrent.atomic.AtomicInteger;
 
 public class CasDemo {
@@ -929,7 +929,7 @@ public class CasDemo {
 </code></pre>
 <p>这两个问题不要混为一谈。</p>
 <hr class="markdown-hr">
-<h2>4. 从“自旋”走向“阻塞”：为什么需要 LockSupport</h2>
+<h2 id="4-从自旋走向阻塞为什么需要-locksupport">4. 从“自旋”走向“阻塞”：为什么需要 LockSupport</h2>
 <p>CAS 很快，但 CAS 永远有一个问题：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>线程抢不到资源时，总不能永远在 CPU 上空转。</strong></p>
@@ -945,7 +945,7 @@ CAS 自旋可能更划算
 </code></pre>
 <p>这就是 <code>LockSupport</code> 出现的意义。</p>
 <hr class="markdown-hr">
-<h3>4.1 LockSupport 的核心 API</h3>
+<h3 id="41-locksupport-的核心-api">4.1 LockSupport 的核心 API</h3>
 <pre><code class="language-java">LockSupport.park();
 LockSupport.unpark(thread);
 </code></pre>
@@ -958,15 +958,15 @@ unpark = 给指定线程一个“可以继续”的机会
 <p>LockSupport 不是简单的 “block/unblock”；<br>它背后是每个线程关联一个最多为 1 的 permit（许可）。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>4.2 permit 机制是理解 LockSupport 的关键</h3>
-<h4>4.2.1 规则 1：许可最多 1 个</h4>
+<h3 id="42-permit-机制是理解-locksupport-的关键">4.2 permit 机制是理解 LockSupport 的关键</h3>
+<h4 id="421-规则-1许可最多-1-个">4.2.1 规则 1：许可最多 1 个</h4>
 <p>连续：</p>
 <pre><code class="language-java">unpark(thread);
 unpark(thread);
 </code></pre>
 <p>不会累加成 2 个 permit。</p>
 <hr class="markdown-hr">
-<h4>4.2.2 规则 2：可以先 unpark，再 park</h4>
+<h4 id="422-规则-2可以先-unpark再-park">4.2.2 规则 2：可以先 unpark，再 park</h4>
 <pre><code class="language-java">LockSupport.unpark(t);
 LockSupport.park();
 </code></pre>
@@ -982,7 +982,7 @@ LockSupport.park();
 </code></pre>
 <p>之间那种经典的“通知丢失”窗口。</p>
 <hr class="markdown-hr">
-<h4>4.2.3 规则 3：park 不要求 synchronized</h4>
+<h4 id="423-规则-3park-不要求-synchronized">4.2.3 规则 3：park 不要求 synchronized</h4>
 <pre><code class="language-java">LockSupport.park();
 </code></pre>
 <p>不需要：</p>
@@ -991,7 +991,7 @@ LockSupport.park();
 <p>也不要求先持有某个 monitor。</p>
 <p>因此 AQS 可以非常自由地把线程和同步队列组合起来。</p>
 <hr class="markdown-hr">
-<h3>4.3 park 不等于“永远睡眠”</h3>
+<h3 id="43-park-不等于永远睡眠">4.3 park 不等于“永远睡眠”</h3>
 <p><code>park()</code> 返回至少有几种可能：</p>
 <pre><code class="language-text">1. 被 unpark
 2. 被 interrupt
@@ -1010,7 +1010,7 @@ LockSupport.park();
 </code></pre>
 <p>这也是 AQS 为什么必须使用循环的重要原因。</p>
 <hr class="markdown-hr">
-<h3>4.4 park 的内存可见性也不能靠“感觉”</h3>
+<h3 id="44-park-的内存可见性也不能靠感觉">4.4 park 的内存可见性也不能靠“感觉”</h3>
 <p><code>park/unpark</code> 的正确使用应与：</p>
 <pre><code class="language-text">volatile / atomic state
 </code></pre>
@@ -1038,7 +1038,7 @@ CountDownLatch
 </code></pre>
 <p>等已有同步原语。</p>
 <hr class="markdown-hr">
-<h3>4.5 blocker：为什么生产代码推荐带 blocker</h3>
+<h3 id="45-blocker为什么生产代码推荐带-blocker">4.5 blocker：为什么生产代码推荐带 blocker</h3>
 <p>推荐：</p>
 <pre><code class="language-java">LockSupport.park(this);
 </code></pre>
@@ -1056,7 +1056,7 @@ CountDownLatch
 </code></pre>
 <p>非常有价值。</p>
 <hr class="markdown-hr">
-<h3>4.6 LockSupport Demo</h3>
+<h3 id="46-locksupport-demo">4.6 LockSupport Demo</h3>
 <pre><code class="language-java">import java.util.concurrent.locks.LockSupport;
 
 public class ParkDemo {
@@ -1089,7 +1089,7 @@ public class ParkDemo {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>4.7 先 unpark 后 park Demo</h3>
+<h3 id="47-先-unpark-后-park-demo">4.7 先 unpark 后 park Demo</h3>
 <pre><code class="language-java">import java.util.concurrent.locks.LockSupport;
 
 public class ParkPermitDemo {
@@ -1114,7 +1114,7 @@ public class ParkPermitDemo {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>4.8 <code>park</code>、<code>wait</code>、<code>sleep</code>、<code>Condition.await</code> 对比</h3>
+<h3 id="48-parkwaitsleepconditionawait-对比">4.8 <code>park</code>、<code>wait</code>、<code>sleep</code>、<code>Condition.await</code> 对比</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -1176,7 +1176,7 @@ public class ParkPermitDemo {
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>5. AQS：把 CAS、自旋、队列、阻塞组织起来</h2>
+<h2 id="5-aqs把-cas自旋队列阻塞组织起来">5. AQS：把 CAS、自旋、队列、阻塞组织起来</h2>
 <p>现在已经知道：</p>
 <pre><code class="language-text">CAS：
 解决原子更新
@@ -1194,7 +1194,7 @@ LockSupport：
 </code></pre>
 <p>这就是 AQS。</p>
 <hr class="markdown-hr">
-<h3>5.1 AQS 是什么</h3>
+<h3 id="51-aqs-是什么">5.1 AQS 是什么</h3>
 <p><code>AbstractQueuedSynchronizer</code>：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>Java 并发包中的同步器模板框架，本身不是一个具体锁。</strong></p>
@@ -1213,8 +1213,8 @@ LockSupport：
 </code></pre>
 <p>剩下的机械工作由 AQS 处理。</p>
 <hr class="markdown-hr">
-<h3>5.2 AQS 的三大核心</h3>
-<h4>5.2.1 <code>state</code></h4>
+<h3 id="52-aqs-的三大核心">5.2 AQS 的三大核心</h3>
+<h4 id="521-state">5.2.1 <code>state</code></h4>
 <p>同步器状态。</p>
 <p>在经典 JDK 8 AQS 中：</p>
 <pre><code class="language-java">private volatile int state;
@@ -1246,7 +1246,7 @@ LockSupport：
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h4>5.2.2 同步队列</h4>
+<h4 id="522-同步队列">5.2.2 同步队列</h4>
 <p>竞争失败的线程不会无限 CAS。</p>
 <p>而是：</p>
 <pre><code class="language-text">线程
@@ -1258,7 +1258,7 @@ Node
 等待前驱/释放者进行信号通知
 </code></pre>
 <hr class="markdown-hr">
-<h4>5.2.3 模板方法</h4>
+<h4 id="523-模板方法">5.2.3 模板方法</h4>
 <p>独占模式：</p>
 <pre><code class="language-java">tryAcquire(int arg)
 tryRelease(int arg)
@@ -1271,7 +1271,7 @@ tryReleaseShared(int arg)
 <pre><code class="language-java">isHeldExclusively()
 </code></pre>
 <hr class="markdown-hr">
-<h3>5.3 为什么 AQS 使用 CLH 变体双向队列</h3>
+<h3 id="53-为什么-aqs-使用-clh-变体双向队列">5.3 为什么 AQS 使用 CLH 变体双向队列</h3>
 <p>AQS 的队列经常被叫做：</p>
 <blockquote class="markdown-blockquote">
 <p>CLH 队列的变体</p>
@@ -1291,7 +1291,7 @@ Thread
 共享传播
 </code></pre>
 <hr class="markdown-hr">
-<h3>5.4 Node：一个节点代表一个等待者</h3>
+<h3 id="54-node一个节点代表一个等待者">5.4 Node：一个节点代表一个等待者</h3>
 <p>经典 JDK 8 结构：</p>
 <pre><code class="language-java">static final class Node {
 
@@ -1318,7 +1318,7 @@ Thread
 我当前是否需要被唤醒
 </code></pre>
 <hr class="markdown-hr">
-<h3>5.5 waitStatus：必须真正理解</h3>
+<h3 id="55-waitstatus必须真正理解">5.5 waitStatus：必须真正理解</h3>
 <p>JDK 8 经典状态：</p>
 <table class="markdown-table">
 <thead>
@@ -1355,15 +1355,15 @@ Thread
 </tr>
 </tbody></table>
 <p>特别强调：</p>
-<h4>5.5.1 <code>SIGNAL</code> 的意思不是“我现在被唤醒”</h4>
+<h4 id="551-signal-的意思不是我现在被唤醒">5.5.1 <code>SIGNAL</code> 的意思不是“我现在被唤醒”</h4>
 <p>而是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>“我的后继线程可能要去 park，我需要在释放时负责通知它。”</strong></p>
 </blockquote>
 <p>这是很多人看源码时最容易读反的地方。</p>
 <hr class="markdown-hr">
-<h3>5.6 为什么是双向链表</h3>
-<h4>5.6.1 原因 1：取消节点时需要 <code>prev</code></h4>
+<h3 id="56-为什么是双向链表">5.6 为什么是双向链表</h3>
+<h4 id="561-原因-1取消节点时需要-prev">5.6.1 原因 1：取消节点时需要 <code>prev</code></h4>
 <p>如果：</p>
 <pre><code class="language-text">A → B → C → D
 </code></pre>
@@ -1377,7 +1377,7 @@ Thread
 <pre><code class="language-text">B
 </code></pre>
 <hr class="markdown-hr">
-<h4>5.6.2 原因 2：取消导致 <code>next</code> 暂时不可靠</h4>
+<h4 id="562-原因-2取消导致-next-暂时不可靠">5.6.2 原因 2：取消导致 <code>next</code> 暂时不可靠</h4>
 <p>并发环境下，后继节点可能：</p>
 <pre><code class="language-text">取消
 尚未完全建立 next
@@ -1388,14 +1388,14 @@ Thread
 </code></pre>
 <p>这也是双向链表的重要价值。</p>
 <hr class="markdown-hr">
-<h4>5.6.3 原因 3：等待前驱状态</h4>
+<h4 id="563-原因-3等待前驱状态">5.6.3 原因 3：等待前驱状态</h4>
 <p>AQS 的等待协议本身就是：</p>
 <pre><code class="language-text">后继关注前驱
 前驱在释放/取消时负责通知后继
 </code></pre>
 <p>所以 <code>prev</code> 是核心关系。</p>
 <hr class="markdown-hr">
-<h3>5.7 AQS 的本质：不是“永远排队”，而是“抢锁 + 排队”</h3>
+<h3 id="57-aqs-的本质不是永远排队而是抢锁-排队">5.7 AQS 的本质：不是“永远排队”，而是“抢锁 + 排队”</h3>
 <p>AQS 最核心的思想可以概括成：</p>
 <pre><code class="language-text">第一次先尝试获取
         ↓
@@ -1423,7 +1423,7 @@ park
 </blockquote>
 <p>不同 JDK 版本还会加入一定的短暂自旋和退避策略。</p>
 <hr class="markdown-hr">
-<h2>6. ReentrantLock 获取锁：把整个 AQS 流程串起来</h2>
+<h2 id="6-reentrantlock-获取锁把整个-aqs-流程串起来">6. ReentrantLock 获取锁：把整个 AQS 流程串起来</h2>
 <p>最值得掌握的调用链：</p>
 <pre><code class="language-text">lock()
   ↓
@@ -1454,7 +1454,7 @@ LockSupport.park()
 重新 tryAcquire()
 </code></pre>
 <hr class="markdown-hr">
-<h3>6.1 <code>acquireQueued()</code> 的经典源码</h3>
+<h3 id="61-acquirequeued-的经典源码">6.1 <code>acquireQueued()</code> 的经典源码</h3>
 <p>以下以 JDK 8 的经典实现作为学习重点：</p>
 <pre><code class="language-java">final boolean acquireQueued(final Node node, int arg) {
     boolean failed = true;
@@ -1498,7 +1498,7 @@ LockSupport.park()
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>6.2 为什么“前驱是 head”才有资格再次抢</h3>
+<h3 id="62-为什么前驱是-head才有资格再次抢">6.2 为什么“前驱是 head”才有资格再次抢</h3>
 <p>假设：</p>
 <pre><code class="language-text">head → A → B → C
 </code></pre>
@@ -1524,7 +1524,7 @@ LockSupport.park()
 <pre><code class="language-text">AQS 有队列 ≠ ReentrantLock 就是公平锁
 </code></pre>
 <hr class="markdown-hr">
-<h3>6.3 <code>shouldParkAfterFailedAcquire()</code> 的三个分支</h3>
+<h3 id="63-shouldparkafterfailedacquire-的三个分支">6.3 <code>shouldParkAfterFailedAcquire()</code> 的三个分支</h3>
 <p>经典 JDK 8 逻辑可以概括为：</p>
 <pre><code class="language-text">前驱 SIGNAL
     ↓
@@ -1577,7 +1577,7 @@ return false;
 <p><strong>先建立“有人需要通知”的协议，再真正进入阻塞。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>6.4 被 unpark 就一定拿到锁吗？</h3>
+<h3 id="64-被-unpark-就一定拿到锁吗">6.4 被 unpark 就一定拿到锁吗？</h3>
 <p><strong>不一定。</strong></p>
 <p>这是理解 AQS 最重要的面试问题之一。</p>
 <p>流程：</p>
@@ -1613,7 +1613,7 @@ A 再次等待
 <p><strong>unpark 的语义是“允许你继续竞争”，不是“把锁直接交给你”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>6.5 为什么 park 必须放在循环里</h3>
+<h3 id="65-为什么-park-必须放在循环里">6.5 为什么 park 必须放在循环里</h3>
 <p>因为存在：</p>
 <pre><code class="language-text">虚假唤醒
 </code></pre>
@@ -1632,7 +1632,7 @@ A 再次等待
 </code></pre>
 <p>是同一种同步设计思想。</p>
 <hr class="markdown-hr">
-<h2>7. ReentrantLock 释放锁：从 unlock 到 unpark</h2>
+<h2 id="7-reentrantlock-释放锁从-unlock-到-unpark">7. ReentrantLock 释放锁：从 unlock 到 unpark</h2>
 <p>调用链：</p>
 <pre><code class="language-text">unlock()
   ↓
@@ -1668,7 +1668,7 @@ LockSupport.unpark(后继)
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>7.1 <code>unparkSuccessor()</code> 为什么可能从 tail 向前找</h3>
+<h3 id="71-unparksuccessor-为什么可能从-tail-向前找">7.1 <code>unparkSuccessor()</code> 为什么可能从 tail 向前找</h3>
 <p>经典实现：</p>
 <pre><code class="language-java">private void unparkSuccessor(Node node) {
 
@@ -1707,7 +1707,7 @@ next 用于快速访问
 prev 用于在并发取消时恢复可用后继
 </code></pre>
 <hr class="markdown-hr">
-<h3>7.2 重入是怎么实现的</h3>
+<h3 id="72-重入是怎么实现的">7.2 重入是怎么实现的</h3>
 <p><code>ReentrantLock</code> 的“可重入”其实非常朴素：</p>
 <pre><code class="language-text">state
 +
@@ -1736,7 +1736,7 @@ currentThread == owner
 </code></pre>
 <p>才代表真正释放。</p>
 <hr class="markdown-hr">
-<h3>7.3 自定义 AQS 可重入锁 Demo</h3>
+<h3 id="73-自定义-aqs-可重入锁-demo">7.3 自定义 AQS 可重入锁 Demo</h3>
 <p>下面这个 Demo 支持 重入 + Condition：</p>
 <pre><code class="language-java">import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.AbstractQueuedSynchronizer;
@@ -1945,7 +1945,7 @@ owner = null
 </code></pre>
 <p>此时才会真正唤醒后继线程。</p>
 <hr class="markdown-hr">
-<h2>8. AQS 的独占模式与共享模式</h2>
+<h2 id="8-aqs-的独占模式与共享模式">8. AQS 的独占模式与共享模式</h2>
 <p>AQS 支持两种基本同步模式。</p>
 <table class="markdown-table">
 <thead>
@@ -1969,7 +1969,7 @@ owner = null
 <td><code>Semaphore</code>、<code>CountDownLatch</code>、读锁</td>
 </tr>
 </tbody></table>
-<h3>8.1 独占模式</h3>
+<h3 id="81-独占模式">8.1 独占模式</h3>
 <p>核心语义：</p>
 <pre><code class="language-text">一次只有一个线程成功持有
 </code></pre>
@@ -1977,7 +1977,7 @@ owner = null
 <pre><code class="language-text">ReentrantLock
 </code></pre>
 <hr class="markdown-hr">
-<h3>8.2 共享模式</h3>
+<h3 id="82-共享模式">8.2 共享模式</h3>
 <p>可以理解成：</p>
 <pre><code class="language-text">资源允许多个线程同时获取
 </code></pre>
@@ -1987,7 +1987,7 @@ CountDownLatch：计数到 0 后多个线程同时放行
 ReadLock：多个读线程共享
 </code></pre>
 <hr class="markdown-hr">
-<h3>8.3 <code>tryAcquireShared()</code> 的返回值非常重要</h3>
+<h3 id="83-tryacquireshared-的返回值非常重要">8.3 <code>tryAcquireShared()</code> 的返回值非常重要</h3>
 <p>共享获取通常约定：</p>
 <pre><code class="language-text">&lt; 0  → 获取失败
 = 0  → 获取成功，但不应该继续传播
@@ -2022,7 +2022,7 @@ ReadLock：多个读线程共享
 够 → CAS 扣减
 </code></pre>
 <hr class="markdown-hr">
-<h3>8.4 CountDownLatch 为什么是共享同步器</h3>
+<h3 id="84-countdownlatch-为什么是共享同步器">8.4 CountDownLatch 为什么是共享同步器</h3>
 <p><code>CountDownLatch</code> 的思想：</p>
 <pre><code class="language-text">state = 剩余计数
 </code></pre>
@@ -2041,7 +2041,7 @@ state == 0 → 所有人可以通过
 </blockquote>
 <p>这是工程中非常容易写错的一点。</p>
 <hr class="markdown-hr">
-<h2>9. 共享模式为什么需要传播：PROPAGATE 到底在解决什么</h2>
+<h2 id="9-共享模式为什么需要传播propagate-到底在解决什么">9. 共享模式为什么需要传播：PROPAGATE 到底在解决什么</h2>
 <p>独占锁释放时：</p>
 <pre><code class="language-text">唤醒一个后继
 </code></pre>
@@ -2065,7 +2065,7 @@ state == 0 → 所有人可以通过
 +
 propagation
 </code></pre>
-<h3>9.1 JDK 8 经典思路</h3>
+<h3 id="91-jdk-8-经典思路">9.1 JDK 8 经典思路</h3>
 <pre><code class="language-java">private void doReleaseShared() {
 
     for (;;) {
@@ -2105,7 +2105,7 @@ propagation
     }
 }
 </code></pre>
-<h4>9.1.1 最重要的理解</h4>
+<h4 id="911-最重要的理解">9.1.1 最重要的理解</h4>
 <p><code>PROPAGATE</code> 不是为了“保存一个普通状态”。</p>
 <p>它是为了告诉 AQS：</p>
 <blockquote class="markdown-blockquote">
@@ -2117,7 +2117,7 @@ propagation
 </blockquote>
 <p>不要把它简单说成“递归唤醒”，源码真正表现的是循环传播和状态协作。</p>
 <hr class="markdown-hr">
-<h2>10. AQS 的取消机制：超时/中断后，线程去哪了</h2>
+<h2 id="10-aqs-的取消机制超时中断后线程去哪了">10. AQS 的取消机制：超时/中断后，线程去哪了</h2>
 <p>原文讲了 <code>CANCELLED</code>，但这里需要再补一层。</p>
 <p>线程可能在以下过程中退出等待：</p>
 <pre><code class="language-text">lockInterruptibly()
@@ -2145,7 +2145,7 @@ Condition.await() 被 interrupt
 </code></pre>
 <p>存在的原因。</p>
 <hr class="markdown-hr">
-<h3>10.1 为什么“取消节点”是 AQS 源码最复杂的地方之一</h3>
+<h3 id="101-为什么取消节点是-aqs-源码最复杂的地方之一">10.1 为什么“取消节点”是 AQS 源码最复杂的地方之一</h3>
 <p>因为取消可能与以下动作同时发生：</p>
 <pre><code class="language-text">线程刚入队
 线程正在 park
@@ -2160,7 +2160,7 @@ Condition.await() 被 interrupt
 <p>解决问题。</p>
 <p>它需要 CAS、双向链接、状态检查和补偿唤醒协同工作。</p>
 <hr class="markdown-hr">
-<h2>11. Condition：AQS 里其实有“两条队列”</h2>
+<h2 id="11-conditionaqs-里其实有两条队列">11. Condition：AQS 里其实有“两条队列”</h2>
 <p>这是理解 AQS Condition 的关键。</p>
 <p>不是只有：</p>
 <pre><code class="language-text">同步队列
@@ -2175,16 +2175,16 @@ Condition.await() 被 interrupt
           |                     |
      等待获取锁             等待某个条件
 </code></pre>
-<h3>11.1 同步队列</h3>
+<h3 id="111-同步队列">11.1 同步队列</h3>
 <p>用于：</p>
 <pre><code class="language-text">抢锁
 </code></pre>
-<h3>11.2 Condition 队列</h3>
+<h3 id="112-condition-队列">11.2 Condition 队列</h3>
 <p>用于：</p>
 <pre><code class="language-text">等待业务条件
 </code></pre>
 <hr class="markdown-hr">
-<h3>11.3 <code>await()</code> 的完整流程</h3>
+<h3 id="113-await-的完整流程">11.3 <code>await()</code> 的完整流程</h3>
 <p>调用：</p>
 <pre><code class="language-java">condition.await();
 </code></pre>
@@ -2211,7 +2211,7 @@ Sync Queue
 </code></pre>
 <p>然后等待线程后续重新竞争锁。</p>
 <hr class="markdown-hr">
-<h3>11.4 <code>signal()</code> 做了什么</h3>
+<h3 id="114-signal-做了什么">11.4 <code>signal()</code> 做了什么</h3>
 <pre><code class="language-text">Condition Queue
       ↓
 取出第一个有效等待节点
@@ -2231,7 +2231,7 @@ try {
 </code></pre>
 <p>是正确使用姿势。</p>
 <hr class="markdown-hr">
-<h3>11.5 为什么 <code>await()</code> 一定要放在 while 中</h3>
+<h3 id="115-为什么-await-一定要放在-while-中">11.5 为什么 <code>await()</code> 一定要放在 while 中</h3>
 <p>错误：</p>
 <pre><code class="language-java">if (queue.isEmpty()) {
     condition.await();
@@ -2266,7 +2266,7 @@ return queue.remove();
 <p><strong>等待条件，而不是等待一次通知。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>11.6 自定义 AQS 为什么必须重写 <code>isHeldExclusively()</code></h3>
+<h3 id="116-自定义-aqs-为什么必须重写-isheldexclusively">11.6 自定义 AQS 为什么必须重写 <code>isHeldExclusively()</code></h3>
 <p><code>ConditionObject</code> 必须判断：</p>
 <pre><code class="language-text">当前线程是否真的持有这个同步器
 </code></pre>
@@ -2281,7 +2281,7 @@ condition.signal();
 <pre><code class="language-text">IllegalMonitorStateException
 </code></pre>
 <hr class="markdown-hr">
-<h3>11.7 Condition Demo</h3>
+<h3 id="117-condition-demo">11.7 Condition Demo</h3>
 <pre><code class="language-java">import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -2330,8 +2330,8 @@ public class ConditionDemo {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h2>12. 公平锁 vs 非公平锁：AQS 队列并不等于公平</h2>
-<h3>12.1 非公平锁</h3>
+<h2 id="12-公平锁-vs-非公平锁aqs-队列并不等于公平">12. 公平锁 vs 非公平锁：AQS 队列并不等于公平</h2>
+<h3 id="121-非公平锁">12.1 非公平锁</h3>
 <p>默认：</p>
 <pre><code class="language-java">new ReentrantLock();
 </code></pre>
@@ -2345,7 +2345,7 @@ public class ConditionDemo {
 失败再进入 AQS 队列
 </code></pre>
 <hr class="markdown-hr">
-<h3>12.2 公平锁</h3>
+<h3 id="122-公平锁">12.2 公平锁</h3>
 <pre><code class="language-java">new ReentrantLock(true);
 </code></pre>
 <p>典型思想：</p>
@@ -2366,7 +2366,7 @@ public class ConditionDemo {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>12.3 为什么默认非公平</h3>
+<h3 id="123-为什么默认非公平">12.3 为什么默认非公平</h3>
 <p>不是因为：</p>
 <pre><code class="language-text">非公平 = 更快
 </code></pre>
@@ -2400,7 +2400,7 @@ C 直接 CAS 成功
 </code></pre>
 <p>实际收益必须通过压测验证。</p>
 <hr class="markdown-hr">
-<h3>12.4 公平锁不是绝对 FIFO</h3>
+<h3 id="124-公平锁不是绝对-fifo">12.4 公平锁不是绝对 FIFO</h3>
 <p>更准确的说：</p>
 <blockquote class="markdown-blockquote">
 <p><code>ReentrantLock(true)</code> 在竞争条件下倾向于让等待时间更长的线程优先获得锁，但公平性并不等于操作系统线程调度的绝对公平。</p>
@@ -2414,7 +2414,7 @@ GC
 </code></pre>
 <p>产生明显差异。</p>
 <hr class="markdown-hr">
-<h3>12.5 <code>tryLock()</code> 为什么会插队</h3>
+<h3 id="125-trylock-为什么会插队">12.5 <code>tryLock()</code> 为什么会插队</h3>
 <p>这是非常经典的追问。</p>
 <p>对于 <code>ReentrantLock</code>：</p>
 <pre><code class="language-java">fairLock.tryLock()
@@ -2432,7 +2432,7 @@ GC
 </code></pre>
 <p>让其走带超时的获取路径。</p>
 <hr class="markdown-hr">
-<h3>12.6 公平锁与非公平锁对比</h3>
+<h3 id="126-公平锁与非公平锁对比">12.6 公平锁与非公平锁对比</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -2478,7 +2478,7 @@ GC
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>13. <code>Thread.join()</code>：为什么 CAS Demo 里总出现它</h2>
+<h2 id="13-threadjoin为什么-cas-demo-里总出现它">13. <code>Thread.join()</code>：为什么 CAS Demo 里总出现它</h2>
 <p><code>join()</code> 和 CAS/AQS 并不是一回事。</p>
 <p>它解决的是：</p>
 <blockquote class="markdown-blockquote">
@@ -2501,7 +2501,7 @@ System.out.println(counter.get());
 主线程再读取最终结果
 </code></pre>
 <hr class="markdown-hr">
-<h3>13.1 join 的基本语义</h3>
+<h3 id="131-join-的基本语义">13.1 join 的基本语义</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -2523,7 +2523,7 @@ System.out.println(counter.get());
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h3>13.2 JDK 8 的 join 经典实现</h3>
+<h3 id="132-jdk-8-的-join-经典实现">13.2 JDK 8 的 join 经典实现</h3>
 <pre><code class="language-java">public final synchronized void join(long millis)
         throws InterruptedException {
 
@@ -2569,7 +2569,7 @@ while (isAlive())
 wait()
 </code></pre>
 <hr class="markdown-hr">
-<h3>13.3 子线程结束时为什么 join 能返回</h3>
+<h3 id="133-子线程结束时为什么-join-能返回">13.3 子线程结束时为什么 join 能返回</h3>
 <p>HotSpot 会在线程退出过程中：</p>
 <pre><code class="language-text">将线程状态设置为 TERMINATED
  ↓
@@ -2586,7 +2586,7 @@ wait()
 <p><code>join()</code> 的实现基础与 <code>wait/notifyAll</code> 有很深关系。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>13.4 join 为什么也必须用 while</h3>
+<h3 id="134-join-为什么也必须用-while">13.4 join 为什么也必须用 while</h3>
 <p>因为：</p>
 <pre><code class="language-text">wait() 可能虚假唤醒
 </code></pre>
@@ -2610,7 +2610,7 @@ AQS acquireQueued
 <p><strong>线程唤醒后必须重新验证条件，而不是把“被唤醒”当成“条件成立”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>13.5 join 的内存语义</h3>
+<h3 id="135-join-的内存语义">13.5 join 的内存语义</h3>
 <p>从业务角度：</p>
 <pre><code class="language-text">子线程执行完
  ↓
@@ -2634,7 +2634,7 @@ ExecutorService
 Phaser
 </code></pre>
 <p>等专用组件。</p>
-<h4>13.5.1 JDK 21 的补充：虚拟线程内部实现可能不同</h4>
+<h4 id="1351-jdk-21-的补充虚拟线程内部实现可能不同">13.5.1 JDK 21 的补充：虚拟线程内部实现可能不同</h4>
 <p>如果继续研究到 JDK 21 的虚拟线程，会发现 <code>Thread.join()</code> 的内部路径不再只有经典 platform thread 的 <code>wait</code> 模型。</p>
 <p>JDK 21 的虚拟线程实现提供了专门的终止等待逻辑，因此：</p>
 <blockquote class="markdown-blockquote">
@@ -2642,8 +2642,8 @@ Phaser
 </blockquote>
 <p>这里仍然保留 JDK 8 <code>while (isAlive()) wait(...)</code> 的讲解，是为了理解经典实现和 <code>wait/notify</code> 的关系；研究现代源码时，要再结合具体 JDK 版本和线程类型看实现。</p>
 <hr class="markdown-hr">
-<h2>14. <code>Thread.sleep()</code> 与 <code>Thread.yield()</code></h2>
-<h3>14.1 sleep</h3>
+<h2 id="14-threadsleep-与-threadyield">14. <code>Thread.sleep()</code> 与 <code>Thread.yield()</code></h2>
+<h3 id="141-sleep">14.1 sleep</h3>
 <pre><code class="language-java">Thread.sleep(1000);
 </code></pre>
 <p>语义是：</p>
@@ -2654,7 +2654,7 @@ Phaser
 <pre><code class="language-text">不会释放已经持有的锁
 </code></pre>
 <hr class="markdown-hr">
-<h3>14.2 yield</h3>
+<h3 id="142-yield">14.2 yield</h3>
 <pre><code class="language-java">Thread.yield();
 </code></pre>
 <p>只是向调度器表达：</p>
@@ -2667,7 +2667,7 @@ Phaser
 </blockquote>
 <p>因此不要把 <code>yield()</code> 当成精确的同步机制。</p>
 <hr class="markdown-hr">
-<h3>14.3 <code>Thread.onSpinWait()</code></h3>
+<h3 id="143-threadonspinwait">14.3 <code>Thread.onSpinWait()</code></h3>
 <p>JDK 9+ 提供：</p>
 <pre><code class="language-java">Thread.onSpinWait();
 </code></pre>
@@ -2688,7 +2688,7 @@ Phaser
 <pre><code class="language-text">让短自旋更合理
 </code></pre>
 <hr class="markdown-hr">
-<h2>15. synchronized 与 AQS：关系不是“谁替代谁”</h2>
+<h2 id="15-synchronized-与-aqs关系不是谁替代谁">15. synchronized 与 AQS：关系不是“谁替代谁”</h2>
 <p>很多文章会把它们写成：</p>
 <pre><code class="language-text">synchronized 老旧
 ReentrantLock 新而快
@@ -2710,7 +2710,7 @@ Java 层可编程 Lock
 </code></pre>
 <p>但是可编程能力不同。</p>
 <hr class="markdown-hr">
-<h3>15.1 核心能力对比</h3>
+<h3 id="151-核心能力对比">15.1 核心能力对比</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -2771,8 +2771,8 @@ Java 层可编程 Lock
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h3>15.2 synchronized 的锁升级要注意 JDK 版本</h3>
-<h4>15.2.1 先看经典 JDK 8 模型</h4>
+<h3 id="152-synchronized-的锁升级要注意-jdk-版本">15.2 synchronized 的锁升级要注意 JDK 版本</h3>
+<h4 id="1521-先看经典-jdk-8-模型">15.2.1 先看经典 JDK 8 模型</h4>
 <p>很多并发文章会画：</p>
 <pre><code class="language-text">无锁
   ↓
@@ -2793,7 +2793,7 @@ Java 层可编程 Lock
 <p><strong>这是 JDK 8 时代学习 HotSpot 锁实现的重要模型，不应该直接当成 JDK 21 的现状。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>15.3 偏向锁已经是历史知识</h3>
+<h3 id="153-偏向锁已经是历史知识">15.3 偏向锁已经是历史知识</h3>
 <p>JEP 374 在 JDK 15 将偏向锁默认关闭并废弃相关参数。</p>
 <p>因此：</p>
 <pre><code class="language-text">JDK 8：
@@ -2809,7 +2809,7 @@ Java 层可编程 Lock
 <p><strong>在 JDK 8 学习偏向锁时，必须理解 <code>BiasedLockingStartupDelay</code> 等历史配置；但在现代 JDK 上，不应该把这些参数作为通用调优手段。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>15.4 还要注意：HotSpot 的实现会演进</h3>
+<h3 id="154-还要注意hotspot-的实现会演进">15.4 还要注意：HotSpot 的实现会演进</h3>
 <p>不要把：</p>
 <pre><code class="language-text">Mark Word
 ObjectMonitor
@@ -2831,8 +2831,8 @@ ObjectMonitor
 </code></pre>
 <p>属于 JVM 实现细节，会随 JDK 版本变化。</p>
 <hr class="markdown-hr">
-<h2>16. JDK 8 与 JDK 21：AQS 源码的变化</h2>
-<h3>16.1 JDK 8</h3>
+<h2 id="16-jdk-8-与-jdk-21aqs-源码的变化">16. JDK 8 与 JDK 21：AQS 源码的变化</h2>
+<h3 id="161-jdk-8">16.1 JDK 8</h3>
 <p>经典 AQS <code>Node</code> 使用：</p>
 <pre><code class="language-java">volatile int waitStatus;
 Node prev;
@@ -2848,7 +2848,7 @@ PROPAGATE = -3
 </code></pre>
 <p>这也是学习 AQS 最常见的一版源码。</p>
 <hr class="markdown-hr">
-<h3>16.2 JDK 21</h3>
+<h3 id="162-jdk-21">16.2 JDK 21</h3>
 <p>AQS 内部 Node 结构已经发生明显变化。</p>
 <p>现代实现使用：</p>
 <pre><code class="language-text">status
@@ -2885,22 +2885,22 @@ CAS
 <p>另外，JDK 21 的 AQS 实现已经明显减少了对 JDK 8 经典 <code>waitStatus</code> 常量模型的依赖；阅读现代源码时，应该先看 <code>Node.status</code>、Node 类型以及新的入队/唤醒逻辑，再把它映射回本文讲的经典模型。</p>
 <p>这一点非常重要。</p>
 <hr class="markdown-hr">
-<h2>17. AQS 为什么能支持这么多组件</h2>
+<h2 id="17-aqs-为什么能支持这么多组件">17. AQS 为什么能支持这么多组件</h2>
 <p>因为它把：</p>
 <pre><code class="language-text">“如何定义资源获取成功”
 </code></pre>
 <p>交给子类。</p>
 <p>例如：</p>
-<h3>17.1 ReentrantLock</h3>
+<h3 id="171-reentrantlock">17.1 ReentrantLock</h3>
 <pre><code class="language-text">state = 锁重入次数
 </code></pre>
-<h3>17.2 Semaphore</h3>
+<h3 id="172-semaphore">17.2 Semaphore</h3>
 <pre><code class="language-text">state = 剩余许可证
 </code></pre>
-<h3>17.3 CountDownLatch</h3>
+<h3 id="173-countdownlatch">17.3 CountDownLatch</h3>
 <pre><code class="language-text">state = 剩余计数
 </code></pre>
-<h3>17.4 ReentrantReadWriteLock</h3>
+<h3 id="174-reentrantreadwritelock">17.4 ReentrantReadWriteLock</h3>
 <pre><code class="language-text">state = 读 + 写的组合状态
 </code></pre>
 <p>于是：</p>
@@ -2913,7 +2913,7 @@ CAS
 <p><strong>同步器公共机械逻辑的复用。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>18. ReentrantReadWriteLock 的 state 为什么能同时保存读锁和写锁</h2>
+<h2 id="18-reentrantreadwritelock-的-state-为什么能同时保存读锁和写锁">18. ReentrantReadWriteLock 的 state 为什么能同时保存读锁和写锁</h2>
 <p>经典实现把一个 <code>int</code> 拆成两部分。</p>
 <pre><code class="language-text">31                     16 15                    0
 +------------------------+----------------------+
@@ -2946,7 +2946,7 @@ static int exclusiveCount(int c) {
 <p><strong>位运算复用单个原子 state。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>18.1 读锁与写锁不能简单理解成“读多写少就一定应该用”</h3>
+<h3 id="181-读锁与写锁不能简单理解成读多写少就一定应该用">18.1 读锁与写锁不能简单理解成“读多写少就一定应该用”</h3>
 <p><code>ReentrantReadWriteLock</code> 适合：</p>
 <pre><code class="language-text">读操作多
 写操作相对少
@@ -2968,7 +2968,7 @@ static int exclusiveCount(int c) {
 尾延迟目标
 </code></pre>
 <hr class="markdown-hr">
-<h2>19. CAS 无锁、AQS 锁、synchronized：真正应该怎么选</h2>
+<h2 id="19-cas-无锁aqs-锁synchronized真正应该怎么选">19. CAS 无锁、AQS 锁、synchronized：真正应该怎么选</h2>
 <p>不要从“哪个更高级”开始选。</p>
 <p>可以按照以下情况来判断：</p>
 <pre><code class="language-text">临界区多长？
@@ -2982,7 +2982,7 @@ static int exclusiveCount(int c) {
 是否只是状态更新？
 </code></pre>
 <hr class="markdown-hr">
-<h3>19.1 选型总图</h3>
+<h3 id="191-选型总图">19.1 选型总图</h3>
 <pre><code class="language-mermaid">graph TD
 
     A[需要线程安全] --&gt; B{只是单变量原子更新?}
@@ -3010,7 +3010,7 @@ static int exclusiveCount(int c) {
     M --&gt;|否| L
 </code></pre>
 <hr class="markdown-hr">
-<h3>19.2 场景速查</h3>
+<h3 id="192-场景速查">19.2 场景速查</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -3068,7 +3068,7 @@ static int exclusiveCount(int c) {
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h3>19.3 CAS 什么时候应该改成锁</h3>
+<h3 id="193-cas-什么时候应该改成锁">19.3 CAS 什么时候应该改成锁</h3>
 <p>看到下面的信号，就要警惕：</p>
 <pre><code class="language-text">CAS 重试次数很高
 CPU 使用率异常
@@ -3091,7 +3091,7 @@ LongAdder
 AQS 锁
 </code></pre>
 <hr class="markdown-hr">
-<h3>19.4 AQS 什么时候不划算</h3>
+<h3 id="194-aqs-什么时候不划算">19.4 AQS 什么时候不划算</h3>
 <p>例如：</p>
 <pre><code class="language-java">for (int i = 0; i &lt; 100; i++) {
     counter++;
@@ -3112,7 +3112,7 @@ unpark
 <p>通常可能没有意义。</p>
 <p>此时 CAS 或 JVM 优化后的 <code>synchronized</code> 可能更加合适。</p>
 <hr class="markdown-hr">
-<h2>20. 金融、交易、低延迟场景怎么理解</h2>
+<h2 id="20-金融交易低延迟场景怎么理解">20. 金融、交易、低延迟场景怎么理解</h2>
 <blockquote class="markdown-blockquote">
 <p><strong>前提：系统有足够 CPU 预算，而且竞争时间足够短、并且尾延迟比 CPU 成本更加重要。</strong></p>
 <p>此时<strong>宁可自旋，也尽量不要 park</strong>。</p>
@@ -3133,8 +3133,8 @@ unpark
 <pre><code class="language-text">高竞争锁 + 大量 park/unpark
 </code></pre>
 <hr class="markdown-hr">
-<h2>21. 工程上最容易踩的坑</h2>
-<h3>21.1 unlock 没写 finally</h3>
+<h2 id="21-工程上最容易踩的坑">21. 工程上最容易踩的坑</h2>
+<h3 id="211-unlock-没写-finally">21.1 unlock 没写 finally</h3>
 <p>错误：</p>
 <pre><code class="language-java">lock.lock();
 
@@ -3155,7 +3155,7 @@ try {
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>21.2 持锁做 RPC / DB / 回调</h3>
+<h3 id="212-持锁做-rpc-db-回调">21.2 持锁做 RPC / DB / 回调</h3>
 <p>错误模型：</p>
 <pre><code class="language-text">拿锁
  ↓
@@ -3178,7 +3178,7 @@ try {
 <p><strong>把慢操作移到锁外，把锁内逻辑压缩到最短。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>21.3 用 sleep 代替条件等待</h3>
+<h3 id="213-用-sleep-代替条件等待">21.3 用 sleep 代替条件等待</h3>
 <p>错误：</p>
 <pre><code class="language-java">while (queue.isEmpty()) {
     Thread.sleep(100);
@@ -3199,7 +3199,7 @@ Future
 </code></pre>
 <p>等专用同步机制。</p>
 <hr class="markdown-hr">
-<h3>21.4 吞掉 InterruptedException</h3>
+<h3 id="214-吞掉-interruptedexception">21.4 吞掉 InterruptedException</h3>
 <p>错误：</p>
 <pre><code class="language-java">try {
     condition.await();
@@ -3213,7 +3213,7 @@ Future
 </code></pre>
 <p>具体是否重新抛出、转成业务异常或结束线程，要由任务的取消语义决定。</p>
 <hr class="markdown-hr">
-<h3>21.5 LongAdder 用作精确余额</h3>
+<h3 id="215-longadder-用作精确余额">21.5 LongAdder 用作精确余额</h3>
 <p>错误：</p>
 <pre><code class="language-java">LongAdder balance = new LongAdder();
 balance.add(-100);
@@ -3230,7 +3230,7 @@ balance.add(-100);
 <p><strong>LongAdder 的设计目标就是高并发统计，它的 <code>sum()</code> 不是原子快照，也不适合作为强一致状态控制。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>21.6 自定义 AQS 只重写 tryAcquire，不考虑释放语义</h3>
+<h3 id="216-自定义-aqs-只重写-tryacquire不考虑释放语义">21.6 自定义 AQS 只重写 tryAcquire，不考虑释放语义</h3>
 <p>自定义 AQS 时最危险的思维：</p>
 <pre><code class="language-text">能抢到锁就行
 </code></pre>
@@ -3248,7 +3248,7 @@ tryRelease
 </code></pre>
 <p>必须成对设计。</p>
 <hr class="markdown-hr">
-<h2>22. 排查线上线程阻塞：从现象反推底层机制</h2>
+<h2 id="22-排查线上线程阻塞从现象反推底层机制">22. 排查线上线程阻塞：从现象反推底层机制</h2>
 <p>出现：</p>
 <pre><code class="language-text">CPU 高
 </code></pre>
@@ -3285,7 +3285,7 @@ parkUntil
 Condition.await(timeout)
 </code></pre>
 <hr class="markdown-hr">
-<h3>22.1 jstack 的基本思路</h3>
+<h3 id="221-jstack-的基本思路">22.1 jstack 的基本思路</h3>
 <p>看到：</p>
 <pre><code class="language-text">&quot;worker-1&quot; WAITING (parking)
 </code></pre>
@@ -3300,7 +3300,7 @@ at AbstractQueuedSynchronizer...
 <pre><code class="language-text">到底在等待哪个同步器对象
 </code></pre>
 <hr class="markdown-hr">
-<h3>22.2 不要看到 WAITING 就认为“死锁”</h3>
+<h3 id="222-不要看到-waiting-就认为死锁">22.2 不要看到 WAITING 就认为“死锁”</h3>
 <p>这是非常典型的误判。</p>
 <pre><code class="language-text">WAITING
 </code></pre>
@@ -3323,7 +3323,7 @@ Future.get
 线程之间的依赖关系
 </code></pre>
 <hr class="markdown-hr">
-<h2>23. 性能测试：为什么不要自己用 currentTimeMillis 测 CAS 和锁</h2>
+<h2 id="23-性能测试为什么不要自己用-currenttimemillis-测-cas-和锁">23. 性能测试：为什么不要自己用 currentTimeMillis 测 CAS 和锁</h2>
 <p>错误：</p>
 <pre><code class="language-java">long start = System.currentTimeMillis();
 
@@ -3360,7 +3360,7 @@ threads
 不同临界区长度
 </code></pre>
 <hr class="markdown-hr">
-<h3>23.1 真正有价值的压测维度</h3>
+<h3 id="231-真正有价值的压测维度">23.1 真正有价值的压测维度</h3>
 <p>不要只比较：</p>
 <pre><code class="language-text">CAS = 10 ns
 Lock = 30 ns
@@ -3394,7 +3394,7 @@ GC
 <p><strong>锁的性能不是一个固定数字，而是一个随负载模型变化的函数。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>24. CAS、AQS、LockSupport 的底层逻辑串联</h2>
+<h2 id="24-casaqslocksupport-的底层逻辑串联">24. CAS、AQS、LockSupport 的底层逻辑串联</h2>
 <p>现在可以把整个故事完整串起来：</p>
 <pre><code class="language-text">第一层：CAS
 -------------------------
@@ -3455,7 +3455,7 @@ signal
 </code></pre>
 <p>这就是本文真正应该建立起来的知识体系。</p>
 <hr class="markdown-hr">
-<h2>25. 一套完整的认知模型</h2>
+<h2 id="25-一套完整的认知模型">25. 一套完整的认知模型</h2>
 <p>可以把 Java 并发底层简单理解成：</p>
 <pre><code class="language-text">CPU 原子性
     ↓
@@ -3496,8 +3496,8 @@ LockSupport
 </code></pre>
 <p>再把这些机制组合成一个可以复用的同步器框架。</p>
 <hr class="markdown-hr">
-<h2>26. 最后重新理解“无锁 vs 有锁”</h2>
-<h3>26.1 CAS / 无锁</h3>
+<h2 id="26-最后重新理解无锁-vs-有锁">26. 最后重新理解“无锁 vs 有锁”</h2>
+<h3 id="261-cas-无锁">26.1 CAS / 无锁</h3>
 <p>特点：</p>
 <pre><code class="language-text">失败 → 重试
 </code></pre>
@@ -3514,7 +3514,7 @@ ABA
 重试风暴
 </code></pre>
 <hr class="markdown-hr">
-<h3>26.2 AQS / 阻塞锁</h3>
+<h3 id="262-aqs-阻塞锁">26.2 AQS / 阻塞锁</h3>
 <p>特点：</p>
 <pre><code class="language-text">失败
  ↓
@@ -3535,7 +3535,7 @@ park
 尾延迟可能受调度影响
 </code></pre>
 <hr class="markdown-hr">
-<h3>26.3 synchronized</h3>
+<h3 id="263-synchronized">26.3 synchronized</h3>
 <p>特点：</p>
 <pre><code class="language-text">JVM 内建
 语法简单
@@ -3555,129 +3555,129 @@ park
 <p><strong>不存在绝对高级的同步方式，只有与负载模型匹配的同步方式。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>27. 汇总小结</h2>
-<h3>27.1 什么是 CAS？</h3>
+<h2 id="27-汇总小结">27. 汇总小结</h2>
+<h3 id="271-什么是-cas">27.1 什么是 CAS？</h3>
 <blockquote class="markdown-blockquote">
 <p>CAS 是一种原子条件更新原语：只有当前值等于预期值时才写入新值，否则失败，不修改共享状态。</p>
 </blockquote>
-<h3>27.2 CAS 是 Java 语言提供的吗？</h3>
+<h3 id="272-cas-是-java-语言提供的吗">27.2 CAS 是 Java 语言提供的吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>不是。Java 通过原子类、VarHandle、Unsafe 等入口使用底层原子更新能力，最终由 JVM 映射到目标 CPU 的原子机制。</p>
 </blockquote>
-<h3>27.3 CAS 失败怎么办？</h3>
+<h3 id="273-cas-失败怎么办">27.3 CAS 失败怎么办？</h3>
 <blockquote class="markdown-blockquote">
 <p>最常见是重新读取并重试，也就是自旋；竞争高时应考虑退避、分段化或改为阻塞同步。</p>
 </blockquote>
-<h3>27.4 CAS 有什么问题？</h3>
+<h3 id="274-cas-有什么问题">27.4 CAS 有什么问题？</h3>
 <blockquote class="markdown-blockquote">
 <p>ABA、自旋浪费 CPU、单变量更新能力有限、复杂多状态操作难以维护。</p>
 </blockquote>
-<h3>27.5 ABA 怎么解决？</h3>
+<h3 id="275-aba-怎么解决">27.5 ABA 怎么解决？</h3>
 <blockquote class="markdown-blockquote">
 <p>用版本戳、标记位或把状态封装到不可变对象中。</p>
 </blockquote>
-<h3>27.6 AtomicLong 和 LongAdder 怎么选？</h3>
+<h3 id="276-atomiclong-和-longadder-怎么选">27.6 AtomicLong 和 LongAdder 怎么选？</h3>
 <blockquote class="markdown-blockquote">
 <p>精确原子状态更新用 AtomicLong；高并发统计计数优先 LongAdder。</p>
 </blockquote>
-<h3>27.7 LongAdder 为什么快？</h3>
+<h3 id="277-longadder-为什么快">27.7 LongAdder 为什么快？</h3>
 <blockquote class="markdown-blockquote">
 <p>高竞争时把一个热点拆成多个 Cell，让线程分散更新，降低同一变量上的 CAS 冲突。</p>
 </blockquote>
-<h3>27.8 LongAdder 的 sum 是精确值吗？</h3>
+<h3 id="278-longadder-的-sum-是精确值吗">27.8 LongAdder 的 sum 是精确值吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>在没有并发更新时准确；并发更新期间不是原子快照。</p>
 </blockquote>
-<h3>27.9 AQS 是锁吗？</h3>
+<h3 id="279-aqs-是锁吗">27.9 AQS 是锁吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>不是。AQS 是同步器模板框架。</p>
 </blockquote>
-<h3>27.10 AQS 核心是什么？</h3>
+<h3 id="2710-aqs-核心是什么">27.10 AQS 核心是什么？</h3>
 <blockquote class="markdown-blockquote">
 <p><code>state + 同步队列 + CAS + park/unpark + 模板方法</code>。</p>
 </blockquote>
-<h3>27.11 AQS 为什么是双向链表？</h3>
+<h3 id="2711-aqs-为什么是双向链表">27.11 AQS 为什么是双向链表？</h3>
 <blockquote class="markdown-blockquote">
 <p>需要前驱关系做等待协议，也需要在节点取消、后继链接异常时利用 <code>prev</code> 从后往前恢复可用节点。</p>
 </blockquote>
-<h3>27.12 为什么 AQS 需要 Node？</h3>
+<h3 id="2712-为什么-aqs-需要-node">27.12 为什么 AQS 需要 Node？</h3>
 <blockquote class="markdown-blockquote">
 <p>因为多个等待线程不能只靠一个 <code>state</code> 表达“谁在等待、谁要唤醒、谁取消了”。</p>
 </blockquote>
-<h3>27.13 SIGNAL 是什么？</h3>
+<h3 id="2713-signal-是什么">27.13 SIGNAL 是什么？</h3>
 <blockquote class="markdown-blockquote">
 <p>当前节点要在释放/取消时负责唤醒后继。</p>
 </blockquote>
-<h3>27.14 被 unpark 就拿到锁了吗？</h3>
+<h3 id="2714-被-unpark-就拿到锁了吗">27.14 被 unpark 就拿到锁了吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>不是。unpark 只是让线程重新具备继续执行的机会，线程醒来后必须再次 tryAcquire。</p>
 </blockquote>
-<h3>27.15 为什么需要 for(;;)？</h3>
+<h3 id="2715-为什么需要-for">27.15 为什么需要 for(;;)？</h3>
 <blockquote class="markdown-blockquote">
 <p>因为 park/wait 可能虚假唤醒，而且被唤醒也不代表条件成立。</p>
 </blockquote>
-<h3>27.16 AQS 为什么不是纯自旋？</h3>
+<h3 id="2716-aqs-为什么不是纯自旋">27.16 AQS 为什么不是纯自旋？</h3>
 <blockquote class="markdown-blockquote">
 <p>因为高竞争下纯自旋会持续消耗 CPU，所以 AQS 会在一定条件下把线程挂起。</p>
 </blockquote>
-<h3>27.17 ReentrantLock 如何实现重入？</h3>
+<h3 id="2717-reentrantlock-如何实现重入">27.17 ReentrantLock 如何实现重入？</h3>
 <blockquote class="markdown-blockquote">
 <p>owner 记录持有线程，state 记录重入次数；同线程再次获取时直接增加 state。</p>
 </blockquote>
-<h3>27.18 为什么释放两次才真正解锁？</h3>
+<h3 id="2718-为什么释放两次才真正解锁">27.18 为什么释放两次才真正解锁？</h3>
 <blockquote class="markdown-blockquote">
 <p>因为第一次 unlock 只是在减少重入计数，state 归零才是真正释放。</p>
 </blockquote>
-<h3>27.19 公平锁与非公平锁谁快？</h3>
+<h3 id="2719-公平锁与非公平锁谁快">27.19 公平锁与非公平锁谁快？</h3>
 <blockquote class="markdown-blockquote">
 <p>非公平锁通常吞吐更高，但不是任何负载都快一个数量级；具体差距需要压测。</p>
 </blockquote>
-<h3>27.20 公平锁是绝对 FIFO 吗？</h3>
+<h3 id="2720-公平锁是绝对-fifo-吗">27.20 公平锁是绝对 FIFO 吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>不是。它主要控制锁获取顺序，不能代替操作系统线程调度公平。</p>
 </blockquote>
-<h3>27.21 公平锁的 tryLock() 会遵守公平吗？</h3>
+<h3 id="2721-公平锁的-trylock-会遵守公平吗">27.21 公平锁的 tryLock() 会遵守公平吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>无参 <code>tryLock()</code> 可以插队；带超时的获取路径可以遵守公平策略。</p>
 </blockquote>
-<h3>27.22 Condition 和 wait 的区别？</h3>
+<h3 id="2722-condition-和-wait-的区别">27.22 Condition 和 wait 的区别？</h3>
 <blockquote class="markdown-blockquote">
 <p><code>Condition</code> 与 <code>Lock</code> 绑定，可以拥有多个条件队列；<code>wait</code> 与对象 monitor 绑定。</p>
 </blockquote>
-<h3>27.23 Condition.signal() 会直接把锁交给等待线程吗？</h3>
+<h3 id="2723-conditionsignal-会直接把锁交给等待线程吗">27.23 Condition.signal() 会直接把锁交给等待线程吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>不会。它主要把节点从条件队列迁移到同步队列，之后线程还要重新获取锁。</p>
 </blockquote>
-<h3>27.24 CountDownLatch 可以重复使用吗？</h3>
+<h3 id="2724-countdownlatch-可以重复使用吗">27.24 CountDownLatch 可以重复使用吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>不能。它是一次性的同步器。</p>
 </blockquote>
-<h3>27.25 synchronized 和 ReentrantLock 怎么选？</h3>
+<h3 id="2725-synchronized-和-reentrantlock-怎么选">27.25 synchronized 和 ReentrantLock 怎么选？</h3>
 <blockquote class="markdown-blockquote">
 <p>简单互斥优先 synchronized；需要超时、中断、多个 Condition、公平策略等能力时优先 ReentrantLock。</p>
 </blockquote>
-<h3>27.26 JDK 8 的偏向锁现在还能直接照搬吗？</h3>
+<h3 id="2726-jdk-8-的偏向锁现在还能直接照搬吗">27.26 JDK 8 的偏向锁现在还能直接照搬吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>不能。偏向锁从 JDK 15 起默认关闭并废弃相关参数，现代 JDK 学习应把它视为历史实现知识。</p>
 </blockquote>
-<h3>27.27 JDK 21 的 AQS 为什么找不到 waitStatus？</h3>
+<h3 id="2727-jdk-21-的-aqs-为什么找不到-waitstatus">27.27 JDK 21 的 AQS 为什么找不到 waitStatus？</h3>
 <blockquote class="markdown-blockquote">
 <p>因为 AQS 的内部 Node 实现已经演进，现代源码使用 <code>status</code>、不同 Node 类型等结构；同步思想仍然是 state + 队列 + CAS + park/unpark。</p>
 </blockquote>
-<h3>27.28 join() 和 CAS 有关系吗？</h3>
+<h3 id="2728-join-和-cas-有关系吗">27.28 join() 和 CAS 有关系吗？</h3>
 <blockquote class="markdown-blockquote">
 <p>没有直接关系。CAS Demo 里使用 join 是为了等待工作线程完成。</p>
 </blockquote>
-<h3>27.29 为什么 join 内部用 while？</h3>
+<h3 id="2729-为什么-join-内部用-while">27.29 为什么 join 内部用 while？</h3>
 <blockquote class="markdown-blockquote">
 <p>因为底层 wait 可能虚假唤醒，必须重复检查 <code>isAlive()</code>。</p>
 </blockquote>
-<h3>27.30 CAS 什么时候应该换成锁？</h3>
+<h3 id="2730-cas-什么时候应该换成锁">27.30 CAS 什么时候应该换成锁？</h3>
 <blockquote class="markdown-blockquote">
 <p>当竞争激烈、CAS 重试次数高、CPU 被空转占满，或者临界区较长/包含阻塞等待时，应优先考虑阻塞同步器。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>28. 速查表</h2>
+<h2 id="28-速查表">28. 速查表</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -3767,7 +3767,7 @@ park
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>29. 常见错误清单</h2>
+<h2 id="29-常见错误清单">29. 常见错误清单</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -3869,7 +3869,7 @@ park
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>30. 最终结论</h2>
+<h2 id="30-最终结论">30. 最终结论</h2>
 <p>把全文压缩成四句话：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>CAS：解决“一个共享状态如何原子修改”。</strong></p>
@@ -3919,7 +3919,7 @@ park
 <p><strong>AQS 并不是 CAS 的竞争对手，而是 CAS 在“竞争继续存在”之后的一种工程化扩展：先用 CAS 做轻量尝试，再用队列和 park/unpark 解决长时间竞争。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>31. 官方资料与源码参考</h2>
+<h2 id="31-官方资料与源码参考">31. 官方资料与源码参考</h2>
 <p>本文涉及版本差异时，优先以以下官方资料为准：</p>
 <ol class="markdown-ordered-list">
 <li><p>Java SE 21 <code>LockSupport</code> API<br><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/LockSupport.html">https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/LockSupport.html</a></p>

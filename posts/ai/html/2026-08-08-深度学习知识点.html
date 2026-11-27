@@ -301,8 +301,8 @@
         
       </div>
       <div class="post-body">
-        <h1>深度学习</h1>
-<h2>前置解惑——导数 / 梯度</h2>
+        <h1 id="深度学习">深度学习</h1>
+<h2 id="前置解惑导数-梯度">前置解惑——导数 / 梯度</h2>
 <p><strong>1. 模型训练的本质：改错</strong></p>
 <p>神经网络一开始权重是随机的，预测全是错的。我们需要：<strong>一点点修改权重，让错误越来越小</strong>。</p>
 <p><strong>2. 问题来了：权重到底该调大还是调小？调多少？</strong></p>
@@ -322,10 +322,10 @@
 <p><strong>梯度就是告诉模型：每个权重往哪边改、改多大，能让错误变小。</strong></p>
 <p>没有梯度，模型完全不知道怎么更新参数，训练彻底不成立。</p>
 <hr class="markdown-hr">
-<h2>完整串行</h2>
+<h2 id="完整串行">完整串行</h2>
 <p>知识串联总结（张量→梯度→自动微分→损失函数→梯度下降→CNN→RNN）</p>
 <hr class="markdown-hr">
-<h2>1、张量运算：深度学习的底层载体（地基）</h2>
+<h2 id="1张量运算深度学习的底层载体地基">1、张量运算：深度学习的底层载体（地基）</h2>
 <p>张量就是多维数组，是PyTorch唯一计算单元：</p>
 <ul class="markdown-list">
 <li><p>标量=0维、向量=1维、矩阵=2维、图像/批次数据=3-4维张量</p>
@@ -340,7 +340,7 @@
 <blockquote class="markdown-blockquote">
 <p><strong>一句话：所有数据、权重、计算结果，全部必须是张量。</strong></p>
 </blockquote>
-<h2>2、导数/梯度：模型优化的数学指南针</h2>
+<h2 id="2导数梯度模型优化的数学指南针">2、导数/梯度：模型优化的数学指南针</h2>
 <p>导数代表函数在某一点的<strong>变化速率</strong>。<br>在深度学习里我们叫<strong>梯度</strong>（多元函数的导数）：</p>
 <ul class="markdown-list">
 <li><p>目标：算出<strong>损失函数</strong>对每一个权重参数的梯度，看权重往哪个方向调整，能让损失变小。</p>
@@ -355,7 +355,7 @@
 <blockquote class="markdown-blockquote">
 <p><strong>一句话：梯度给模型指明“改错方向”，是训练的核心依据。</strong></p>
 </blockquote>
-<h2>3、自动微分（Autograd）：自动算梯度的工具</h2>
+<h2 id="3自动微分autograd自动算梯度的工具">3、自动微分（Autograd）：自动算梯度的工具</h2>
 <p>自动微分 = 不用手写求导公式，框架自动计算导数。</p>
 <ol class="markdown-ordered-list">
 <li>给张量开启 <code>requires_grad=True</code>，标记它为<strong>可求导参数（权重）</strong></li>
@@ -366,7 +366,7 @@
 <blockquote class="markdown-blockquote">
 <p>一句话：<strong>自动微分就是深度学习的计算器，自动算出梯度，是训练的核心引擎。</strong></p>
 </blockquote>
-<h2>4、损失函数：衡量模型“错得有多离谱”</h2>
+<h2 id="4损失函数衡量模型错得有多离谱">4、损失函数：衡量模型“错得有多离谱”</h2>
 <p>前向传播输出预测值，需要和真实标签对比。</p>
 <p><strong>损失函数 = 误差打分器</strong></p>
 <ul class="markdown-list">
@@ -436,7 +436,7 @@
 <td>对齐教师与学生分布</td>
 </tr>
 </tbody></table>
-<h2>5、梯度下降算法：真正的“参数更新规则”</h2>
+<h2 id="5梯度下降算法真正的参数更新规则">5、梯度下降算法：真正的“参数更新规则”</h2>
 <p>有了梯度、有了损失，怎么更新权重？靠梯度下降。</p>
 <p>核心逻辑：<strong>沿着梯度反方向更新权重，降低损失</strong></p>
 <p>重点算法：Adam（整合了Momentum以及RMSProp的优点思想）</p>
@@ -450,7 +450,7 @@
 <blockquote class="markdown-blockquote">
 <p><strong>一句话：梯度下降是让模型不断自我修正、迭代变准的核心算法。</strong></p>
 </blockquote>
-<h2>6、学习率：控制模型“改错幅度”</h2>
+<h2 id="6学习率控制模型改错幅度">6、学习率：控制模型“改错幅度”</h2>
 <p>梯度只告诉我们<strong>往哪改</strong>，学习率告诉我们<strong>改多少</strong></p>
 <p><strong>学习率过大/过小的缺点：</strong></p>
 <ul class="markdown-list">
@@ -465,7 +465,7 @@
 <blockquote class="markdown-blockquote">
 <p><strong>一句话：学习率决定模型训练的快慢与稳定性，是最关键的超参数。</strong></p>
 </blockquote>
-<h2>7、激活函数：给网络赋予非线性能力</h2>
+<h2 id="7激活函数给网络赋予非线性能力">7、激活函数：给网络赋予非线性能力</h2>
 <p>纯线性层无论叠多深，都等价于单层网络，只能拟合直线。激活函数引入<strong>非线性</strong>，让网络能拟合复杂规律。</p>
 <p>作用：<strong>引入非线性</strong>，打破纯线性的限制。</p>
 <p>常见：Sigmoid、Tanh、ReLU(Leaky ReLU、PPReLU)</p>
@@ -482,7 +482,7 @@
 <blockquote class="markdown-blockquote">
 <p><strong>一句话：激活函数给神经网络解锁学习复杂模式的能力。没有激活函数，深层神经网络毫无意义。</strong></p>
 </blockquote>
-<h2>8、CNN卷积神经网络：专攻图像、空间特征</h2>
+<h2 id="8cnn卷积神经网络专攻图像空间特征">8、CNN卷积神经网络：专攻图像、空间特征</h2>
 <p>普通全连接网络看不懂图片（像素有位置关系），专门设计CNN：</p>
 <ul class="markdown-list">
 <li><p>核心：卷积核、滑动窗口、提取局部特征</p>
@@ -495,7 +495,7 @@
 <blockquote class="markdown-blockquote">
 <p><strong>一句话：CNN是专门用来处理网格结构数据（图片）的网络，擅长视觉任务。</strong></p>
 </blockquote>
-<h2>9、RNN循环神经网络：专攻时序、序列数据</h2>
+<h2 id="9rnn循环神经网络专攻时序序列数据">9、RNN循环神经网络：专攻时序、序列数据</h2>
 <p>图片是静态的，文本、语音、时间序列是<strong>前后有关系</strong>的数据。</p>
 <ul class="markdown-list">
 <li><p>RNN拥有记忆单元，保存上一时刻信息</p>
@@ -509,7 +509,7 @@
 <p><strong>一句话：RNN专门处理前后依赖的序列数据，让模型拥有“记忆”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>10、神经网络：多层张量运算堆叠出来的模型</h2>
+<h2 id="10神经网络多层张量运算堆叠出来的模型">10、神经网络：多层张量运算堆叠出来的模型</h2>
 <p>神经网络 = 一层层**线性变换（张量矩阵乘法）**的叠加。<br>单层计算：<code>输出 = 权重 @ 输入 + 偏置</code>（纯张量矩阵运算）</p>
 <ul class="markdown-list">
 <li><p>如果只有多层线性运算，无论堆多少层，整个网络本质<strong>还是一个线性函数，拟合不了复杂曲线</strong>。<br>👉 这就引出了激活函数！</p>
@@ -525,7 +525,7 @@
 <p>一句话：神经网络是一堆带权重的张量运算；但是光有它表达能力有限。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>最终完整闭环逻辑</h2>
+<h2 id="最终完整闭环逻辑">最终完整闭环逻辑</h2>
 <p><strong>数据转张量 → 网络前向计算（线性+激活）→ 得到预测值 → 损失函数计算误差 → 自动微分求梯度（导数）→ 梯度下降算更新方向 → 学习率控制更新幅度 → 更新权重 → 循环迭代收敛</strong></p>
 <p>在此基础上：</p>
 <ul class="markdown-list">

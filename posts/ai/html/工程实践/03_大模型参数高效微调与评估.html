@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第三部分：大模型微调实战——PEFT、基线、迭代训练与效果验证 | 北辰</title>
+  <link rel="stylesheet" href="../../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../../index.html">首页</a>
+  <a href="../../../../html/project/project.html">项目</a>
+  <a href="../../../../html/skill/skill.html">技术</a>
+  <a href="../../../../html/ai/ai.html">AI</a>
+  <a href="../../../../html/daily/daily.html">日常</a>
+  <a href="../../../../about.html">关于</a>
+  <a href="../../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>第三部分：大模型微调实战——PEFT、基线、迭代训练与效果验证</h1>
+        <div class="post-meta">发布日期：2026-10-19</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">提示学习与模型微调</span>
+          <span class="post-tag">LoRA</span> <span class="post-tag">QLoRA</span> <span class="post-tag">数据集清洗</span> <span class="post-tag">评测</span> <span class="post-tag">迭代训练</span>
+          <span class="post-tag language">Python</span> <span class="post-tag language">Bash</span>
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <h1 id="第三部分大模型微调实战peft基线迭代训练与效果验证">第三部分：大模型微调实战——PEFT、基线、迭代训练与效果验证</h1>
+<blockquote class="markdown-blockquote">
+<p>核心原则：<strong>微调不是为了让模型“更聪明”，而是让它在明确的任务分布上更稳定地达到目标</strong>。开始训练之前先建立基线；训练之后用未参与训练的数据评估；每一轮都根据失败样本决定改什么。</p>
+</blockquote>
+<h2 id="目录">目录</h2>
+<ul class="markdown-list">
+<li><a href="#1-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E9%9C%80%E8%A6%81%E5%BE%AE%E8%B0%83">1. 什么时候需要微调</a></li>
+<li><a href="#2-%E5%85%88%E5%8C%BA%E5%88%86%E8%AE%AD%E7%BB%83%E4%BB%BB%E5%8A%A1">2. 先区分训练任务</a></li>
+<li><a href="#3-%E5%8F%82%E6%95%B0%E9%AB%98%E6%95%88%E5%BE%AE%E8%B0%83%E6%96%B9%E6%B3%95%E5%85%A8%E6%99%AF">3. 参数高效微调方法全景</a></li>
+<li><a href="#4-%E5%BE%AE%E8%B0%83%E5%9F%BA%E7%BA%BF%E6%80%8E%E4%B9%88%E5%BB%BA%E7%AB%8B">4. 微调基线怎么建立</a></li>
+<li><a href="#5-%E6%95%B0%E6%8D%AE%E9%9B%86%E8%AE%BE%E8%AE%A1%E4%B8%8E%E6%B8%85%E6%B4%97">5. 数据集设计与清洗</a></li>
+<li><a href="#6-%E4%B8%80%E6%AC%A1%E5%AE%8C%E6%95%B4%E7%9A%84-loraqlora-%E8%AE%AD%E7%BB%83%E6%B5%81%E7%A8%8B">6. 一次完整的 LoRA/QLoRA 训练流程</a></li>
+<li><a href="#7-%E5%BE%AE%E8%B0%83%E5%90%8E%E5%A6%82%E4%BD%95%E9%AA%8C%E8%AF%81%E6%95%88%E6%9E%9C">7. 微调后如何验证效果</a></li>
+<li><a href="#8-%E5%A6%82%E4%BD%95%E5%81%9A%E7%AC%AC%E4%BA%8C%E8%BD%AE%E5%BE%AE%E8%B0%83">8. 如何做第二轮微调</a></li>
+<li><a href="#9-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%8E%92%E6%9F%A5">9. 常见问题与排查</a></li>
+<li><a href="#10-%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99">10. 官方资料</a></li>
+</ul>
+<h2 id="1-什么时候需要微调">1. 什么时候需要微调</h2>
+<p>建议按下面优先级判断：</p>
+<ol class="markdown-ordered-list">
+<li><strong>模型不会因为不知道内部知识就一定需要微调</strong>。如果答案来自持续变化的企业文档，优先评估 RAG 和数据管道。</li>
+<li><strong>输出格式不稳定</strong>：先尝试结构化输出、Schema 校验、少样本示例；仍不稳定且任务固定时，才评估 SFT。</li>
+<li><strong>特定分类/抽取/措辞风格</strong>：如果有足够高质量样本，PEFT 往往适合。</li>
+<li><strong>领域术语和任务行为需要稳定适配</strong>：可以考虑监督微调；持续预训练适合补领域语言分布，但成本和风险更高。</li>
+<li><strong>复杂推理或工具调用质量不足</strong>：先定位是模型能力、工具定义、提示词、检索、权限还是流程问题，不要用微调掩盖系统设计缺陷。</li>
+</ol>
+<p>一句话：RAG 主要补“当前事实与证据”，SFT 主要调整“如何按照任务要求回答”。两者可以组合使用。</p>
+<h2 id="2-先区分训练任务">2. 先区分训练任务</h2>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>训练任务</th>
+<th>目标</th>
+<th>数据通常长什么样</th>
+<th>什么时候使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>继续预训练（CPT）</td>
+<td>继续学习领域文本分布或语言模式</td>
+<td>原始文本序列</td>
+<td>领域语料量充足，希望模型更熟悉术语/文体</td>
+</tr>
+<tr>
+<td>监督微调（SFT）</td>
+<td>学习输入到目标回答的映射</td>
+<td>指令、上下文、标准回答</td>
+<td>格式、任务行为、工具使用示例、风格适配</td>
+</tr>
+<tr>
+<td>偏好优化（DPO 等）</td>
+<td>让模型偏向更符合偏好的回答</td>
+<td>prompt、chosen、rejected</td>
+<td>有成对偏好数据，需要调整回答偏好</td>
+</tr>
+<tr>
+<td>强化学习类后训练（如 GRPO/PPO 等）</td>
+<td>用奖励/可验证结果优化行为</td>
+<td>Prompt、采样结果、奖励信号等</td>
+<td>有明确奖励、复杂推理/工具/可验证任务，训练复杂度较高</td>
+</tr>
+</tbody></table>
+<p>对多数工程师的第一轮实践，建议从 <strong>SFT + LoRA</strong> 开始。它易于理解、训练参数较少、方便保存适配器，也更容易对照基线验证。不要一开始就同时改变训练方法、模型、数据和 Prompt，否则无法归因效果。</p>
+<h2 id="3-参数高效微调方法全景">3. 参数高效微调方法全景</h2>
+<h3 id="31-全参数微调full-fine-tuning">3.1 全参数微调（Full Fine-tuning）</h3>
+<p>训练模型的大部分或全部参数。表达能力强，但显存、优化器状态、梯度、通信和存储成本都高；训练不当也更容易出现灾难性遗忘。适合资源充足、数据规模和任务目标明确的场景。</p>
+<h3 id="32-loralow-rank-adaptation">3.2 LoRA（Low-Rank Adaptation）</h3>
+<p>对原有权重冻结，在指定线性层旁新增低秩矩阵，使可训练更新可写为：</p>
+<p>[<br>W&#39;=W+\Delta W,\qquad \Delta W=BA<br>]</p>
+<p>其中 A、B 是低秩矩阵，秩由 <code>r</code> 控制。LoRA 训练参数显著少于全量更新，适配器可以独立保存，部署时再与基座模型组合或由推理服务加载。</p>
+<p>关键配置：</p>
+<ul class="markdown-list">
+<li><code>r</code>：秩越大，可训练容量一般越高，参数和显存也可能增加。</li>
+<li><code>lora_alpha</code>：缩放参数，常与 r 联合调参。</li>
+<li><code>lora_dropout</code>：适配器 Dropout，可用于抑制过拟合。</li>
+<li><code>target_modules</code>：选择哪些层注入 LoRA。不同架构命名不同，不能不看模型结构照搬。</li>
+</ul>
+<h3 id="33-qlora">3.3 QLoRA</h3>
+<p>QLoRA 的典型做法是以 4-bit 量化加载基座模型，再训练 LoRA 适配器。目标是降低基座权重占用，使有限显存也能微调相对大的模型。</p>
+<p>优点：显存占用更低；限制：训练速度、量化兼容性、数值细节和质量受实现影响。QLoRA 的“4-bit”主要描述基座权重存储，并不意味着激活、梯度和优化器状态都只有 4-bit。</p>
+<h3 id="34-其他常见-peft-方法">3.4 其他常见 PEFT 方法</h3>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>方法</th>
+<th>思路</th>
+<th>适用情况</th>
+<th>需要关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AdaLoRA</td>
+<td>根据训练过程调整可用低秩预算</td>
+<td>希望把参数预算分给更重要的层</td>
+<td>调参与实现比基础 LoRA 更复杂</td>
+</tr>
+<tr>
+<td>DoRA</td>
+<td>将权重方向与幅度进行分解后适配</td>
+<td>某些任务中希望改善 LoRA 的表达能力</td>
+<td>额外开销、实现和推理兼容性</td>
+</tr>
+<tr>
+<td>IA³</td>
+<td>学习缩放激活/内部表示的向量</td>
+<td>参数预算极低、结构支持匹配</td>
+<td>适配能力依赖架构与任务</td>
+</tr>
+<tr>
+<td>Prompt Tuning</td>
+<td>学习一小段连续的虚拟提示向量</td>
+<td>想冻结绝大部分模型参数的任务适配</td>
+<td>小模型/复杂任务效果未必够好</td>
+</tr>
+<tr>
+<td>Prefix Tuning</td>
+<td>在层或注意力机制中学习前缀表示</td>
+<td>需要更强的可训练提示机制</td>
+<td>推理实现和上下文开销需测量</td>
+</tr>
+<tr>
+<td>OFT / QOFT 等</td>
+<td>对部分权重作受约束变换</td>
+<td>某些对齐或参数高效训练实验</td>
+<td>工具链支持、训练稳定性和复现性</td>
+</tr>
+</tbody></table>
+<p>实际项目优先级：先把 LoRA 跑通，再与 QLoRA 比较显存/质量；只有基线分析显示有收益时，再比较 AdaLoRA、DoRA 或其他技术。</p>
+<h3 id="35-训练手段与训练目标不要混淆">3.5 训练手段与训练目标不要混淆</h3>
+<p>LoRA/QLoRA 是“怎样更新参数”的方法；SFT/DPO/GRPO 是“用什么目标训练”的方法。可以组合，例如 <strong>QLoRA + SFT</strong> 或在偏好优化中使用 PEFT。它们不是互斥的选项。</p>
+<h2 id="4-微调基线怎么建立">4. 微调基线怎么建立</h2>
+<p>“微调基线”最好拆成三层：</p>
+<ol class="markdown-ordered-list">
+<li><strong>基模基线</strong>：原始模型、不做任务微调，在标准评测集上的表现。</li>
+<li><strong>工程基线</strong>：原始模型 + 最佳提示词 + Schema/校验器/RAG/工具流程，在同一评测集上的表现。</li>
+<li><strong>微调基线</strong>：首轮训练之后，固定模型、数据、超参数、评测集和代码版本所得到的可复现版本。</li>
+</ol>
+<p>第二层很重要。否则，一个没有提示词示例、没有输出校验的基模可能表现很差，让微调看似提升巨大，但其实只是补上了系统设计缺陷。</p>
+<h3 id="41-冻结评测规格">4.1 冻结评测规格</h3>
+<p>建立一个评测表，至少包括：</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>task_id</td>
+<td>每条任务的稳定 ID</td>
+</tr>
+<tr>
+<td>category</td>
+<td>抽取、分类、摘要、问答、工具调用等任务类型</td>
+</tr>
+<tr>
+<td>input</td>
+<td>去标识化后的实际输入</td>
+</tr>
+<tr>
+<td>expected / rubric</td>
+<td>参考答案、必填字段、禁止项或判分标准</td>
+</tr>
+<tr>
+<td>risk_level</td>
+<td>失败代价，区分普通错误和高风险错误</td>
+</tr>
+<tr>
+<td>source</td>
+<td>样本来源、许可证或使用授权</td>
+</tr>
+<tr>
+<td>split</td>
+<td>train / validation / test</td>
+</tr>
+</tbody></table>
+<p>数据划分应该在训练开始之前完成。测试集需要尽可能独立；同一文档、同一客户或几乎重复的样本不能随机分散到 train 和 test，否则会产生数据泄漏。</p>
+<h3 id="42-建立质量门槛">4.2 建立质量门槛</h3>
+<p>例如为结构化抽取规定：</p>
+<ul class="markdown-list">
+<li>JSON 可解析率至少达到项目门槛；</li>
+<li>必填字段准确率不低于原工程基线；</li>
+<li>关键字段 Recall 达到业务要求；</li>
+<li>错误字段不允许导致高风险误操作；</li>
+<li>推理成本、p95 延迟和显存不超过部署上限。</li>
+</ul>
+<p>门槛应由业务风险决定，不能给所有项目套用一个数字。对医疗、金融或安全等高风险场景，还需要领域专家评审与更严格的治理流程。</p>
+<h2 id="5-数据集设计与清洗">5. 数据集设计与清洗</h2>
+<h3 id="51-高质量数据比堆数量重要">5.1 高质量数据比堆数量重要</h3>
+<p>优先收集代表性、准确、覆盖边界的样本，避免重复模板刷高训练集指标。数据应覆盖：</p>
+<ul class="markdown-list">
+<li>常见样本与长尾样本；</li>
+<li>缺字段、歧义、拼写错误和格式混乱；</li>
+<li>不该回答、信息不足、需要澄清的情况；</li>
+<li>与目标任务相似但不应该匹配的负例；</li>
+<li>输出边界：空值、<code>null</code>、数组、枚举、日期和单位。</li>
+</ul>
+<h3 id="52-对话数据格式示例">5.2 对话数据格式示例</h3>
+<p>JSONL 每一行一个 JSON 对象：</p>
+<pre><code class="language-json">{&quot;messages&quot;:[{&quot;role&quot;:&quot;system&quot;,&quot;content&quot;:&quot;你是工单分类助手，只能返回规定的 JSON。&quot;},{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;用户反馈：登录后页面一直转圈。&quot;},{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;{\&quot;category\&quot;:\&quot;登录异常\&quot;,\&quot;priority\&quot;:\&quot;P2\&quot;}&quot;}]}
+{&quot;messages&quot;:[{&quot;role&quot;:&quot;system&quot;,&quot;content&quot;:&quot;你是工单分类助手，只能返回规定的 JSON。&quot;},{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;用户说发票金额与订单不一致。&quot;},{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;{\&quot;category\&quot;:\&quot;发票问题\&quot;,\&quot;priority\&quot;:\&quot;P2\&quot;}&quot;}]}
+</code></pre>
+<p>不同工具对数据格式的要求不同。有的需要 <code>messages</code>，有的需要 <code>prompt</code>/<code>completion</code>，有的需要把对话转为文本。始终使用与模型一致的 chat template，别随意手工拼接角色 token。</p>
+<h3 id="53-数据清洗流程">5.3 数据清洗流程</h3>
+<ol class="markdown-ordered-list">
+<li>去重与近似去重；</li>
+<li>去除敏感个人信息、机密数据或未经许可的内容；</li>
+<li>规范统一日期、单位、编码、枚举和输出格式；</li>
+<li>人工抽样复核参考答案；</li>
+<li>划分训练、验证和测试集；</li>
+<li>记录数据版本、生成脚本与样本来源；</li>
+<li>用模型做数据增强时，必须检测合成错误，不能把生成答案视为天然正确。</li>
+</ol>
+<h3 id="54-输出规则要成为评测的一部分">5.4 输出规则要成为评测的一部分</h3>
+<p>例如模型任务要求只输出 JSON，那么只检查语义内容是不够的。还需要检查可解析率、字段类型、额外文本、字段遗漏、枚举值合法性以及无法判断时的处理行为。最好在训练时教会目标格式，并在推理端用程序进行严格校验。</p>
+<h2 id="6-一次完整的-loraqlora-训练流程">6. 一次完整的 LoRA/QLoRA 训练流程</h2>
+<h3 id="61-先固定工具栈">6.1 先固定工具栈</h3>
+<p>常见工程选择：</p>
+<ul class="markdown-list">
+<li><code>transformers</code>：模型加载、Tokenizer 和训练基础；</li>
+<li><code>datasets</code>：数据读取与处理；</li>
+<li><code>peft</code>：LoRA 等适配器；</li>
+<li><code>trl</code>：SFT 等后训练流程；</li>
+<li><code>LLaMA-Factory</code>：通过配置文件快速实践 LoRA、QLoRA、全参 SFT 等。</li>
+</ul>
+<p>版本之间的参数名和默认行为会变化。首次实践建议按一个工具的官方示例固定版本，不要拼凑多篇不同年代的代码。</p>
+<h3 id="62-安装示例">6.2 安装示例</h3>
+<pre><code class="language-bash">python -m venv .venv
+source .venv/bin/activate
+pip install -U torch transformers datasets peft trl accelerate
+</code></pre>
+<p>在 GPU 机器上，必须按照 PyTorch 官网与 CUDA 驱动选择合适的 Torch 包。对于较大的模型，优先先用经过验证的环境容器或训练平台。不要把上述简化安装命令直接当成所有 GPU 的生产安装方案。</p>
+<h3 id="63-训练代码示例qwen3-lora-sft">6.3 训练代码示例：Qwen3 + LoRA + SFT</h3>
+<p>假设准备两个文件：<code>data/train.jsonl</code> 和 <code>data/validation.jsonl</code>，每行包含 <code>messages</code> 数组，如上面的示例。以下用 SFTTrainer 展示核心训练流程；模型结构、LoRA 目标层、TRL 参数和显存设置可能需要按具体版本微调。</p>
+<pre><code class="language-python">from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import LoraConfig
+from trl import SFTConfig, SFTTrainer
+
+MODEL_ID = &quot;Qwen/Qwen3-8B&quot;
+
+# 数据：train.jsonl / validation.jsonl 每条样本均含 messages
+raw = load_dataset(
+    &quot;json&quot;,
+    data_files={
+        &quot;train&quot;: &quot;data/train.jsonl&quot;,
+        &quot;validation&quot;: &quot;data/validation.jsonl&quot;,
+    },
+)
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+if tokenizer.pad_token is None:
+    tokenizer.pad_token = tokenizer.eos_token
+
+def to_text(example):
+    # 使用模型自带 Chat Template，避免手写角色 token
+    text = tokenizer.apply_chat_template(
+        example[&quot;messages&quot;],
+        tokenize=False,
+        add_generation_prompt=False,
+    )
+    return {&quot;text&quot;: text}
+
+train_ds = raw[&quot;train&quot;].map(to_text)
+valid_ds = raw[&quot;validation&quot;].map(to_text)
+
+model = AutoModelForCausalLM.from_pretrained(
+    MODEL_ID,
+    torch_dtype=&quot;auto&quot;,
+)
+
+lora_config = LoraConfig(
+    r=16,
+    lora_alpha=32,
+    lora_dropout=0.05,
+    bias=&quot;none&quot;,
+    task_type=&quot;CAUSAL_LM&quot;,
+    # 以下常见于 Qwen/Llama 类结构，训练前先核对当前模型命名
+    target_modules=[
+        &quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;,
+        &quot;gate_proj&quot;, &quot;up_proj&quot;, &quot;down_proj&quot;,
+    ],
+)
+
+args = SFTConfig(
+    output_dir=&quot;outputs/qwen3-lora-v1&quot;,
+    per_device_train_batch_size=1,
+    per_device_eval_batch_size=1,
+    gradient_accumulation_steps=8,
+    learning_rate=2e-4,
+    num_train_epochs=2,
+    logging_steps=10,
+    eval_strategy=&quot;steps&quot;,
+    eval_steps=100,
+    save_steps=100,
+    save_total_limit=2,
+    max_length=2048,
+    dataset_text_field=&quot;text&quot;,
+    bf16=True,          # GPU 不支持 BF16 时，按环境选择 fp16 或其他配置
+    report_to=&quot;none&quot;,
+    packing=False,
+)
+
+trainer = SFTTrainer(
+    model=model,
+    args=args,
+    train_dataset=train_ds,
+    eval_dataset=valid_ds,
+    peft_config=lora_config,
+    processing_class=tokenizer,
+)
+
+trainer.train()
+trainer.save_model(&quot;outputs/qwen3-lora-v1/final-adapter&quot;)
+tokenizer.save_pretrained(&quot;outputs/qwen3-lora-v1/final-adapter&quot;)
+</code></pre>
+<p>注意事项：</p>
+<ul class="markdown-list">
+<li>Qwen3-8B 对普通显存不算小。代码用于说明流程，不保证在任意单卡上直接跑通；显存不足时可选择更小模型、QLoRA、gradient checkpointing 或减少序列长度。</li>
+<li><code>bf16=True</code> 需要硬件支持；要根据实际 GPU 能力设置 <code>bf16</code> 或 <code>fp16</code>，不能两者都不检查。</li>
+<li><code>target_modules</code> 必须核对模型实际层名称；训练开始前检查可训练参数量与适配器是否正确注入。</li>
+<li><code>max_length</code>、学习率、轮数、LoRA rank 都是实验变量，应由验证集和训练资源共同决定。</li>
+<li>保存结果可能是 Adapter，而不是完整基座权重。部署时必须加载与训练时一致的 Base 模型版本和适配器。</li>
+</ul>
+<h3 id="64-如果要更快速地从工具链开始">6.4 如果要更快速地从工具链开始</h3>
+<p>可以先按 LLaMA-Factory 官方示例训练，例如：</p>
+<pre><code class="language-bash">llamafactory-cli train examples/train_lora/qwen3_lora_sft.yaml
+</code></pre>
+<p>这个命令要求处于 LLaMA-Factory 仓库、配置和模型可用，并且硬件/依赖满足要求。建议先阅读该 YAML，弄明白模型、数据、微调方法、训练参数和输出路径，再改为自己的数据，而不是盲目执行。</p>
+<h2 id="7-微调后如何验证效果">7. 微调后如何验证效果</h2>
+<h3 id="71-训练-loss-不是最终质量">7.1 训练 loss 不是最终质量</h3>
+<ul class="markdown-list">
+<li>训练 loss 降低，说明模型更适应训练数据，但不等于业务准确率一定提升。</li>
+<li>训练与验证 loss 之间差距持续扩大，可能过拟合、数据不一致或训练轮数过多。</li>
+<li>Loss 不降也不一定只是不够训练：可能是模板、标签、数据格式、学习率或梯度设置有问题。</li>
+</ul>
+<h3 id="72-统一比较三组结果">7.2 统一比较三组结果</h3>
+<p>至少跑以下三组：</p>
+<ol class="markdown-ordered-list">
+<li>Base 模型，不微调；</li>
+<li>Base + Prompt/RAG/Schema 等工程基线；</li>
+<li>工程基线 + 微调模型。</li>
+</ol>
+<p>对同一测试样本保存输入、期望输出、原模型输出、微调模型输出、自动指标、人工评价、模型与数据版本。这样才能知道微调的实际边际收益。</p>
+<h3 id="73-根据任务选择指标">7.3 根据任务选择指标</h3>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>任务</th>
+<th>自动指标</th>
+<th>人工/业务指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分类</td>
+<td>Accuracy、Macro-F1、混淆矩阵</td>
+<td>高风险类别错分成本、少数类召回</td>
+</tr>
+<tr>
+<td>结构化抽取</td>
+<td>字段级 Precision/Recall/F1、JSON 合规率</td>
+<td>必要字段正确率、错误字段风险</td>
+</tr>
+<tr>
+<td>摘要</td>
+<td>ROUGE/BERTScore 等辅助指标</td>
+<td>事实保留、信息覆盖、无虚构</td>
+</tr>
+<tr>
+<td>RAG 问答</td>
+<td>回答正确率、引用匹配、检索 Recall@k</td>
+<td>是否有证据、证据是否支持结论</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>单测通过率、编译/运行成功率</td>
+<td>安全性、维护性、边界条件</td>
+</tr>
+<tr>
+<td>工具调用</td>
+<td>工具选择准确率、参数准确率、任务完成率</td>
+<td>越权调用、无效循环、成本和延迟</td>
+</tr>
+<tr>
+<td>语气/格式</td>
+<td>格式合规率、规则命中率</td>
+<td>是否符合产品语气、是否过度拒答</td>
+</tr>
+</tbody></table>
+<p>对于开放式生成，BLEU/ROUGE 一类重叠指标不足以单独判断事实正确性。LLM-as-a-Judge 可以做初步筛查，但裁判模型也有偏差，应抽样人工复核、设置双盲对照，并避免用同一家/同一型号作为唯一裁判。</p>
+<h3 id="74-回归评测矩阵">7.4 回归评测矩阵</h3>
+<p>每轮至少检查：</p>
+<ul class="markdown-list">
+<li>目标任务是否提升；</li>
+<li>与目标任务无关的通用能力是否退化；</li>
+<li>拒答、边界条件和信息不足时是否表现正确；</li>
+<li>训练数据中没出现的表述是否仍能泛化；</li>
+<li>长输入、特殊字符、空值与多轮对话是否正常；</li>
+<li>推理延迟、显存和适配器加载方式是否符合上线要求。</li>
+</ul>
+<p>模型 A 的总体分数提升 2%，但高风险类别召回下降，不能简单判定“微调成功”。评测应按业务风险做分层，而不是只看总体均值。</p>
+<h2 id="8-如何做第二轮微调">8. 如何做第二轮微调</h2>
+<h3 id="81-把第一轮失败变成错误分类">8.1 把第一轮失败变成错误分类</h3>
+<p>建议逐条检查失败样本，将问题标记为：</p>
+<ul class="markdown-list">
+<li>事实/知识缺失；</li>
+<li>指令理解错误；</li>
+<li>标签或参考答案本身有问题；</li>
+<li>JSON / 字段格式错误；</li>
+<li>输入样本超出训练分布；</li>
+<li>过度泛化或过拟合；</li>
+<li>拒答不当；</li>
+<li>工具选择或参数错误；</li>
+<li>Prompt、RAG、工具或后处理的工程缺陷。</li>
+</ul>
+<p><strong>不要把所有错误都加进第二轮训练集</strong>。如果原因是检索没有召回正确文档，应该先修检索；如果是权限不严，应该修后端；只有模型行为本身适合通过训练改变时，才增加针对性数据。</p>
+<h3 id="82-第二轮迭代流程">8.2 第二轮迭代流程</h3>
+<pre><code class="language-text">v1 模型 + 固定评测集
+        ↓
+分析错误并按类型分桶
+        ↓
+决定改数据、Prompt、检索、工具还是训练方法
+        ↓
+为目标失败类型编写/修正样本
+        ↓
+扩展训练集与验证集，测试集保持独立
+        ↓
+训练 v2（保存配置、随机种子和版本）
+        ↓
+目标任务评测 + 旧任务回归 + 人工复核
+        ↓
+达标则灰度发布；未达标则回滚/继续分析
+</code></pre>
+<h3 id="83-从基座重训还是在-adapter-上继续训">8.3 从基座重训，还是在 Adapter 上继续训？</h3>
+<p>两种做法都可能合理，但要清楚各自风险：</p>
+<ul class="markdown-list">
+<li><strong>从同一个基座重新训练 v2</strong>：比较公平，容易归因与回滚；适用于修复训练集、学习率、LoRA 配置或目标任务分布。</li>
+<li><strong>接着 v1 Adapter 继续训练</strong>：适用于任务分布一致且训练阶段连续的情况；可能更快收敛，但容易强化错误、过拟合或忘记旧任务。</li>
+<li><strong>从 v1 出发叠加新的 Adapter / 多 Adapter 路由</strong>：适合不同业务线隔离适配，但需要评估路由复杂度、组合冲突和推理引擎支持。</li>
+</ul>
+<p>建议将“是否继续训练旧 Adapter”作为实验变量，和“从基座重训”做小规模对照，而不是凭直觉决定。无论选哪种方式，都必须重新跑同一套旧任务回归集。</p>
+<h3 id="84-第二轮最值得调整的变量">8.4 第二轮最值得调整的变量</h3>
+<p>一次只改变少数核心变量：</p>
+<ul class="markdown-list">
+<li>数据：删除噪声、补齐长尾和边界样本；</li>
+<li><code>target_modules</code> 与 <code>r</code>：当适配容量可能不足时验证；</li>
+<li>学习率与训练轮数：针对欠拟合/过拟合；</li>
+<li>Sequence length：确保输入和答案不会被不合理截断；</li>
+<li>Loss mask：确认是否只对需要学习的 assistant 目标计算 loss；</li>
+<li>采样与评测：固定测试设置，避免模型对比受到随机参数影响。</li>
+</ul>
+<h2 id="9-常见问题与排查">9. 常见问题与排查</h2>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>建议检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>训练 loss 很快降到很低，但测试无提升</td>
+<td>重复/泄漏数据、目标太简单、格式记忆而非泛化</td>
+<td>检查近似重复、独立测试集和真实分布</td>
+</tr>
+<tr>
+<td>模型只输出格式，不理解内容</td>
+<td>训练答案模板单一、语义样本不足</td>
+<td>增加变体、难例与负例，评估语义指标</td>
+</tr>
+<tr>
+<td>微调后回答变短或频繁拒绝</td>
+<td>数据分布偏置、模板有问题、学习率/轮数过高</td>
+<td>检查数据角色、EOS、loss mask 和通用回归</td>
+</tr>
+<tr>
+<td>训练过程中 OOM</td>
+<td>模型/序列太大、batch 太高、没有量化/梯度检查点</td>
+<td>缩短上下文、减小 batch、使用 QLoRA 或更小模型</td>
+</tr>
+<tr>
+<td>训练结束后部署加载不了</td>
+<td>只保存了 Adapter，基座版本不一致或工具不支持</td>
+<td>记录 Base revision，按适配器方式加载或合并验证</td>
+</tr>
+<tr>
+<td>结果提升不可复现</td>
+<td>未固定数据、随机种子、评测参数和模型版本</td>
+<td>建立实验记录与自动评测脚本</td>
+</tr>
+</tbody></table>
+<h2 id="10-官方资料">10. 官方资料</h2>
+<ul class="markdown-list">
+<li><a href="https://huggingface.co/docs/peft/index">Hugging Face PEFT</a></li>
+<li><a href="https://huggingface.co/docs/peft/en/developer_guides/lora">PEFT LoRA 指南</a></li>
+<li><a href="https://huggingface.co/docs/trl/en/sft_trainer">TRL SFTTrainer</a></li>
+<li><a href="https://huggingface.co/docs/evaluate/index">Hugging Face Evaluate</a></li>
+<li><a href="https://github.com/hiyouga/LLaMA-Factory">LLaMA-Factory 中文文档与示例</a></li>
+<li><a href="https://github.com/hiyouga/LLaMA-Factory/blob/main/examples/README_zh.md">LLaMA-Factory 微调示例</a></li>
+</ul>
+<blockquote class="markdown-blockquote">
+<p><strong>实践作业</strong>：选一个 7B/8B 级模型和一个明确任务，先建立 100 条左右的基线评测样本，再用 LoRA 训练一版。保存基模与微调模型输出，完成错误分桶，补充针对性样本训练 v2，并用未参与训练的测试集判断它是否真的进步。</p>
+</blockquote>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  

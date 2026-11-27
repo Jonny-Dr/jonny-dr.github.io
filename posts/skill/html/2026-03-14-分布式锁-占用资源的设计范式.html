@@ -301,19 +301,19 @@
         
       </div>
       <div class="post-body">
-        <h1>有限资源并发抢占：生产级设计范式</h1>
+        <h1 id="有限资源并发抢占生产级设计范式">有限资源并发抢占：生产级设计范式</h1>
 <blockquote class="markdown-blockquote">
 <p>本文档整理自一套成熟的<strong>电商库存扣减与资源抢占</strong>设计思想，旨在提供高并发下的稳定性与可靠性方案。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>一、这套设计的核心思想本质</h2>
+<h2 id="一这套设计的核心思想本质">一、这套设计的核心思想本质</h2>
 <p>这不是一套单纯的「电商库存扣减代码」，而是一套<strong>面向「有限资源并发抢占」场景的通用生产级设计范式</strong>。</p>
 <blockquote class="markdown-blockquote">
 <p>用「细粒度分布式锁」解决并发冲突，用「分层幂等+流水台账」保证操作可追溯、可回滚、防重复，用「缓存扛量+数据库兜底」平衡高并发性能与数据可靠性，最终实现**「高吞吐下不超发、不重复、可溯源、故障不雪崩」**。</p>
 </blockquote>
 <p><strong>底层逻辑</strong>：不相信任何单一组件100%可靠，通过层层设防、分层降级，在性能、一致性、可维护性三者之间找到生产环境最优解。</p>
 <hr class="markdown-hr">
-<h2>二、为什么要这么设计？（每个设计点的底层考量）</h2>
+<h2 id="二为什么要这么设计每个设计点的底层考量">二、为什么要这么设计？（每个设计点的底层考量）</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -354,7 +354,7 @@
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>三、这套设计思想的通用适用条件</h2>
+<h2 id="三这套设计思想的通用适用条件">三、这套设计思想的通用适用条件</h2>
 <p>只要业务满足以下 <strong>3个特征</strong>，均可套用：</p>
 <ol class="markdown-ordered-list">
 <li><strong>资源有限</strong>：存在可量化的、不能超发的有限资源（商品、名额、额度、座位等）。</li>
@@ -362,42 +362,42 @@
 <li><strong>状态流转</strong>：资源占用有完整的生命周期（锁定→确认→释放），需要支持取消、超时回滚，且操作需留痕可审计。</li>
 </ol>
 <hr class="markdown-hr">
-<h2>四、各行业的具体落地场景</h2>
-<h3>1. 电商零售行业（最典型）</h3>
+<h2 id="四各行业的具体落地场景">四、各行业的具体落地场景</h2>
+<h3 id="1-电商零售行业最典型">1. 电商零售行业（最典型）</h3>
 <ul class="markdown-list">
 <li><strong>场景</strong>：商品库存扣减、秒杀活动、优惠券发放、积分兑换。</li>
 <li><strong>映射</strong>：SKU=有限资源，订单=占用凭证，库存流水=台账。</li>
 </ul>
-<h3>2. 本地生活与出行</h3>
+<h3 id="2-本地生活与出行">2. 本地生活与出行</h3>
 <ul class="markdown-list">
 <li><strong>酒店/民宿</strong>：房间锁定 → 支付确认 → 入住核销。</li>
 <li><strong>影院/演出</strong>：选座锁位 → 支付出票 → 超时释放。</li>
 <li><strong>打车/外卖</strong>：发单 → 锁定骑手/司机 → 接单完成。</li>
 </ul>
-<h3>3. 金融与支付</h3>
+<h3 id="3-金融与支付">3. 金融与支付</h3>
 <ul class="markdown-list">
 <li><strong>额度管理</strong>：贷款授信、支付额度、提现额度的锁定与扣减。</li>
 <li><strong>理财/基金</strong>：募集期锁份额 → 成立后正式扣减。</li>
 <li><strong>抽奖活动</strong>：奖品库存控制，防超发。</li>
 </ul>
-<h3>4. 票务与文旅</h3>
+<h3 id="4-票务与文旅">4. 票务与文旅</h3>
 <ul class="markdown-list">
 <li><strong>场景</strong>：演唱会门票、高铁机票、景区门票。</li>
 <li><strong>特点</strong>：峰值并发极高，依赖 Redis 扛压 + DB 兜底。</li>
 </ul>
-<h3>5. 企业服务与资源调度</h3>
+<h3 id="5-企业服务与资源调度">5. 企业服务与资源调度</h3>
 <ul class="markdown-list">
 <li><strong>云资源</strong>：云服务器、带宽、存储的申请与锁定。</li>
 <li><strong>稀缺资源</strong>：手机号、车牌、靓号的抢占。</li>
 <li><strong>预约挂号</strong>：号源锁定与超时释放。</li>
 </ul>
-<h3>6. 营销与活动</h3>
+<h3 id="6-营销与活动">6. 营销与活动</h3>
 <ul class="markdown-list">
 <li><strong>场景</strong>：活动名额报名、限量赠品、盲盒库存。</li>
 <li><strong>特点</strong>：需支持独立库存池，与主库存隔离。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>五、不适用的场景（边界说明）</h2>
+<h2 id="五不适用的场景边界说明">五、不适用的场景（边界说明）</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -419,7 +419,7 @@
 </tr>
 </tbody></table>
 <hr class="markdown-hr">
-<h2>六、总结</h2>
+<h2 id="六总结">六、总结</h2>
 <p>这套设计思想的核心价值，在于找到了**「高并发性能」<strong>与</strong>「数据可靠性」**之间的工业级平衡点：</p>
 <ul class="markdown-list">
 <li><strong>稳健性</strong>：非理论最强，但是生产中最稳妥、最好维护、性价比最高的方案。</li>

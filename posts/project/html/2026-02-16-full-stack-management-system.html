@@ -301,10 +301,10 @@
         
       </div>
       <div class="post-body">
-        <h1>前后端分离管理系统实战</h1>
-<h2>项目概述</h2>
+        <h1 id="前后端分离管理系统实战">前后端分离管理系统实战</h1>
+<h2 id="项目概述">项目概述</h2>
 <p>本项目是一个基于Vue 3 + Spring Boot的前后端分离管理系统，旨在为企业提供一套完整的内部管理解决方案。系统实现了用户认证、权限管理、数据管理、数据可视化等核心功能，采用现代化的技术栈和架构设计，具有良好的可扩展性和维护性。</p>
-<h3>技术栈</h3>
+<h3 id="技术栈">技术栈</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -374,9 +374,9 @@
 <td>20.10+</td>
 </tr>
 </tbody></table>
-<h2>架构设计</h2>
-<h3>目录结构</h3>
-<h4>前端项目结构</h4>
+<h2 id="架构设计">架构设计</h2>
+<h3 id="目录结构">目录结构</h3>
+<h4 id="前端项目结构">前端项目结构</h4>
 <pre><code class="language-plaintext">frontend/
 ├── public/              # 静态资源
 ├── src/
@@ -396,7 +396,7 @@
 ├── package.json         # 依赖配置
 └── index.html           # HTML模板
 </code></pre>
-<h4>后端项目结构</h4>
+<h4 id="后端项目结构">后端项目结构</h4>
 <pre><code class="language-plaintext">backend/
 ├── src/
 │   ├── main/
@@ -420,9 +420,9 @@
 ├── pom.xml                              # Maven配置
 └── Dockerfile                           # Docker构建文件
 </code></pre>
-<h2>核心功能实现</h2>
-<h3>1. 用户认证与授权</h3>
-<h4>前端实现</h4>
+<h2 id="核心功能实现">核心功能实现</h2>
+<h3 id="1-用户认证与授权">1. 用户认证与授权</h3>
+<h4 id="前端实现">前端实现</h4>
 <pre><code class="language-vue">&lt;!-- 登录组件 --&gt;
 &lt;template&gt;
   &lt;div class=&quot;login-container&quot;&gt;
@@ -483,7 +483,7 @@ const handleLogin = async () =&gt; {
 }
 &lt;/script&gt;
 </code></pre>
-<h4>后端实现</h4>
+<h4 id="后端实现">后端实现</h4>
 <pre><code class="language-java">// 登录控制器
 @RestController
 @RequestMapping(&quot;/api/auth&quot;)
@@ -513,8 +513,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 }
 </code></pre>
-<h3>2. 权限管理</h3>
-<h4>前端实现</h4>
+<h3 id="2-权限管理">2. 权限管理</h3>
+<h4 id="前端实现-1">前端实现</h4>
 <pre><code class="language-javascript">// 路由权限控制
 import { createRouter, createWebHistory } from &#39;vue-router&#39;
 import { useUserStore } from &#39;@/store/user&#39;
@@ -558,7 +558,7 @@ router.beforeEach(async (to, from, next) =&gt; {
   }
 })
 </code></pre>
-<h4>后端实现</h4>
+<h4 id="后端实现-1">后端实现</h4>
 <pre><code class="language-java">// 权限注解
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Retention(RetentionPolicy.RUNTIME)
@@ -587,8 +587,8 @@ public class UserController {
     }
 }
 </code></pre>
-<h3>3. 数据可视化</h3>
-<h4>前端实现</h4>
+<h3 id="3-数据可视化">3. 数据可视化</h3>
+<h4 id="前端实现-2">前端实现</h4>
 <pre><code class="language-vue">&lt;!-- 数据仪表盘 --&gt;
 &lt;template&gt;
   &lt;div class=&quot;dashboard&quot;&gt;
@@ -716,7 +716,7 @@ const initCharts = () =&gt; {
 }
 &lt;/script&gt;
 </code></pre>
-<h4>后端实现</h4>
+<h4 id="后端实现-2">后端实现</h4>
 <pre><code class="language-java">// 数据统计服务
 @Service
 public class DashboardService {
@@ -752,8 +752,8 @@ public class DashboardService {
     }
 }
 </code></pre>
-<h3>3. 数据管理</h3>
-<h4>前端实现</h4>
+<h3 id="3-数据管理">3. 数据管理</h3>
+<h4 id="前端实现-3">前端实现</h4>
 <pre><code class="language-vue">&lt;!-- 用户管理 --&gt;
 &lt;template&gt;
   &lt;div class=&quot;user-management&quot;&gt;
@@ -949,7 +949,7 @@ const handleSubmit = async () =&gt; {
 }
 &lt;/script&gt;
 </code></pre>
-<h4>后端实现</h4>
+<h4 id="后端实现-3">后端实现</h4>
 <pre><code class="language-java">// 用户控制器
 @RestController
 @RequestMapping(&quot;/api/user&quot;)
@@ -1011,8 +1011,8 @@ public class UserService extends ServiceImpl&lt;UserMapper, User&gt; {
     }
 }
 </code></pre>
-<h2>部署方案</h2>
-<h3>Docker Compose部署</h3>
+<h2 id="部署方案">部署方案</h2>
+<h3 id="docker-compose部署">Docker Compose部署</h3>
 <pre><code class="language-yaml">version: &#39;3.8&#39;
 services:
   mysql:
@@ -1069,7 +1069,7 @@ networks:
   app-network:
     driver: bridge
 </code></pre>
-<h3>CI/CD 配置</h3>
+<h3 id="cicd-配置">CI/CD 配置</h3>
 <pre><code class="language-yaml"># .github/workflows/deploy.yml
 name: Deploy Management System
 
@@ -1118,8 +1118,8 @@ jobs:
           git pull
           docker-compose up -d --build
 </code></pre>
-<h2>性能优化</h2>
-<h3>前端优化</h3>
+<h2 id="性能优化">性能优化</h2>
+<h3 id="前端优化">前端优化</h3>
 <ol class="markdown-ordered-list">
 <li><strong>代码分割</strong>：使用动态导入实现路由懒加载</li>
 <li><strong>组件缓存</strong>：使用Vue的keep-alive组件缓存常用页面</li>
@@ -1128,7 +1128,7 @@ jobs:
 <li><strong>减少HTTP请求</strong>：合并CSS/JS文件，使用图标字体</li>
 <li><strong>使用CDN</strong>：将静态资源部署到CDN</li>
 </ol>
-<h3>后端优化</h3>
+<h3 id="后端优化">后端优化</h3>
 <ol class="markdown-ordered-list">
 <li><p><strong>数据库优化</strong>：</p>
 <ul class="markdown-list">
@@ -1167,21 +1167,21 @@ jobs:
 </ul>
 </li>
 </ol>
-<h2>监控与告警</h2>
-<h3>前端监控</h3>
+<h2 id="监控与告警">监控与告警</h2>
+<h3 id="前端监控">前端监控</h3>
 <ol class="markdown-ordered-list">
 <li><strong>错误监控</strong>：使用Sentry监控前端错误</li>
 <li><strong>性能监控</strong>：使用Web Vitals监控页面性能</li>
 <li><strong>用户行为分析</strong>：使用Google Analytics分析用户行为</li>
 </ol>
-<h3>后端监控</h3>
+<h3 id="后端监控">后端监控</h3>
 <ol class="markdown-ordered-list">
 <li><strong>应用监控</strong>：使用Spring Boot Actuator暴露监控端点</li>
 <li><strong>系统监控</strong>：使用Prometheus + Grafana监控系统指标</li>
 <li><strong>日志管理</strong>：使用ELK Stack收集和分析日志</li>
 <li><strong>告警机制</strong>：配置邮件/短信告警</li>
 </ol>
-<h2>总结与展望</h2>
+<h2 id="总结与展望">总结与展望</h2>
 <p>本项目实现了一个基于Vue 3 + Spring Boot的完整前后端分离管理系统，包含用户认证、权限管理、数据管理、数据可视化等核心功能。通过本项目的实践，我们掌握了以下技术点：</p>
 <ol class="markdown-ordered-list">
 <li><strong>前后端分离架构</strong>的设计与实现</li>

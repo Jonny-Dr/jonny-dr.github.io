@@ -301,13 +301,13 @@
         
       </div>
       <div class="post-body">
-        <h1>AI业务应用架构设计</h1>
+        <h1 id="ai业务应用架构设计">AI业务应用架构设计</h1>
 <blockquote class="markdown-blockquote">
 <p>本文面向使用 Vue / React、Java、Python 和大模型技术构建企业级 AI 应用的场景，重点梳理系统分层、服务职责、RAG、多智能体、MCP、模型训练与部署、Java/Python 交互方式，以及安全、可靠性和运维治理。</p>
 <p><strong>核心结论：Java 负责企业业务和安全边界，Python 负责 AI 应用能力与模型处理；RAG 是知识增强能力，多智能体是任务编排方式，MCP 是 AI 应用连接工具的协议。服务如何拆分，应由业务边界、部署需求和运行特征决定，而不是一项技术对应一个微服务。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>目录</h2>
+<h2 id="目录">目录</h2>
 <ol class="markdown-ordered-list">
 <li><a href="#1-%E8%AE%BE%E8%AE%A1%E7%9B%AE%E6%A0%87%E4%B8%8E%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3">设计目标与核心思想</a></li>
 <li><a href="#2-%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E5%85%A8%E6%99%AF">整体架构全景</a></li>
@@ -327,9 +327,9 @@
 <li><a href="#16-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95">架构设计检查清单</a></li>
 </ol>
 <hr class="markdown-hr">
-<h2>1. 设计目标与核心思想</h2>
+<h2 id="1-设计目标与核心思想">1. 设计目标与核心思想</h2>
 <p>企业级 AI 系统不是简单地在现有后端增加一个大模型 API。它需要把传统业务系统的确定性、权限边界与 AI 系统的推理、检索和任务规划能力组合起来。</p>
-<h3>1.1 先按职责划分，再选择技术</h3>
+<h3 id="11-先按职责划分再选择技术">1.1 先按职责划分，再选择技术</h3>
 <p>设计时先回答以下问题：</p>
 <ul class="markdown-list">
 <li>谁负责用户身份、企业业务规则、事务与数据权限？</li>
@@ -339,7 +339,7 @@
 <li>各服务如何通信，任务失败时如何重试、追踪和恢复？</li>
 </ul>
 <p>先确定这些边界，再决定采用 Spring Boot、FastAPI、消息队列、向量数据库或 Agent 框架。</p>
-<h3>1.2 核心设计原则</h3>
+<h3 id="12-核心设计原则">1.2 核心设计原则</h3>
 <ol class="markdown-ordered-list">
 <li><strong>业务核心稳定，AI 能力可替换。</strong> 用户、订单、审批、权限和业务规则不应绑定某个模型或 Agent 框架。将模型替换为另一个服务时，尽量不影响核心业务。</li>
 <li><strong>身份和权限由可信后端掌握。</strong> 模型可以建议调用工具，但不能自行决定用户是否有权访问数据或执行操作。最终权限必须由 Java 业务服务或实际的数据访问层校验。</li>
@@ -350,7 +350,7 @@
 <li><strong>生产能力与模型能力同等重要。</strong> 权限、可观测性、限流、幂等、评测、版本管理、数据治理和故障恢复都是架构的一部分，不是最后才考虑的附加功能。</li>
 </ol>
 <hr class="markdown-hr">
-<h2>2. 整体架构全景</h2>
+<h2 id="2-整体架构全景">2. 整体架构全景</h2>
 <p>下面是建议采用的逻辑架构。它表达的是职责与依赖关系，不是要求所有方框都单独部署。</p>
 <pre><code class="language-mermaid">flowchart TB
     FE[&quot;交互层：Vue / React&quot;]
@@ -400,7 +400,7 @@
     ORCH --&gt; LLM
     LLM --&gt; REG
 </code></pre>
-<h3>横向贯穿所有层的治理能力</h3>
+<h3 id="横向贯穿所有层的治理能力">横向贯穿所有层的治理能力</h3>
 <ul class="markdown-list">
 <li><strong>安全治理：</strong> 身份认证、授权、租户隔离、密钥管理、数据脱敏、工具白名单。</li>
 <li><strong>可靠性治理：</strong> 超时、重试、限流、熔断、幂等、任务补偿、死信队列。</li>
@@ -409,7 +409,7 @@
 <li><strong>成本治理：</strong> Token 用量、GPU 利用率、缓存命中率、模型路由和任务预算。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>3. 各层职责与技术边界</h2>
+<h2 id="3-各层职责与技术边界">3. 各层职责与技术边界</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -474,16 +474,16 @@
 <td>不因“企业级”而无差别引入所有基础设施</td>
 </tr>
 </tbody></table>
-<h3>3.1 Java 的边界</h3>
+<h3 id="31-java-的边界">3.1 Java 的边界</h3>
 <p>Java 应当是企业业务规则的主要承载者。比如用户是否可以查看某部门的销售数据、订单是否允许取消、审批是否满足流转条件，应由 Java 业务服务执行判断。模型输出只能作为业务请求或建议，不能直接代替业务规则。</p>
-<h3>3.2 Python 的边界</h3>
+<h3 id="32-python-的边界">3.2 Python 的边界</h3>
 <p>Python 负责 AI 专属处理，例如文档解析、向量化、RAG 流程、Agent 编排和模型服务适配。它可以读取业务服务授权提供的数据，但不应通过另一套未受控的数据访问路径绕过 Java 的权限体系。</p>
-<h3>3.3 “一个模块”不一定是“一个服务”</h3>
+<h3 id="33-一个模块不一定是一个服务">3.3 “一个模块”不一定是“一个服务”</h3>
 <p>例如，RAG 初期完全可以是 Python AI 服务中的一个 <code>rag</code> 模块；只有在被多个应用共用、需要独立扩缩容或维护节奏明显不同时，才考虑拆成独立 RAG 服务。</p>
 <hr class="markdown-hr">
-<h2>4. 服务拆分的原则</h2>
+<h2 id="4-服务拆分的原则">4. 服务拆分的原则</h2>
 <p>不要按“Java 一个服务、Python 一个服务、RAG 一个服务、Agent 一个服务、MCP 一个服务”的方式机械拆分。优先按业务领域和职责边界设计模块，再根据实际需求决定部署边界。</p>
-<h3>4.1 什么时候适合拆成独立服务？</h3>
+<h3 id="41-什么时候适合拆成独立服务">4.1 什么时候适合拆成独立服务？</h3>
 <p>满足以下一项或多项时，可以考虑拆分：</p>
 <ul class="markdown-list">
 <li>需要独立扩缩容。例如文档入库需要大量 CPU/GPU，而业务 API 主要需要低延迟。</li>
@@ -493,7 +493,7 @@
 <li>多个业务系统需要复用同一项能力，例如统一知识检索服务。</li>
 <li>团队职责和交付节奏已经形成稳定边界。</li>
 </ul>
-<h3>4.2 什么时候先不要拆？</h3>
+<h3 id="42-什么时候先不要拆">4.2 什么时候先不要拆？</h3>
 <ul class="markdown-list">
 <li>只有一个 AI 应用，RAG 只被该应用使用。</li>
 <li>服务间调用复杂度已经超过独立部署带来的收益。</li>
@@ -502,9 +502,9 @@
 </ul>
 <p><strong>建议：先用模块化单体或少量服务，把代码边界和 API 契约设计清楚；出现明确的运行和组织需求后，再拆服务。</strong></p>
 <hr class="markdown-hr">
-<h2>5. 文件上传与 RAG 入库流程</h2>
+<h2 id="5-文件上传与-rag-入库流程">5. 文件上传与 RAG 入库流程</h2>
 <p>文件处理是最能体现 Java 与 Python 如何分工的场景。</p>
-<h3>5.1 推荐的职责分工</h3>
+<h3 id="51-推荐的职责分工">5.1 推荐的职责分工</h3>
 <ul class="markdown-list">
 <li><strong>Vue：</strong> 将文件上传到 Java，显示任务状态和处理结果。</li>
 <li><strong>Java：</strong> 鉴权、文件格式与大小校验、知识库权限校验、保存原始文件、登记文件元数据、创建处理任务、管理业务状态。</li>
@@ -513,7 +513,7 @@
 <li><strong>向量 / 全文索引：</strong> 存储分块内容、向量及检索所需元数据。</li>
 <li><strong>消息队列（可选但适合生产场景）：</strong> 解耦任务提交与实际处理，负责异步调度和积压缓冲。</li>
 </ul>
-<h3>5.2 文件入库时序图</h3>
+<h3 id="52-文件入库时序图">5.2 文件入库时序图</h3>
 <pre><code class="language-mermaid">sequenceDiagram
     autonumber
     participant U as Vue前端
@@ -541,13 +541,13 @@
     U-&gt;&gt;J: 查询任务状态
     J--&gt;&gt;U: 返回处理结果
 </code></pre>
-<h3>5.3 为什么不建议在上传请求里等待全部处理完成？</h3>
+<h3 id="53-为什么不建议在上传请求里等待全部处理完成">5.3 为什么不建议在上传请求里等待全部处理完成？</h3>
 <p>文档解析、OCR、Embedding 和索引写入都可能耗时，批量文件更容易造成请求超时、线程被占用和重试放大。因此，应把“接收上传”和“处理文档”拆成两个阶段：</p>
 <ol class="markdown-ordered-list">
 <li>Java 完成原始文件保存和任务登记后，向前端返回文档 ID 与任务 ID。</li>
 <li>Python 在后台异步完成处理，Java 维护任务状态，前端查询状态或接收状态推送。</li>
 </ol>
-<h3>5.4 Java 是调用 Python，还是让 Python 自己处理？</h3>
+<h3 id="54-java-是调用-python还是让-python-自己处理">5.4 Java 是调用 Python，还是让 Python 自己处理？</h3>
 <p>两种方案并不矛盾。关键是把 <strong>触发任务</strong> 与 <strong>执行任务</strong> 分开。</p>
 <ul class="markdown-list">
 <li>简单第一版：Java 通过 HTTP 调用 Python 的任务提交接口，Python 立即返回 <code>202 Accepted</code> 和 <code>jobId</code>，后台 Worker 再处理。</li>
@@ -566,16 +566,16 @@
 }
 </code></pre>
 <p>不要将用户提交的原始 <code>tenantId</code> 或 <code>userId</code> 当作自动可信的权限证明。消息应来自受信任的服务，消费者仍要校验任务来源、文档状态和授权上下文。</p>
-<h3>5.5 文档状态与幂等</h3>
+<h3 id="55-文档状态与幂等">5.5 文档状态与幂等</h3>
 <p>建议至少定义：</p>
 <p><code>PENDING → PROCESSING → SUCCEEDED / FAILED</code></p>
 <p>需要时增加 <code>RETRYING</code>、<code>CANCELLED</code>、<code>DELETING</code> 等状态。</p>
 <p>为文档、任务、版本和分块建立稳定的标识。相同任务因网络超时或消息重投而重复执行时，不能无控制地写入重复分块。可以使用幂等键、唯一约束、版本覆盖策略和任务执行记录控制重复执行。</p>
 <p>如果数据库提交和消息发布必须保持一致，可采用事务性 Outbox：业务事务中同时写入业务记录和 Outbox 事件，由独立发布器把事件发送到消息队列，降低“数据库已提交但消息没有发出”的风险。</p>
 <hr class="markdown-hr">
-<h2>6. RAG 在系统中的位置</h2>
+<h2 id="6-rag-在系统中的位置">6. RAG 在系统中的位置</h2>
 <p>RAG（检索增强生成）是 AI 应用的知识增强能力。它可以作为 Python AI 应用内部的模块，也可以在有共享和扩缩容需求时独立成服务。RAG 不必在一开始就单独部署。</p>
-<h3>6.1 RAG 有两条链路：离线入库与在线检索</h3>
+<h3 id="61-rag-有两条链路离线入库与在线检索">6.1 RAG 有两条链路：离线入库与在线检索</h3>
 <pre><code class="language-mermaid">flowchart TB
     subgraph OFFLINE[&quot;离线知识处理&quot;]
         F[&quot;文件 / 数据源&quot;] --&gt; PARSE[&quot;解析与清洗&quot;]
@@ -594,7 +594,7 @@
         LLM --&gt; ANS[&quot;答案 + 引用&quot;]
     end
 </code></pre>
-<h3>6.2 离线入库的主要组件</h3>
+<h3 id="62-离线入库的主要组件">6.2 离线入库的主要组件</h3>
 <ol class="markdown-ordered-list">
 <li><strong>文件解析：</strong> 根据 PDF、Word、Markdown、HTML、图片等格式选择不同解析器。</li>
 <li><strong>内容清洗：</strong> 处理页眉页脚、重复内容、乱码、空白和不必要的格式噪声。</li>
@@ -604,7 +604,7 @@
 <li><strong>向量化与建索引：</strong> 生成 Embedding，并按检索需求写入向量索引、全文索引或混合检索系统。</li>
 <li><strong>更新与删除：</strong> 明确版本更新、增量重建、过期索引清理和删除传播策略。</li>
 </ol>
-<h3>6.3 在线检索的主要组件</h3>
+<h3 id="63-在线检索的主要组件">6.3 在线检索的主要组件</h3>
 <ol class="markdown-ordered-list">
 <li>接收用户问题和可信的身份、租户、权限上下文。</li>
 <li>根据需要进行查询改写、关键词扩展或查询分类。</li>
@@ -614,7 +614,7 @@
 <li>生成答案，并尽可能返回可追溯的来源、页码或文档链接。</li>
 <li>记录检索结果和评测信息，以持续改善召回率和准确性。</li>
 </ol>
-<h3>6.4 RAG 的服务部署选择</h3>
+<h3 id="64-rag-的服务部署选择">6.4 RAG 的服务部署选择</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -635,7 +635,7 @@
 </tr>
 </tbody></table>
 <p>建议先将 RAG 设计成结构清晰、接口明确的模块，再根据实际需求拆分。</p>
-<h3>6.5 RAG 的数据权限与提示注入防护</h3>
+<h3 id="65-rag-的数据权限与提示注入防护">6.5 RAG 的数据权限与提示注入防护</h3>
 <ul class="markdown-list">
 <li>文档入库时保存其租户、知识库、来源和授权元数据。</li>
 <li>在线检索时依据可信的身份与权限上下文过滤候选文档，不能只在模型提示词中要求“不要泄露”。</li>
@@ -644,9 +644,9 @@
 <li>文档权限变更、用户离职、知识库删除或文档撤回时，应定义索引更新和缓存失效策略。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>7. 多智能体在系统中的位置</h2>
+<h2 id="7-多智能体在系统中的位置">7. 多智能体在系统中的位置</h2>
 <p>多智能体（Multi-Agent）属于 AI 应用层的任务编排能力。它用于复杂任务的规划、拆分、执行、协调和结果整合，不应取代 Java 业务层。</p>
-<h3>7.1 应按复杂程度逐步引入</h3>
+<h3 id="71-应按复杂程度逐步引入">7.1 应按复杂程度逐步引入</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -682,7 +682,7 @@
 </tr>
 </tbody></table>
 <p>固定、可预测的流程优先采用工作流。只有在确实需要动态规划、工具选择、复杂角色协作或并行任务时，再引入多智能体。多智能体通常会增加延迟、成本、状态管理与故障排查复杂度。</p>
-<h3>7.2 多智能体典型结构</h3>
+<h3 id="72-多智能体典型结构">7.2 多智能体典型结构</h3>
 <pre><code class="language-mermaid">flowchart TB
     U[&quot;用户任务&quot;] --&gt; S[&quot;Supervisor：任务规划&quot;]
     S --&gt; D{&quot;任务类型&quot;}
@@ -703,12 +703,12 @@
 <li><strong>结果校验：</strong> 检查证据、引用、结构、业务规则和输出要求。</li>
 </ul>
 <p>初期这些 Agent 可以只是同一个 Python 服务中的不同模块或工作流节点，不必一开始部署成多个服务，也不必每个 Agent 配置独立模型。</p>
-<h3>7.3 Agent 的权限边界</h3>
+<h3 id="73-agent-的权限边界">7.3 Agent 的权限边界</h3>
 <p>Agent 的任务规划不等同于业务授权。即使 Agent 判断应该创建审批、删除文件或执行订单操作，工具服务也必须重新验证权限、参数和业务状态。对付款、删除、审批通过等高风险动作，应采用显式授权、人工确认、操作审计和必要的幂等控制。</p>
 <hr class="markdown-hr">
-<h2>8. MCP 的作用与边界</h2>
+<h2 id="8-mcp-的作用与边界">8. MCP 的作用与边界</h2>
 <p>MCP（Model Context Protocol）用于标准化 AI 应用与工具、资源等能力之间的交互。它不是鉴权机制，也不是一种 Agent 架构，更不是 RAG 的替代方案。</p>
-<h3>8.1 推荐的 Java MCP 调用链</h3>
+<h3 id="81-推荐的-java-mcp-调用链">8.1 推荐的 Java MCP 调用链</h3>
 <pre><code class="language-mermaid">flowchart LR
     AI[&quot;Python AI编排&lt;br/&gt;MCP Client&quot;] --&gt;|MCP| MCP[&quot;Java MCP Server&quot;]
     MCP --&gt; DOMAIN[&quot;Java领域业务服务&quot;]
@@ -722,14 +722,14 @@
 <li><code>create_approval_request</code></li>
 </ul>
 <p>这些工具在内部仍应调用常规 Java 领域服务。AI 不应直接获得数据库管理员账号，也不应绕过业务服务直接修改表数据。</p>
-<h3>8.2 哪些能力适合暴露为 MCP Tool？</h3>
+<h3 id="82-哪些能力适合暴露为-mcp-tool">8.2 哪些能力适合暴露为 MCP Tool？</h3>
 <ul class="markdown-list">
 <li>多个 AI 应用可能复用的业务工具。</li>
 <li>需要以统一协议向不同 Agent 或 AI Host 暴露的工具。</li>
 <li>有明确输入参数、输出结构、权限模型和审计要求的能力。</li>
 </ul>
 <p>如果 RAG 只服务于同一个 Python 应用，直接调用内部模块或 HTTP API 往往更简单；需要跨应用复用时，再将检索能力封装成 MCP Tool，例如 <code>search_knowledge_base</code>。</p>
-<h3>8.3 MCP 不自动解决的事情</h3>
+<h3 id="83-mcp-不自动解决的事情">8.3 MCP 不自动解决的事情</h3>
 <ul class="markdown-list">
 <li>用户是否登录、身份是谁。</li>
 <li>用户是否有权查询某个部门或租户的数据。</li>
@@ -738,7 +738,7 @@
 </ul>
 <p>这些能力仍需由调用方、MCP Server 和最终业务服务按职责共同完成。工具描述可以辅助模型理解如何调用工具，但不能取代服务器端权限校验。</p>
 <hr class="markdown-hr">
-<h2>9. 模型微调、部署与在线推理</h2>
+<h2 id="9-模型微调部署与在线推理">9. 模型微调、部署与在线推理</h2>
 <p>模型训练与模型在线服务应当分开设计。微调是离线研发流水线，推理是在线服务能力；二者通过经过评测和版本管理的模型制品连接。</p>
 <pre><code class="language-mermaid">flowchart TB
     subgraph TRAIN[&quot;离线：模型研发与训练&quot;]
@@ -752,7 +752,7 @@
     end
     REG --&gt; INF
 </code></pre>
-<h3>9.1 什么时候使用 RAG，什么时候微调？</h3>
+<h3 id="91-什么时候使用-rag什么时候微调">9.1 什么时候使用 RAG，什么时候微调？</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -783,7 +783,7 @@
 </tr>
 </tbody></table>
 <p>RAG 和微调可以组合使用，但它们解决的问题不同。RAG 主要补充任务所需的外部知识；微调主要改变模型在特定任务上的行为或能力表现。</p>
-<h3>9.2 模型服务应有统一调用接口</h3>
+<h3 id="92-模型服务应有统一调用接口">9.2 模型服务应有统一调用接口</h3>
 <p>Python AI 应用可以对底层模型做统一适配，例如：</p>
 <ul class="markdown-list">
 <li><code>chat()</code>：文本生成与对话。</li>
@@ -793,9 +793,9 @@
 </ul>
 <p>底层可以连接本地模型、独立推理服务器或外部模型 API。统一适配层有利于模型替换、版本切换、超时重试、成本统计和 A/B 评测。</p>
 <hr class="markdown-hr">
-<h2>10. Java 与 Python 的交互方式</h2>
+<h2 id="10-java-与-python-的交互方式">10. Java 与 Python 的交互方式</h2>
 <p>Java 和 Python 之间没有唯一的“正确通信协议”。要根据请求时长、可靠性、流量和调用方式选择。常见的组合是：HTTP 负责同步操作与任务提交，消息队列负责长耗时异步任务，对象存储负责文件传递。</p>
-<h3>10.1 三类核心交互方式</h3>
+<h3 id="101-三类核心交互方式">10.1 三类核心交互方式</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -825,7 +825,7 @@
 </tr>
 </tbody></table>
 <p>gRPC 也可以用于对延迟或吞吐有明确要求的内部服务通信，但它不是第一版的必选项。对初期系统而言，HTTP + 对象存储通常已经足够；需要可靠异步执行时，再增加消息队列。</p>
-<h3>10.2 HTTP 同步调用与异步任务提交的区别</h3>
+<h3 id="102-http-同步调用与异步任务提交的区别">10.2 HTTP 同步调用与异步任务提交的区别</h3>
 <p>对于轻量请求，例如查询模型健康状态或短时生成，可以同步请求并等待结果。</p>
 <p>对于文档入库，建议使用“提交任务”的接口：</p>
 <pre><code class="language-http">POST /internal/v1/ingestion-jobs
@@ -850,7 +850,7 @@ Authorization: Bearer &lt;service-token&gt;
 }
 </code></pre>
 <p>Python 在后台执行处理。Java 可以通过结果事件更新业务状态，也可以由 Python 调用受保护的 Java 内部回调接口。前端则通过 Java 查询任务状态，避免直接依赖 Python Worker 的内部状态。</p>
-<h3>10.3 消息队列模式</h3>
+<h3 id="103-消息队列模式">10.3 消息队列模式</h3>
 <p>如果文档任务对可靠性、积压管理、重试和并发控制有较高要求，可采用以下结构：</p>
 <pre><code class="language-mermaid">flowchart LR
     J[&quot;Java：保存业务记录&quot;] --&gt; OUT[&quot;事务性Outbox&quot;]
@@ -869,7 +869,7 @@ Authorization: Bearer &lt;service-token&gt;
 <li>业务数据库写入与事件发布的一致性，可以按要求使用事务性 Outbox、任务补偿或定期对账。</li>
 <li>结果事件应带有 <code>eventId</code>、<code>jobId</code>、<code>documentId</code>、版本和状态，消费方按幂等方式处理。</li>
 </ul>
-<h3>10.4 服务接口设计建议</h3>
+<h3 id="104-服务接口设计建议">10.4 服务接口设计建议</h3>
 <ul class="markdown-list">
 <li>为内部 API 明确版本，例如 <code>/internal/v1/...</code>。</li>
 <li>统一成功、失败、超时和参数错误的返回结构。</li>
@@ -879,9 +879,9 @@ Authorization: Bearer &lt;service-token&gt;
 <li>大文件通过对象存储引用传递；有时效的下载凭证应短期有效，并限制读取范围。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>11. Spring AI 还是普通 Spring Boot</h2>
+<h2 id="11-spring-ai-还是普通-spring-boot">11. Spring AI 还是普通 Spring Boot</h2>
 <p><strong>如果 Java 主要负责企业业务，并通过 HTTP 或消息队列调用 Python，普通 Spring Boot 就足够了。</strong> Spring AI 不是 Java 与 Python 通信的必需组件。</p>
-<h3>11.1 选型表</h3>
+<h3 id="111-选型表">11.1 选型表</h3>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -921,7 +921,7 @@ Authorization: Bearer &lt;service-token&gt;
 <td>结合 Spring AI 的 MCP 支持评估</td>
 </tr>
 </tbody></table>
-<h3>11.2 普通 Spring Boot 通过 RestClient 调用 Python</h3>
+<h3 id="112-普通-spring-boot-通过-restclient-调用-python">11.2 普通 Spring Boot 通过 RestClient 调用 Python</h3>
 <p>配置示例：</p>
 <pre><code class="language-yaml">integration:
   ai-service:
@@ -962,10 +962,10 @@ public class DocumentIngestionClient {
 </code></pre>
 <p>其中 <code>IngestionJobRequest</code> 与 <code>IngestionJobResponse</code> 是项目中的 DTO。该示例只负责提交任务，不应把同步等待整个文件向量化的逻辑塞进这个方法。</p>
 <p>生产环境仍需进一步配置连接和响应超时、服务身份认证、可控重试、幂等键、错误映射和调用日志。网络超时不代表远端一定没有接到请求，因此任务提交应能够识别重复请求。</p>
-<h3>11.3 推荐的框架原则</h3>
+<h3 id="113-推荐的框架原则">11.3 推荐的框架原则</h3>
 <p>不要因为系统里使用了大模型，就要求所有 Java 服务都引入 Spring AI。应根据 Java 是否真正承担模型调用、RAG 或 MCP 能力来选型。如果 RAG、Agent 编排和模型调用主要由 Python 负责，Java 聚焦业务与安全边界通常更清晰。</p>
 <hr class="markdown-hr">
-<h2>12. 数据与存储设计</h2>
+<h2 id="12-数据与存储设计">12. 数据与存储设计</h2>
 <p>建议明确不同数据的“权威来源”和维护责任，避免多个服务都能随意修改同一份数据。</p>
 <table class="markdown-table">
 <thead>
@@ -1019,7 +1019,7 @@ public class DocumentIngestionClient {
 <td>版本、评测结果、来源、回滚与兼容性</td>
 </tr>
 </tbody></table>
-<h3>12.1 数据关联的基本标识</h3>
+<h3 id="121-数据关联的基本标识">12.1 数据关联的基本标识</h3>
 <p>文档入库至少需要考虑以下标识：</p>
 <ul class="markdown-list">
 <li><code>tenantId</code>：租户或组织边界。</li>
@@ -1032,9 +1032,9 @@ public class DocumentIngestionClient {
 </ul>
 <p>文档版本更新后，应明确旧索引是立即删除、保留一段时间还是切换别名。检索时应避免混合使用不同版本产生的分块。</p>
 <hr class="markdown-hr">
-<h2>13. 安全、可靠性与系统治理</h2>
+<h2 id="13-安全可靠性与系统治理">13. 安全、可靠性与系统治理</h2>
 <p>企业级架构与 Demo 的主要差别之一，是系统能否在错误、权限变化、并发和不确定的模型输出下保持可控。</p>
-<h3>13.1 身份、授权与租户隔离</h3>
+<h3 id="131-身份授权与租户隔离">13.1 身份、授权与租户隔离</h3>
 <ul class="markdown-list">
 <li>前端凭证由可信后端验证，不允许仅凭客户端提交的角色或租户字段判断权限。</li>
 <li>Java 负责企业业务访问控制；Python 服务也应验证调用来源、接口权限和可信上下文。</li>
@@ -1042,7 +1042,7 @@ public class DocumentIngestionClient {
 <li>RAG 检索要应用数据授权过滤；MCP 工具在执行时也要验证调用者权限。</li>
 <li>跨租户任务、文档和向量索引必须有清晰的隔离规则。</li>
 </ul>
-<h3>13.2 文档处理与异步任务可靠性</h3>
+<h3 id="132-文档处理与异步任务可靠性">13.2 文档处理与异步任务可靠性</h3>
 <ul class="markdown-list">
 <li>设置文件大小、格式、数量、解压后体积和处理时长限制。</li>
 <li>将文件解析、OCR、Embedding 与索引写入放入可控的后台任务中。</li>
@@ -1052,7 +1052,7 @@ public class DocumentIngestionClient {
 <li>设计任务取消、失败重跑、文档删除、索引清理和定期对账机制。</li>
 <li>对外部模型或下游服务设置限流、并发上限及熔断策略。</li>
 </ul>
-<h3>13.3 Agent 与工具治理</h3>
+<h3 id="133-agent-与工具治理">13.3 Agent 与工具治理</h3>
 <ul class="markdown-list">
 <li>工具采用白名单和明确的参数 Schema，不向模型开放任意内部网络、任意 SQL 或任意系统命令。</li>
 <li>对查询工具限制结果范围和数据敏感级别。</li>
@@ -1061,7 +1061,7 @@ public class DocumentIngestionClient {
 <li>把模型提供的参数当作不可信输入进行验证。</li>
 <li>对 RAG 内容中的恶意指令或提示注入保持隔离，不让检索内容覆盖系统级安全约束。</li>
 </ul>
-<h3>13.4 可观测性与审计</h3>
+<h3 id="134-可观测性与审计">13.4 可观测性与审计</h3>
 <p>建议记录并关联以下信息：</p>
 <ul class="markdown-list">
 <li>请求 ID、任务 ID、文档 ID、版本、Trace ID。</li>
@@ -1071,7 +1071,7 @@ public class DocumentIngestionClient {
 <li>业务工具调用者、工具名称、关键参数摘要、授权结果和审计结果。</li>
 </ul>
 <p>日志需要遵守隐私与数据保留要求，不应无差别记录完整敏感文档、访问令牌或用户机密。可使用结构化日志、指标系统和分布式链路追踪定位请求跨服务失败的位置。</p>
-<h3>13.5 AI 质量与模型治理</h3>
+<h3 id="135-ai-质量与模型治理">13.5 AI 质量与模型治理</h3>
 <ul class="markdown-list">
 <li>建立代表性问题集，评测检索召回、答案正确性、引用正确性和拒答表现。</li>
 <li>保存模型版本、提示词版本、Embedding 版本和索引版本之间的关联。</li>
@@ -1080,7 +1080,7 @@ public class DocumentIngestionClient {
 <li>监控模型调用成功率、延迟、成本、GPU 利用率和模型服务饱和情况。</li>
 <li>设计降级方案：模型不可用时返回可解释错误、进入队列、切换备用模型或使用受限能力，而不是无限重试。</li>
 </ul>
-<h3>13.6 性能与成本治理</h3>
+<h3 id="136-性能与成本治理">13.6 性能与成本治理</h3>
 <ul class="markdown-list">
 <li>文档入库与在线问答分开扩缩容，避免批量处理挤占在线推理资源。</li>
 <li>根据实际负载决定是否引入缓存、批量 Embedding、异步队列和专用检索服务。</li>
@@ -1089,9 +1089,9 @@ public class DocumentIngestionClient {
 <li>通过并发限制和排队控制防止突发流量导致下游模型或数据库过载。</li>
 </ul>
 <hr class="markdown-hr">
-<h2>14. 推荐落地路线</h2>
+<h2 id="14-推荐落地路线">14. 推荐落地路线</h2>
 <p>建议按阶段建设，不必一开始就引入微服务集群、多智能体、消息队列和专用向量数据库的全部组合。</p>
-<h3>阶段一：建立业务与服务边界</h3>
+<h3 id="阶段一建立业务与服务边界">阶段一：建立业务与服务边界</h3>
 <ol class="markdown-ordered-list">
 <li>定义用户、租户、角色、数据权限及核心业务实体。</li>
 <li>使用 Spring Boot + Spring Security 实现鉴权、业务 API 和业务数据访问。</li>
@@ -1099,7 +1099,7 @@ public class DocumentIngestionClient {
 <li>用 Python FastAPI 建立受保护的内部 AI API。</li>
 <li>定义 Java/Python 的请求 DTO、错误结构、超时、鉴权和日志规范。</li>
 </ol>
-<h3>阶段二：实现可靠的文件上传与 RAG</h3>
+<h3 id="阶段二实现可靠的文件上传与-rag">阶段二：实现可靠的文件上传与 RAG</h3>
 <ol class="markdown-ordered-list">
 <li>Java 保存原始文件到对象存储并登记元数据。</li>
 <li>先用 HTTP 提交 Python 异步入库任务，返回 <code>jobId</code>。</li>
@@ -1108,14 +1108,14 @@ public class DocumentIngestionClient {
 <li>做好检索权限过滤、来源引用、更新与删除策略。</li>
 <li>用真实问题集评测 RAG，而不只通过“能回答问题”判断效果。</li>
 </ol>
-<h3>阶段三：引入异步任务基础设施</h3>
+<h3 id="阶段三引入异步任务基础设施">阶段三：引入异步任务基础设施</h3>
 <ol class="markdown-ordered-list">
 <li>当任务量、重试要求或请求稳定性需要时，引入 RabbitMQ、Kafka 或其他适合的消息队列。</li>
 <li>设计任务事件版本、幂等键、失败重试和死信队列。</li>
 <li>按实际要求采用事务性 Outbox 和周期性对账。</li>
 <li>将文档入库 Worker 与在线 API 分开部署、独立扩缩容。</li>
 </ol>
-<h3>阶段四：接入业务工具与 MCP</h3>
+<h3 id="阶段四接入业务工具与-mcp">阶段四：接入业务工具与 MCP</h3>
 <ol class="markdown-ordered-list">
 <li>先从只读工具开始，如查询订单、查询销售汇总。</li>
 <li>将工具实现委托给 Java 领域业务服务，不直接操作底层数据库。</li>
@@ -1123,14 +1123,14 @@ public class DocumentIngestionClient {
 <li>当需要跨 AI 应用复用或统一工具协议时，再引入 MCP。</li>
 <li>对写操作逐步增加确认机制、幂等与补偿流程。</li>
 </ol>
-<h3>阶段五：增加工作流与多智能体</h3>
+<h3 id="阶段五增加工作流与多智能体">阶段五：增加工作流与多智能体</h3>
 <ol class="markdown-ordered-list">
 <li>对步骤清晰的任务采用确定性工作流。</li>
 <li>需要动态选择工具时，引入单智能体。</li>
 <li>只有在确实需要分工、并行或专门角色时，再引入多智能体。</li>
 <li>控制迭代上限、工具白名单、预算、失败恢复和人工审批。</li>
 </ol>
-<h3>阶段六：完善模型工程与生产治理</h3>
+<h3 id="阶段六完善模型工程与生产治理">阶段六：完善模型工程与生产治理</h3>
 <ol class="markdown-ordered-list">
 <li>建立训练数据管理、微调实验、模型评测和模型制品版本管理。</li>
 <li>使模型训练与在线推理分离。</li>
@@ -1139,7 +1139,7 @@ public class DocumentIngestionClient {
 <li>根据真实运行瓶颈决定是否拆分 RAG 服务、模型服务或引入更完整的编排平台。</li>
 </ol>
 <hr class="markdown-hr">
-<h2>15. 端到端示例：企业经营分析</h2>
+<h2 id="15-端到端示例企业经营分析">15. 端到端示例：企业经营分析</h2>
 <p>假设用户提出：</p>
 <blockquote class="markdown-blockquote">
 <p>分析上个月销售额下降的原因，并生成一份带数据依据的经营分析报告。</p>
@@ -1179,15 +1179,15 @@ public class DocumentIngestionClient {
 </ul>
 <p>对于高风险业务操作，最后的结果或建议仍应经过规则校验和适当的人工确认，不应因 Agent 给出了结论就自动执行操作。</p>
 <hr class="markdown-hr">
-<h2>16. 架构设计检查清单</h2>
+<h2 id="16-架构设计检查清单">16. 架构设计检查清单</h2>
 <p>在进入开发或上线前，可以用以下问题检查设计是否完整。</p>
-<h3>业务与边界</h3>
+<h3 id="业务与边界">业务与边界</h3>
 <ul class="markdown-list">
 <li><input disabled="" type="checkbox"> Java 是业务规则、事务和业务权限的权威执行方吗？</li>
 <li><input disabled="" type="checkbox"> Python 的 AI 能力是否通过明确的内部 API、任务事件或工具协议暴露？</li>
 <li><input disabled="" type="checkbox"> 服务拆分是基于职责和运行需要，而非单纯按技术名词拆分吗？</li>
 </ul>
-<h3>文件与 RAG</h3>
+<h3 id="文件与-rag">文件与 RAG</h3>
 <ul class="markdown-list">
 <li><input disabled="" type="checkbox"> 原始文件与生成的向量索引是否分开保存？</li>
 <li><input disabled="" type="checkbox"> 文件是否具有稳定的文档 ID、版本和来源信息？</li>
@@ -1196,7 +1196,7 @@ public class DocumentIngestionClient {
 <li><input disabled="" type="checkbox"> 更新、删除、权限变更和索引重建是否有明确流程？</li>
 <li><input disabled="" type="checkbox"> 答案是否能提供来源或引用，且引用可追溯？</li>
 </ul>
-<h3>Java 与 Python 通信</h3>
+<h3 id="java-与-python-通信">Java 与 Python 通信</h3>
 <ul class="markdown-list">
 <li><input disabled="" type="checkbox"> HTTP 请求是否有连接超时、响应超时和错误处理？</li>
 <li><input disabled="" type="checkbox"> 长耗时任务是否采用异步处理？</li>
@@ -1204,14 +1204,14 @@ public class DocumentIngestionClient {
 <li><input disabled="" type="checkbox"> 大文件是否通过对象存储引用传递，而不是被塞进任务消息？</li>
 <li><input disabled="" type="checkbox"> 服务身份认证、任务签名或可信授权上下文是否设计清楚？</li>
 </ul>
-<h3>MCP 与 Agent</h3>
+<h3 id="mcp-与-agent">MCP 与 Agent</h3>
 <ul class="markdown-list">
 <li><input disabled="" type="checkbox"> MCP 工具是否有明确的输入、输出、权限和审计规则？</li>
 <li><input disabled="" type="checkbox"> 工具是否调用正式业务服务，而不是直接操作业务表？</li>
 <li><input disabled="" type="checkbox"> Agent 是否限制工具白名单、最大迭代次数、成本和执行时间？</li>
 <li><input disabled="" type="checkbox"> 高风险写操作是否有明确授权或人工确认？</li>
 </ul>
-<h3>生产治理</h3>
+<h3 id="生产治理">生产治理</h3>
 <ul class="markdown-list">
 <li><input disabled="" type="checkbox"> 是否有结构化日志、Trace ID、指标和告警？</li>
 <li><input disabled="" type="checkbox"> 是否区分可重试错误与不可重试错误？</li>
@@ -1221,7 +1221,7 @@ public class DocumentIngestionClient {
 <li><input disabled="" type="checkbox"> 敏感数据、令牌、文档内容和审计日志是否有适当保护？</li>
 </ul>
 <hr class="markdown-hr">
-<h2>总结</h2>
+<h2 id="总结">总结</h2>
 <p>可以把整套架构归纳为四个核心问题：</p>
 <table class="markdown-table">
 <thead>

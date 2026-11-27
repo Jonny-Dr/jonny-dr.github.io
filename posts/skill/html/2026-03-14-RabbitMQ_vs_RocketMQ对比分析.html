@@ -301,13 +301,13 @@
         
       </div>
       <div class="post-body">
-        <h1>RabbitMQ vs RocketMQ 对比分析总结</h1>
-<h2>1. 为什么需要消息队列？</h2>
+        <h1 id="rabbitmq-vs-rocketmq-对比分析总结">RabbitMQ vs RocketMQ 对比分析总结</h1>
+<h2 id="1-为什么需要消息队列">1. 为什么需要消息队列？</h2>
 <ul class="markdown-list">
 <li><strong>核心价值</strong>：解耦、异步、削峰。</li>
 <li><strong>示例</strong>：通过对比有无消息队列的订单创建流程，展示消息队列如何通过异步处理提升系统响应速度。</li>
 </ul>
-<h2>2. 核心特性对比</h2>
+<h2 id="2-核心特性对比">2. 核心特性对比</h2>
 <table class="markdown-table">
 <thead>
 <tr>
@@ -362,24 +362,24 @@
 <td align="left">较高，阿里生态为主</td>
 </tr>
 </tbody></table>
-<h2>3. RabbitMQ解析</h2>
+<h2 id="3-rabbitmq解析">3. RabbitMQ解析</h2>
 <ul class="markdown-list">
 <li><strong>核心优势</strong>：灵活路由机制，多协议支持。</li>
 <li><strong>局限性</strong>：性能瓶颈，集群扩展复杂，顺序消息困难，事务机制不完善。</li>
 <li><strong>适用场景</strong>：中小规模微服务系统，需要复杂路由逻辑的业务，多协议接入场景，对可靠性要求高于性能的企业级应用。</li>
 </ul>
-<h2>4. RocketMQ解析</h2>
+<h2 id="4-rocketmq解析">4. RocketMQ解析</h2>
 <ul class="markdown-list">
 <li><strong>核心优势</strong>：事务消息，精确到秒级的定时消息，顺序消息实现。</li>
 <li><strong>局限性</strong>：协议封闭，社区生态较小，学习曲线较陡，运维复杂度较高。</li>
 <li><strong>适用场景</strong>：电商交易系统，金融核心系统，大规模分布式系统，需要严格顺序消息的业务，需要定时/延时消息的场景。</li>
 </ul>
-<h2>5. 如何选型？</h2>
+<h2 id="5-如何选型">5. 如何选型？</h2>
 <ul class="markdown-list">
 <li><strong>决策树和关键决策因素</strong>：选择RabbitMQ当需要复杂消息路由，支持多种协议，团队熟悉Erlang或对运维复杂度敏感，消息量适中；选择RocketMQ当需要分布式事务支持，严格顺序消息，精准定时/延时消息，系统规模较大，Java技术栈为主。</li>
 <li><strong>混合架构方案</strong>：主干消息使用RocketMQ，分支消息使用RabbitMQ，结合监控体系进行管理。</li>
 </ul>
-<h2>6. 总结</h2>
+<h2 id="6-总结">6. 总结</h2>
 <ul class="markdown-list">
 <li><strong>结论</strong>：RabbitMQ胜在灵活性和协议兼容性，适合企业级应用集成、复杂路由场景；RocketMQ胜在功能全面和性能优势，特别适合电商、金融等需要事务保证和顺序消息的场景。</li>
 <li><strong>建议</strong>：没有绝对的优劣，只有最适合的选择，选择时需综合考虑业务需求、性能要求、技术栈、运维能力，关注技术演进，理解消息队列原理。</li>

@@ -301,16 +301,16 @@
         
       </div>
       <div class="post-body">
-        <h1>CompletableFuture 深度串讲</h1>
+        <h1 id="completablefuture-深度串讲">CompletableFuture 深度串讲</h1>
 <blockquote class="markdown-blockquote">
 <p>本篇重点：<strong>并发与并行的区别、Java 并发基础、CAS/AQS 与 CompletableFuture 的关系、CompletableFuture 核心 API、异步任务编排、自定义线程池、异常处理、超时以及部分底层实现原理。</strong></p>
 <p>学习目标不是把 API 背下来，而是建立一条完整主线：</p>
 <p><strong>并发 → 同步控制 → CAS/AQS → 异步任务 → CompletableFuture → 任务编排 → 线程池隔离 → 底层 Completion 机制</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>1. 先理解：什么是并发，什么是并行？</h2>
+<h2 id="1-先理解什么是并发什么是并行">1. 先理解：什么是并发，什么是并行？</h2>
 <p>这是学习 <code>CompletableFuture</code> 之前最容易混淆、但又最重要的一组概念。</p>
-<h3>1.1 并发（Concurrency）</h3>
+<h3 id="11-并发concurrency">1.1 并发（Concurrency）</h3>
 <p>并发解决的是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>一段时间内，有多个任务需要推进，系统如何合理地交替执行这些任务。</strong></p>
@@ -338,7 +338,7 @@
 </ul>
 <p>这也是 <code>synchronized</code>、<code>volatile</code>、CAS、AQS、Lock 等技术主要解决的问题。</p>
 <hr class="markdown-hr">
-<h3>1.2 并行（Parallelism）</h3>
+<h3 id="12-并行parallelism">1.2 并行（Parallelism）</h3>
 <p>并行强调的是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>多个任务在同一时刻真正同时执行。</strong></p>
@@ -362,7 +362,7 @@ CPU4：████████████
 <p><strong>并行强调的是“真正同时执行”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h3>1.3 并发和并行的区别</h3>
+<h3 id="13-并发和并行的区别">1.3 并发和并行的区别</h3>
 <p>可以直接记成：</p>
 <pre><code class="language-text">并发：多个任务一起推进
 并行：多个任务同时执行
@@ -386,7 +386,7 @@ CPU4：████████████
 <p><strong>并行通常需要多个执行资源；并发即使只有一个 CPU 也可以成立。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>2. 为什么 Java 一直强调并发？</h2>
+<h2 id="2-为什么-java-一直强调并发">2. 为什么 Java 一直强调并发？</h2>
 <p>因为实际应用里，不可能只有一个任务。</p>
 <p>例如一个接口请求到来以后，可能要：</p>
 <pre><code class="language-text">查询订单
@@ -397,13 +397,13 @@ CPU4：████████████
 调用推荐服务
 </code></pre>
 <p>这些任务之间存在不同关系：</p>
-<h3>串行依赖</h3>
+<h3 id="串行依赖">串行依赖</h3>
 <pre><code class="language-text">A → B → C
 </code></pre>
 <p>例如：</p>
 <pre><code class="language-text">查询用户 → 根据用户ID查询订单 → 根据订单计算优惠
 </code></pre>
-<h3>相互独立</h3>
+<h3 id="相互独立">相互独立</h3>
 <pre><code class="language-text">    ┌→ B
 A ──┼→ C
     └→ D
@@ -417,7 +417,7 @@ A ──┼→ C
 <p>如果仍然全部串行，就会浪费大量等待时间。</p>
 <p>这时候，<strong>并发的组织能力</strong>和<strong>并行的执行能力</strong>就需要结合起来。</p>
 <hr class="markdown-hr">
-<h2>3. Java 的第一条线：共享数据的并发安全</h2>
+<h2 id="3-java-的第一条线共享数据的并发安全">3. Java 的第一条线：共享数据的并发安全</h2>
 <p>这一条线主要解决：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>多个线程同时操作共享资源时，如何保证正确性。</strong></p>
@@ -437,7 +437,7 @@ ReentrantReadWriteLock
     ↓
 StampedLock
 </code></pre>
-<h3>3.1 synchronized</h3>
+<h3 id="31-synchronized">3.1 synchronized</h3>
 <p>解决的是：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>互斥访问。</strong></p>
@@ -448,7 +448,7 @@ StampedLock
 }
 </code></pre>
 <hr class="markdown-hr">
-<h3>3.2 volatile</h3>
+<h3 id="32-volatile">3.2 volatile</h3>
 <p>主要解决：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>可见性 + 一定程度的有序性。</strong></p>
@@ -465,7 +465,7 @@ StampedLock
 </code></pre>
 <p>并不是原子的，因此 <code>volatile</code> 不能替代锁或 CAS。</p>
 <hr class="markdown-hr">
-<h3>3.3 CAS</h3>
+<h3 id="33-cas">3.3 CAS</h3>
 <p>CAS 是很多高性能并发组件的基础。</p>
 <p>它的思想是：</p>
 <pre><code class="language-text">我认为当前值是 A
@@ -488,7 +488,7 @@ AQS
 </code></pre>
 <p>都会再次看到 CAS。</p>
 <hr class="markdown-hr">
-<h3>3.4 AQS</h3>
+<h3 id="34-aqs">3.4 AQS</h3>
 <p>AQS（AbstractQueuedSynchronizer）可以理解成：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>Java 并发同步器的基础框架。</strong></p>
@@ -511,7 +511,7 @@ AQS
 进一步解决线程排队与阻塞
 </code></pre>
 <hr class="markdown-hr">
-<h2>4. 第二条线：异步任务与并行执行</h2>
+<h2 id="4-第二条线异步任务与并行执行">4. 第二条线：异步任务与并行执行</h2>
 <p>如果第一条线解决：</p>
 <blockquote class="markdown-blockquote">
 <p>“多个线程访问共享资源时怎么办？”</p>
@@ -539,7 +539,7 @@ CompletableFuture
 <li><code>CompletableFuture</code>：在 <code>Future</code> 的基础上进一步解决<strong>异步任务之间的组合与编排</strong></li>
 </ul>
 <hr class="markdown-hr">
-<h2>5. Future 为什么不够？</h2>
+<h2 id="5-future-为什么不够">5. Future 为什么不够？</h2>
 <p>先看传统 <code>Future</code>：</p>
 <pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(10);
 
@@ -568,7 +568,7 @@ B + C → D
 <p><strong>“我以后会有一个结果，而且结果出来以后可以继续触发下一步。”</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>6. CompletableFuture 是什么？</h2>
+<h2 id="6-completablefuture-是什么">6. CompletableFuture 是什么？</h2>
 <p>可以把它简单理解成：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>一个“未来会产生结果”的异步任务对象 + 一条后续任务链。</strong></p>
@@ -597,8 +597,8 @@ Future3
 <p><strong>把异步任务的依赖关系表达出来。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>7. 最基本的两个创建 API</h2>
-<h3>7.1 runAsync：无返回值</h3>
+<h2 id="7-最基本的两个创建-api">7. 最基本的两个创建 API</h2>
+<h3 id="71-runasync无返回值">7.1 runAsync：无返回值</h3>
 <pre><code class="language-java">CompletableFuture&lt;Void&gt; future =
         CompletableFuture.runAsync(() -&gt; {
             System.out.println(&quot;执行异步任务&quot;);
@@ -608,7 +608,7 @@ Future3
 <pre><code class="language-text">只关心任务执行，不关心返回值
 </code></pre>
 <hr class="markdown-hr">
-<h3>7.2 supplyAsync：有返回值</h3>
+<h3 id="72-supplyasync有返回值">7.2 supplyAsync：有返回值</h3>
 <pre><code class="language-java">CompletableFuture&lt;String&gt; future =
         CompletableFuture.supplyAsync(() -&gt; {
             return &quot;hello&quot;;
@@ -622,7 +622,7 @@ Future3
 supplyAsync  → T
 </code></pre>
 <hr class="markdown-hr">
-<h2>8. thenApply：拿到结果继续加工</h2>
+<h2 id="8-thenapply拿到结果继续加工">8. thenApply：拿到结果继续加工</h2>
 <pre><code class="language-java">CompletableFuture&lt;String&gt; future =
         CompletableFuture
                 .supplyAsync(() -&gt; &quot;hello&quot;)
@@ -641,7 +641,7 @@ supplyAsync  → T
 <p><strong>拿到上一步结果，对结果做转换。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>9. thenAccept：消费结果</h2>
+<h2 id="9-thenaccept消费结果">9. thenAccept：消费结果</h2>
 <pre><code class="language-java">CompletableFuture
         .supplyAsync(() -&gt; &quot;hello&quot;)
         .thenAccept(System.out::println);
@@ -650,7 +650,7 @@ supplyAsync  → T
 <pre><code class="language-text">T → Void
 </code></pre>
 <hr class="markdown-hr">
-<h2>10. thenRun：只关心“完成了”</h2>
+<h2 id="10-thenrun只关心完成了">10. thenRun：只关心“完成了”</h2>
 <pre><code class="language-java">CompletableFuture
         .supplyAsync(() -&gt; &quot;hello&quot;)
         .thenRun(() -&gt; {
@@ -664,7 +664,7 @@ supplyAsync  → T
 执行另一个动作
 </code></pre>
 <hr class="markdown-hr">
-<h2>11. 最关键：thenApply 和 thenCompose</h2>
+<h2 id="11-最关键thenapply-和-thencompose">11. 最关键：thenApply 和 thenCompose</h2>
 <p>这是 <code>CompletableFuture</code> 中最容易混淆的一组 API。</p>
 <p>假设：</p>
 <pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture =
@@ -675,7 +675,7 @@ supplyAsync  → T
     // 异步查询订单
 }
 </code></pre>
-<h3>11.1 thenApply</h3>
+<h3 id="111-thenapply">11.1 thenApply</h3>
 <pre><code class="language-java">userFuture.thenApply(user -&gt; queryOrders(user));
 </code></pre>
 <p>结果会变成：</p>
@@ -688,7 +688,7 @@ Future&lt;Future&lt;List&lt;Order&gt;&gt;&gt;
 </code></pre>
 <p>产生了“异步套异步”。</p>
 <hr class="markdown-hr">
-<h3>11.2 thenCompose</h3>
+<h3 id="112-thencompose">11.2 thenCompose</h3>
 <pre><code class="language-java">CompletableFuture&lt;List&lt;Order&gt;&gt; orderFuture =
         userFuture.thenCompose(this::queryOrders);
 </code></pre>
@@ -707,7 +707,7 @@ thenCompose
 <p><strong>thenApply 是“加工结果”，thenCompose 是“继续下一个异步任务”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>12. thenApply 和 thenApplyAsync</h2>
+<h2 id="12-thenapply-和-thenapplyasync">12. thenApply 和 thenApplyAsync</h2>
 <p>例如：</p>
 <pre><code class="language-java">future.thenApply(x -&gt; process(x));
 </code></pre>
@@ -734,7 +734,7 @@ thenApplyAsync
       ↓
 其他工作线程执行后续计算
 </code></pre>
-<h3>为什么不能所有地方都用 Async？</h3>
+<h3 id="为什么不能所有地方都用-async">为什么不能所有地方都用 Async？</h3>
 <p>因为 <code>Async</code> 不是“性能加速按钮”。</p>
 <p>滥用会增加：</p>
 <ul class="markdown-list">
@@ -749,7 +749,7 @@ thenApplyAsync
 <p><strong>是否使用 Async，应该根据执行边界和任务性质决定，而不是为了“看起来更异步”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>13. CompletableFuture 最核心的能力：任务组合</h2>
+<h2 id="13-completablefuture-最核心的能力任务组合">13. CompletableFuture 最核心的能力：任务组合</h2>
 <p>实际项目一般不会只有一条链：</p>
 <pre><code class="language-text">A → B → C
 </code></pre>
@@ -764,7 +764,7 @@ A ─────┤      ├→ D
 </code></pre>
 <p>这正是 CompletableFuture 的核心价值。</p>
 <hr class="markdown-hr">
-<h2>14. thenCombine：两个异步结果合并</h2>
+<h2 id="14-thencombine两个异步结果合并">14. thenCombine：两个异步结果合并</h2>
 <pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture =
         CompletableFuture.supplyAsync(this::queryUser);
 
@@ -786,7 +786,7 @@ Order ─┘
 <pre><code class="language-text">A + B → C
 </code></pre>
 <hr class="markdown-hr">
-<h2>15. allOf：等待多个任务全部完成</h2>
+<h2 id="15-allof等待多个任务全部完成">15. allOf：等待多个任务全部完成</h2>
 <p>例如：</p>
 <pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = ...;
 CompletableFuture&lt;Order&gt; orderFuture = ...;
@@ -824,7 +824,7 @@ Product┘
 </code></pre>
 <p>这里的 <code>join()</code> 放在 <code>all</code> 完成之后，相关 Future 已经完成，因此通常不会再经历前面的长时间等待。</p>
 <hr class="markdown-hr">
-<h2>16. anyOf：谁先完成用谁</h2>
+<h2 id="16-anyof谁先完成用谁">16. anyOf：谁先完成用谁</h2>
 <pre><code class="language-java">CompletableFuture&lt;Object&gt; result =
         CompletableFuture.anyOf(
                 requestA(),
@@ -851,7 +851,7 @@ anyOf → 任意一个完成
 <li>允许“谁先返回就用谁”的场景</li>
 </ul>
 <hr class="markdown-hr">
-<h2>17. 异常处理：CompletableFuture 中异常去哪了？</h2>
+<h2 id="17-异常处理completablefuture-中异常去哪了">17. 异常处理：CompletableFuture 中异常去哪了？</h2>
 <p>同步代码：</p>
 <pre><code class="language-java">try {
     doSomething();
@@ -873,7 +873,7 @@ anyOf → 任意一个完成
 });
 </code></pre>
 <hr class="markdown-hr">
-<h2>18. exceptionally：异常兜底</h2>
+<h2 id="18-exceptionally异常兜底">18. exceptionally：异常兜底</h2>
 <pre><code class="language-java">CompletableFuture&lt;Integer&gt; future =
         CompletableFuture
                 .supplyAsync(() -&gt; 10 / 0)
@@ -892,7 +892,7 @@ exceptionally
 <pre><code class="language-text">失败 → 降级值
 </code></pre>
 <hr class="markdown-hr">
-<h2>19. handle：成功失败都处理</h2>
+<h2 id="19-handle成功失败都处理">19. handle：成功失败都处理</h2>
 <pre><code class="language-java">CompletableFuture&lt;String&gt; future =
         CompletableFuture
                 .supplyAsync(() -&gt; &quot;hello&quot;)
@@ -915,7 +915,7 @@ handle
     成功、异常都处理，并可以产生新结果
 </code></pre>
 <hr class="markdown-hr">
-<h2>20. whenComplete：监听结果，常用于日志和监控</h2>
+<h2 id="20-whencomplete监听结果常用于日志和监控">20. whenComplete：监听结果，常用于日志和监控</h2>
 <pre><code class="language-java">future.whenComplete((result, ex) -&gt; {
     if (ex != null) {
         System.err.println(&quot;任务失败：&quot; + ex.getMessage());
@@ -935,7 +935,7 @@ handle
 <p><strong>旁观者 / 完成监听器。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>21. get 和 join</h2>
+<h2 id="21-get-和-join">21. get 和 join</h2>
 <p>两者都能获取结果：</p>
 <pre><code class="language-java">future.get();
 future.join();
@@ -956,7 +956,7 @@ join()
 <p><strong>join() 不是“永不阻塞”，Future 没完成时照样可能等待。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>22. CompletableFuture 为什么不能理解成“每一步都创建线程”？</h2>
+<h2 id="22-completablefuture-为什么不能理解成每一步都创建线程">22. CompletableFuture 为什么不能理解成“每一步都创建线程”？</h2>
 <p>这是学习时最容易产生的误解。</p>
 <p>例如：</p>
 <pre><code class="language-java">CompletableFuture
@@ -982,7 +982,7 @@ Future完成
 <p><strong>CompletableFuture 的核心是“任务编排”，不是“线程创建”。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>23. CompletableFuture 和线程池：到底是什么关系？</h2>
+<h2 id="23-completablefuture-和线程池到底是什么关系">23. CompletableFuture 和线程池：到底是什么关系？</h2>
 <p>这两个概念一定要分开：</p>
 <pre><code class="language-text">CompletableFuture
     ↓
@@ -1006,7 +1006,7 @@ CompletableFuture&lt;User&gt; future =
 Executor          = 执行层
 </code></pre>
 <hr class="markdown-hr">
-<h2>24. 为什么不建议业务代码完全依赖默认线程池？</h2>
+<h2 id="24-为什么不建议业务代码完全依赖默认线程池">24. 为什么不建议业务代码完全依赖默认线程池？</h2>
 <p>很多人第一次使用：</p>
 <pre><code class="language-java">CompletableFuture.supplyAsync(() -&gt; query());
 </code></pre>
@@ -1018,8 +1018,8 @@ Executor          = 执行层
 <p><strong>你的业务任务，到底应该由哪个线程池执行？</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>25. 默认线程池可能有什么问题？</h2>
-<h3>25.1 线程池职责混杂</h3>
+<h2 id="25-默认线程池可能有什么问题">25. 默认线程池可能有什么问题？</h2>
+<h3 id="251-线程池职责混杂">25.1 线程池职责混杂</h3>
 <p>不同业务可能同时把任务丢进去：</p>
 <pre><code class="language-text">commonPool
 ├── 数据库查询
@@ -1030,7 +1030,7 @@ Executor          = 执行层
 </code></pre>
 <p>如果某一类任务大量阻塞，就可能影响其他任务。</p>
 <hr class="markdown-hr">
-<h3>25.2 阻塞任务占住线程</h3>
+<h3 id="252-阻塞任务占住线程">25.2 阻塞任务占住线程</h3>
 <p>例如：</p>
 <pre><code class="language-java">CompletableFuture.supplyAsync(() -&gt; {
     return jdbcQuery();
@@ -1055,7 +1055,7 @@ Executor          = 执行层
 延迟升高
 </code></pre>
 <hr class="markdown-hr">
-<h3>25.3 无法针对业务进行隔离</h3>
+<h3 id="253-无法针对业务进行隔离">25.3 无法针对业务进行隔离</h3>
 <p>假设：</p>
 <pre><code class="language-text">订单RPC突然变慢
 </code></pre>
@@ -1071,7 +1071,7 @@ Executor          = 执行层
 <p><strong>资源相互污染。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>26. 为什么要使用自定义线程池？</h2>
+<h2 id="26-为什么要使用自定义线程池">26. 为什么要使用自定义线程池？</h2>
 <p>自定义线程池最核心的意义不是：</p>
 <blockquote class="markdown-blockquote">
 <p>“我不喜欢默认线程池。”</p>
@@ -1088,7 +1088,7 @@ CPU计算     → cpuExecutor
 </code></pre>
 <p>这样某个业务出现波动时，不容易拖垮整个系统。</p>
 <hr class="markdown-hr">
-<h2>27. 示例：自定义线程池</h2>
+<h2 id="27-示例自定义线程池">27. 示例：自定义线程池</h2>
 <pre><code class="language-java">ThreadPoolExecutor rpcExecutor =
         new ThreadPoolExecutor(
                 10,
@@ -1121,7 +1121,7 @@ CPU计算     → cpuExecutor
 <pre><code class="language-text">这个异步任务 → rpc线程池
 </code></pre>
 <hr class="markdown-hr">
-<h2>28. 自定义线程池到底要控制什么？</h2>
+<h2 id="28-自定义线程池到底要控制什么">28. 自定义线程池到底要控制什么？</h2>
 <p>至少要关注这些东西：</p>
 <pre><code class="language-text">核心线程数
 最大线程数
@@ -1145,7 +1145,7 @@ CPU计算     → cpuExecutor
 </code></pre>
 <p>更容易定位业务来源。</p>
 <hr class="markdown-hr">
-<h2>29. 线程池并不是越大越好</h2>
+<h2 id="29-线程池并不是越大越好">29. 线程池并不是越大越好</h2>
 <p>这是另一个常见误区。</p>
 <p>如果线程池过大：</p>
 <pre><code class="language-text">线程过多
@@ -1177,7 +1177,7 @@ CPU资源竞争
 </ul>
 <p>进行设计，而不是死记一个固定公式。</p>
 <hr class="markdown-hr">
-<h2>30. 一个典型场景：并行查询聚合</h2>
+<h2 id="30-一个典型场景并行查询聚合">30. 一个典型场景：并行查询聚合</h2>
 <p>例如一个商品详情页需要：</p>
 <pre><code class="language-text">商品基础信息
 库存
@@ -1248,7 +1248,7 @@ CompletableFuture&lt;Recommend&gt; recommendFuture =
                            返回结果
 </code></pre>
 <hr class="markdown-hr">
-<h2>31. 为什么并行能降低整体耗时？</h2>
+<h2 id="31-为什么并行能降低整体耗时">31. 为什么并行能降低整体耗时？</h2>
 <p>假设：</p>
 <pre><code class="language-text">商品：100ms
 库存：100ms
@@ -1275,7 +1275,7 @@ CPU开销
 <p><strong>把原本可以互不等待的任务并行起来。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>32. 一个非常重要的前提：不要为了并行而并行</h2>
+<h2 id="32-一个非常重要的前提不要为了并行而并行">32. 一个非常重要的前提：不要为了并行而并行</h2>
 <p>如果任务关系是：</p>
 <pre><code class="language-text">A → B → C → D
 </code></pre>
@@ -1288,14 +1288,14 @@ CPU开销
 <p><strong>真正的并行优化，首先来自任务依赖关系分析，而不是 API 写得多复杂。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>33. CompletableFuture 的底层核心：Result + Completion</h2>
+<h2 id="33-completablefuture-的底层核心result-completion">33. CompletableFuture 的底层核心：Result + Completion</h2>
 <p>如果开始看源码，不要一开始就钻进大量内部类。</p>
 <p>先抓住两个最重要的概念：</p>
 <pre><code class="language-text">CompletableFuture
 ├── Result
 └── Completion
 </code></pre>
-<h3>Result</h3>
+<h3 id="result">Result</h3>
 <p>表示：</p>
 <pre><code class="language-text">当前 Future 到底完成没有？
 </code></pre>
@@ -1307,7 +1307,7 @@ CPU开销
    ├── 异常结果
    └── 取消
 </code></pre>
-<h3>Completion</h3>
+<h3 id="completion">Completion</h3>
 <p>表示：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>当当前 Future 完成以后，接下来要做什么。</strong></p>
@@ -1327,7 +1327,7 @@ Future 完成
 产生下一个 Future
 </code></pre>
 <hr class="markdown-hr">
-<h2>34. 为什么 CompletableFuture 底层又能看到 CAS？</h2>
+<h2 id="34-为什么-completablefuture-底层又能看到-cas">34. 为什么 CompletableFuture 底层又能看到 CAS？</h2>
 <p>因为一个 Future 的完成状态不能被多个线程随意覆盖。</p>
 <p>假设两个线程同时调用：</p>
 <pre><code class="language-java">future.complete(&quot;A&quot;);
@@ -1347,7 +1347,7 @@ future.complete(&quot;B&quot;);
 <p>第一个成功修改状态的线程获胜，后来的完成动作不会重新覆盖已经完成的结果。</p>
 <p>这也是前面学过 CAS 后，再看 CompletableFuture 时非常值得关注的地方。</p>
 <hr class="markdown-hr">
-<h2>35. Completion Chain：真正的“链式异步”是怎么来的？</h2>
+<h2 id="35-completion-chain真正的链式异步是怎么来的">35. Completion Chain：真正的“链式异步”是怎么来的？</h2>
 <p>例如：</p>
 <pre><code class="language-java">future
     .thenApply(A)
@@ -1374,7 +1374,7 @@ Future4
 <p><code>thenApply()</code> 并不是简单地“把一个 Lambda 存起来”，而是在构建一个异步完成链。</p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>36. Completion 是什么时候执行的？</h2>
+<h2 id="36-completion-是什么时候执行的">36. Completion 是什么时候执行的？</h2>
 <p>当上一个 Future 完成时，就会开始推进后续 Completion。</p>
 <p>可以粗略理解为：</p>
 <pre><code class="language-text">线程A
@@ -1400,7 +1400,7 @@ Future4
 线程池工作线程执行下一阶段
 </code></pre>
 <hr class="markdown-hr">
-<h2>37. CompletableFuture 的异常也是“状态”</h2>
+<h2 id="37-completablefuture-的异常也是状态">37. CompletableFuture 的异常也是“状态”</h2>
 <p>可以把<strong>正常结果</strong>和<strong>异常结果</strong>都理解为一种完成状态。</p>
 <p>所以：</p>
 <pre><code class="language-text">Future
@@ -1416,7 +1416,7 @@ whenComplete
 </code></pre>
 <p>这也是为什么 <code>CompletableFuture</code> 的异常可以沿着 Completion Chain 向后传播。</p>
 <hr class="markdown-hr">
-<h2>38. 超时处理</h2>
+<h2 id="38-超时处理">38. 超时处理</h2>
 <p>可以使用：</p>
 <pre><code class="language-java">future.orTimeout(2, TimeUnit.SECONDS);
 </code></pre>
@@ -1441,7 +1441,7 @@ completeOnTimeout
 快速失败 / 降级
 </code></pre>
 <hr class="markdown-hr">
-<h2>39. CompletableFuture 和回调地狱</h2>
+<h2 id="39-completablefuture-和回调地狱">39. CompletableFuture 和回调地狱</h2>
 <p>传统回调可能写成：</p>
 <pre><code class="language-java">queryUser(user -&gt; {
     queryOrder(user, order -&gt; {
@@ -1465,7 +1465,7 @@ completeOnTimeout
 <p><strong>异步流程的可读性和可组合性。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>40. 一组非常容易记忆的 API 口诀</h2>
+<h2 id="40-一组非常容易记忆的-api-口诀">40. 一组非常容易记忆的 API 口诀</h2>
 <pre><code class="language-text">runAsync
     → 异步执行，无结果
 
@@ -1509,8 +1509,8 @@ completeOnTimeout
     → 超时给默认值
 </code></pre>
 <hr class="markdown-hr">
-<h2>41. 最容易出现的几个问题</h2>
-<h3>问题1：到处 join()</h3>
+<h2 id="41-最容易出现的几个问题">41. 最容易出现的几个问题</h2>
+<h3 id="问题1到处-join">问题1：到处 join()</h3>
 <pre><code class="language-java">User user = userFuture.join();
 Order order = orderFuture.join();
 Product product = productFuture.join();
@@ -1523,14 +1523,14 @@ thenCompose
 </code></pre>
 <p>去表达任务关系。</p>
 <hr class="markdown-hr">
-<h3>问题2：所有地方都用 Async</h3>
+<h3 id="问题2所有地方都用-async">问题2：所有地方都用 Async</h3>
 <pre><code class="language-java">thenApplyAsync(...)
 thenApplyAsync(...)
 thenApplyAsync(...)
 </code></pre>
 <p>可能只是增加调度成本，并不会自动提高性能。</p>
 <hr class="markdown-hr">
-<h3>问题3：I/O 任务全部放到同一公共线程池</h3>
+<h3 id="问题3io-任务全部放到同一公共线程池">问题3：I/O 任务全部放到同一公共线程池</h3>
 <p>大量：</p>
 <pre><code class="language-text">数据库
 RPC
@@ -1539,7 +1539,7 @@ RPC
 </code></pre>
 <p>都阻塞等待，会放大线程池资源争用问题。</p>
 <hr class="markdown-hr">
-<h3>问题4：异常没人处理</h3>
+<h3 id="问题4异常没人处理">问题4：异常没人处理</h3>
 <p>异步任务失败后，如果没有：</p>
 <pre><code class="language-text">exceptionally
 handle
@@ -1548,7 +1548,7 @@ get/join
 </code></pre>
 <p>进行合理观察与处理，问题可能被隐藏在异步链里。</p>
 <hr class="markdown-hr">
-<h3>问题5：以为 CompletableFuture = 不阻塞</h3>
+<h3 id="问题5以为-completablefuture-不阻塞">问题5：以为 CompletableFuture = 不阻塞</h3>
 <p>错。</p>
 <pre><code class="language-java">join()
 get()
@@ -1559,7 +1559,7 @@ get()
 <p><strong>让等待关系尽可能被“任务完成回调”表达，而不是让当前线程傻等。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>42. 最终形成一张完整知识图</h2>
+<h2 id="42-最终形成一张完整知识图">42. 最终形成一张完整知识图</h2>
 <pre><code class="language-text">Java 并发
 │
 ├── 一、共享资源安全
@@ -1593,7 +1593,7 @@ get()
                   └── Executor
 </code></pre>
 <hr class="markdown-hr">
-<h2>43. 最后用一句话彻底理解 CompletableFuture</h2>
+<h2 id="43-最后用一句话彻底理解-completablefuture">43. 最后用一句话彻底理解 CompletableFuture</h2>
 <p>如果前面的内容只保留一句话：</p>
 <blockquote class="markdown-blockquote">
 <p><strong>CompletableFuture 不是“创建更多线程”的工具，而是“把多个异步任务之间的依赖关系、执行关系、结果关系和异常关系组织起来”的工具。</strong></p>
@@ -1636,7 +1636,7 @@ CompletableFuture
 <p><strong>同步原语解决“线程安全”，异步编排解决“任务协作”，线程池负责“任务执行”，而 CompletableFuture 把这些执行单元组织成一张可组合的异步计算图。</strong></p>
 </blockquote>
 <hr class="markdown-hr">
-<h2>44. 推荐的学习顺序</h2>
+<h2 id="44-推荐的学习顺序">44. 推荐的学习顺序</h2>
 <p>结合这套知识体系，推荐按下面的顺序继续深入：</p>
 <pre><code class="language-text">1. synchronized
 2. volatile
