@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧠 工程实践 | 北辰</title>
+  <link rel="stylesheet" href="../../css/common.css?v=a6e09352fd">
+</head>
+<body class="listing-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+  </button>
+
+  <header>
+    <h1>
+      <span class="header-icon">🧠</span>
+      <span class="header-title">工程实践</span>
+    </h1>
+    <p class="subtitle">AI系列 · 5 篇</p>
+    <nav>
+  <a href="../../index.html">首页</a>
+  <a href="../../html/project/project.html">项目</a>
+  <a href="../../html/skill/skill.html">技术</a>
+  <a href="../../html/ai/ai.html">AI</a>
+  <a href="../../html/daily/daily.html">日常</a>
+  <a href="../../about.html">关于</a>
+  <a href="../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="ai-container">
+    <nav class="skill-category-nav" aria-label="AI文章分类">
+      <a href="ai.html">全部 <span class="category-count">25</span></a>
+      <a href="category-deep-learning.html">深度学习基础 <span class="category-count">6</span></a><a href="category-model-architecture.html">Transformer 与模型架构 <span class="category-count">6</span></a><a href="category-fine-tuning.html">提示学习与模型微调 <span class="category-count">5</span></a><a href="category-inference.html">推理与部署 <span class="category-count">4</span></a><a href="category-rag-agents.html">RAG 与智能体 <span class="category-count">4</span></a><a href="series-大模型原理与工程实践.html">大模型原理与工程实践 <span class="category-count">7</span></a><a href="series-工程实践.html" class="active" aria-current="page">工程实践 <span class="category-count">5</span></a>
+    </nav>
+
+
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/工程实践/README.html">大模型原理与工程实践：四部分学习文档</a></h2>
+        </div>
+        <div class="skill-excerpt">四部分工程实践文档导读：模型选型、vLLM 私有化部署、PEFT 微调评估与 Agent 应用开发。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-19">2026-10-19</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>深度学习基础</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">大模型</span> <span class="skill-tag">学习路线</span> <span class="skill-tag">工程实践</span></div>
+          <a href="../../posts/ai/html/工程实践/README.html" class="skill-read-more" aria-label="阅读全文：大模型原理与工程实践：四部分学习文档">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/工程实践/01_主流大模型与选型指南.html">第一部分：主流大模型、架构原理与选型方法</a></h2>
+        </div>
+        <div class="skill-excerpt">建立可复用的模型认知与选型方法：架构维度、模型生态、参数量与场景匹配、企业指标以及可落地的选型流程。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-19">2026-10-19</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>Transformer 与模型架构</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">大模型选型</span> <span class="skill-tag">Decoder-only</span> <span class="skill-tag">MoE</span> <span class="skill-tag">评测集</span> <span class="skill-tag">成本</span></div>
+          <a href="../../posts/ai/html/工程实践/01_主流大模型与选型指南.html" class="skill-read-more" aria-label="阅读全文：第一部分：主流大模型、架构原理与选型方法">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/工程实践/02_vLLM模型私有化部署实战.html">第二部分：大模型私有化部署实战——从下载到 vLLM 服务化</a></h2>
+        </div>
+        <div class="skill-excerpt">以 Qwen3-8B 为例走完显存预估、权重下载、vLLM 服务启动、接口验收、多卡量化与生产环境安全运维。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-19">2026-10-19</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>推理与部署</span></div>
+            <div class="skill-meta-item"><span class="label">语言：</span><span>Python · Bash</span></div>
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">vLLM</span> <span class="skill-tag">私有化部署</span> <span class="skill-tag">显存估算</span> <span class="skill-tag">Tensor Parallel</span> <span class="skill-tag">运维</span></div>
+          <a href="../../posts/ai/html/工程实践/02_vLLM模型私有化部署实战.html" class="skill-read-more" aria-label="阅读全文：第二部分：大模型私有化部署实战——从下载到 vLLM 服务化">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/工程实践/03_大模型参数高效微调与评估.html">第三部分：大模型微调实战——PEFT、基线、迭代训练与效果验证</a></h2>
+        </div>
+        <div class="skill-excerpt">先建基线再做 LoRA/QLoRA：覆盖 PEFT 方法全景、数据清洗、完整训练流程、效果验证与按失败样本迭代的第二轮微调。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-19">2026-10-19</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>提示学习与模型微调</span></div>
+            <div class="skill-meta-item"><span class="label">语言：</span><span>Python · Bash</span></div>
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">LoRA</span> <span class="skill-tag">QLoRA</span> <span class="skill-tag">数据集清洗</span> <span class="skill-tag">评测</span> <span class="skill-tag">迭代训练</span></div>
+          <a href="../../posts/ai/html/工程实践/03_大模型参数高效微调与评估.html" class="skill-read-more" aria-label="阅读全文：第三部分：大模型微调实战——PEFT、基线、迭代训练与效果验证">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/工程实践/04_LangChain_ReAct与手写多智能体实战.html">第四部分：大模型应用开发——LangChain、ReAct 与手写多智能体</a></h2>
+        </div>
+        <div class="skill-excerpt">从单次调用升级为有工具、有状态的 Agent：LangChain 构建、最小 RAG 工具、手写 ReAct 循环与受控多 Agent 协作。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-19">2026-10-19</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>RAG 与智能体</span></div>
+            <div class="skill-meta-item"><span class="label">语言：</span><span>Python · Bash</span></div>
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">LangChain</span> <span class="skill-tag">ReAct</span> <span class="skill-tag">Agent</span> <span class="skill-tag">Multi-Agent</span> <span class="skill-tag">可观测性</span></div>
+          <a href="../../posts/ai/html/工程实践/04_LangChain_ReAct与手写多智能体实战.html" class="skill-read-more" aria-label="阅读全文：第四部分：大模型应用开发——LangChain、ReAct 与手写多智能体">阅读全文 →</a>
+        </div>
+      </article>
+
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+
+  <script>
+    window.musicFiles = ["/./../images/music/M500000UVmc64Qhwgk.mp3","/./../images/music/background.mp3"];
+  </script>
+  <audio id="backgroundMusic" src="/./../images/music/M500000UVmc64Qhwgk.mp3" autoplay muted loop></audio>
+  <script src="../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>

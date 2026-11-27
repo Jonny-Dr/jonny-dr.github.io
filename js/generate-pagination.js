@@ -193,6 +193,40 @@ function toHtmlRelativePath(file) {
     return file.replace(/\.md$/, '.html');
 }
 
+// 排除图片目录等非系列目录：只有含 Markdown 文件的子目录才算一个系列。
+function getSeriesList(moduleName) {
+    const mdDir = path.join(ROOT_DIR, 'posts', moduleName, 'md');
+    if (!fs.existsSync(mdDir)) return [];
+    return fs.readdirSync(mdDir, { withFileTypes: true })
+        .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
+        .map(entry => entry.name)
+        .filter(name => listMarkdownFiles(path.join(mdDir, name)).length > 0)
+        .sort(comparePostFileOrder);
+}
+
+// 系列内按章节顺序排列（01、02…），README 导读排在最前。
+function seriesOrderKey(file) {
+    const base = path.posix.basename(file);
+    return base.toLowerCase() === 'readme.md' ? '00-readme.md' : base;
+}
+
+// 返回某个系列内的文章，file 为相对 posts/<模块>/md/ 的路径。
+function getSeriesPosts(moduleName, seriesName) {
+    const mdDir = path.join(ROOT_DIR, 'posts', moduleName, 'md');
+    const seriesDir = path.join(mdDir, seriesName);
+    if (!fs.existsSync(seriesDir)) return [];
+    return listMarkdownFiles(seriesDir)
+        .map(file => {
+            const markdownPath = path.join(seriesDir, file);
+            return {
+                file: `${seriesName}/${file}`,
+                path: `posts/${moduleName}`,
+                parsed: MarkdownParser.parseMarkdown(markdownPath)
+            };
+        })
+        .sort((a, b) => comparePostFileOrder(seriesOrderKey(a.file), seriesOrderKey(b.file)));
+}
+
 function getSortedPosts(moduleName) {
     const mdDir = path.join(ROOT_DIR, 'posts', moduleName, 'md');
     return listMarkdownFiles(mdDir)
@@ -254,7 +288,11 @@ function renderArchiveGroups(posts, basePath) {
     </section>`).join('');
 }
 
-function renderCategoryNavigation(moduleName, activeCategory = '') {
+// activeKey 支持三种取值：空字符串（全部）、分类名、series:<系列目录名>。
+function renderCategoryNavigation(moduleName, activeKey = '') {
+    const isSeriesActive = activeKey.startsWith('series:');
+    const activeCategory = isSeriesActive ? '' : activeKey;
+    const activeSeries = isSeriesActive ? activeKey.slice('series:'.length) : '';
     const categories = Object.entries(moduleName === 'ai' ? aiCategorySlugs : skillCategorySlugs);
     const posts = getSortedPosts(moduleName);
     const counts = posts.reduce((result, item) => {
@@ -262,9 +300,14 @@ function renderCategoryNavigation(moduleName, activeCategory = '') {
         result[category] = (result[category] || 0) + 1;
         return result;
     }, {});
+    const seriesTabs = getSeriesList(moduleName).map(name => {
+        const count = posts.filter(item => item.file.startsWith(`${name}/`)).length;
+        const current = activeSeries === name ? ' class="active" aria-current="page"' : '';
+        return `<a href="series-${name}.html"${current}>${MarkdownParser.escapeHtml(name)} <span class="category-count">${count}</span></a>`;
+    }).join('');
     return `<nav class="skill-category-nav" aria-label="${moduleName === 'ai' ? 'AI' : '技术'}文章分类">
-      <a href="${moduleName}.html"${activeCategory ? '' : ' class="active" aria-current="page"'}>全部 <span class="category-count">${posts.length}</span></a>
-      ${categories.map(([name, slug]) => `<a href="category-${slug}.html"${activeCategory === name ? ' class="active" aria-current="page"' : ''}>${name} <span class="category-count">${counts[name] || 0}</span></a>`).join('')}
+      <a href="${moduleName}.html"${activeKey ? '' : ' class="active" aria-current="page"'}>全部 <span class="category-count">${posts.length}</span></a>
+      ${categories.map(([name, slug]) => `<a href="category-${slug}.html"${activeCategory === name ? ' class="active" aria-current="page"' : ''}>${name} <span class="category-count">${counts[name] || 0}</span></a>`).join('')}${seriesTabs}
     </nav>`;
 }
 
@@ -293,6 +336,32 @@ function generateCategoryPages(moduleName) {
         count++;
     }
     return count;
+}
+
+// 为 md/ 下的每个系列子目录生成一个汇总页，按章节顺序列出该系列文章。
+function generateSeriesPages(moduleName) {
+    const basePath = '../../';
+    const template = readTemplate(moduleName);
+    const seriesNames = getSeriesList(moduleName);
+    if (!template || !seriesNames.length) return 0;
+    const icon = moduleName === 'ai' ? '🧠' : '🍀';
+    for (const seriesName of seriesNames) {
+        const seriesPosts = getSeriesPosts(moduleName, seriesName);
+        const html = renderTemplate(template, {
+            title: `${icon} ${seriesName} | 北辰`,
+            icon,
+            headerTitle: seriesName,
+            headerSubtitle: `${moduleName === 'ai' ? 'AI' : '技术'}系列 · ${seriesPosts.length} 篇`,
+            categoryNavigation: renderCategoryNavigation(moduleName, `series:${seriesName}`),
+            listSummary: '',
+            contentClass: `${moduleName}-container`,
+            content: seriesPosts.length ? renderArticleCards(seriesPosts, basePath) : '<p>暂无文章</p>',
+            pagination: ''
+        }, basePath);
+        fs.writeFileSync(path.join(ROOT_DIR, 'html', moduleName, `series-${seriesName}.html`), html);
+        console.log(`Generated ${moduleName}/series-${seriesName}.html`);
+    }
+    return seriesNames.length;
 }
 
 // 生成页面函数
@@ -572,6 +641,8 @@ pageConfigs.forEach(config => {
 });
 totalGenerated += generateCategoryPages('skill');
 totalGenerated += generateCategoryPages('ai');
+totalGenerated += generateSeriesPages('skill');
+totalGenerated += generateSeriesPages('ai');
 
 console.log(`\nGenerated ${totalGenerated} pagination pages in total.`);
 

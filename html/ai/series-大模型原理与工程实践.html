@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧠 大模型原理与工程实践 | 北辰</title>
+  <link rel="stylesheet" href="../../css/common.css?v=a6e09352fd">
+</head>
+<body class="listing-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+  </button>
+
+  <header>
+    <h1>
+      <span class="header-icon">🧠</span>
+      <span class="header-title">大模型原理与工程实践</span>
+    </h1>
+    <p class="subtitle">AI系列 · 7 篇</p>
+    <nav>
+  <a href="../../index.html">首页</a>
+  <a href="../../html/project/project.html">项目</a>
+  <a href="../../html/skill/skill.html">技术</a>
+  <a href="../../html/ai/ai.html">AI</a>
+  <a href="../../html/daily/daily.html">日常</a>
+  <a href="../../about.html">关于</a>
+  <a href="../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="ai-container">
+    <nav class="skill-category-nav" aria-label="AI文章分类">
+      <a href="ai.html">全部 <span class="category-count">25</span></a>
+      <a href="category-deep-learning.html">深度学习基础 <span class="category-count">6</span></a><a href="category-model-architecture.html">Transformer 与模型架构 <span class="category-count">6</span></a><a href="category-fine-tuning.html">提示学习与模型微调 <span class="category-count">5</span></a><a href="category-inference.html">推理与部署 <span class="category-count">4</span></a><a href="category-rag-agents.html">RAG 与智能体 <span class="category-count">4</span></a><a href="series-大模型原理与工程实践.html" class="active" aria-current="page">大模型原理与工程实践 <span class="category-count">7</span></a><a href="series-工程实践.html">工程实践 <span class="category-count">5</span></a>
+    </nav>
+
+
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/大模型原理与工程实践/00-目录与学习路线.html">大模型原理与工程实践：目录与学习路线</a></h2>
+        </div>
+        <div class="skill-excerpt">六个章节的大模型学习地图：章节导读与核心问题、推荐学习顺序、全文统一术语和文档使用方法。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-19">2026-10-19</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>深度学习基础</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">大模型</span> <span class="skill-tag">学习路线</span> <span class="skill-tag">术语</span> <span class="skill-tag">Transformer</span></div>
+          <a href="../../posts/ai/html/大模型原理与工程实践/00-目录与学习路线.html" class="skill-read-more" aria-label="阅读全文：大模型原理与工程实践：目录与学习路线">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/大模型原理与工程实践/01-Transformer基础.html">第一部分：Transformer 基础</a></h2>
+        </div>
+        <div class="skill-excerpt">建立 Decoder-only Block 的整体图景，讲清 Attention、MHA、RoPE、FFN、GeGLU 与 RMSNorm 各自负责什么。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-22">2026-10-22</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>Transformer 与模型架构</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">Transformer</span> <span class="skill-tag">Attention</span> <span class="skill-tag">MHA</span> <span class="skill-tag">RoPE</span> <span class="skill-tag">RMSNorm</span></div>
+          <a href="../../posts/ai/html/大模型原理与工程实践/01-Transformer基础.html" class="skill-read-more" aria-label="阅读全文：第一部分：Transformer 基础">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/大模型原理与工程实践/02-LLM架构.html">第二部分：LLM 架构</a></h2>
+        </div>
+        <div class="skill-excerpt">按序列骨架、参数激活与注意力设计拆解 LLM 架构，对照 LLaMA、ChatGLM、Baichuan、BLOOM、DeepSeek 等家族与选型流程。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-22">2026-10-22</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>Transformer 与模型架构</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">Decoder-only</span> <span class="skill-tag">MoE</span> <span class="skill-tag">LLaMA</span> <span class="skill-tag">DeepSeek</span> <span class="skill-tag">MLA</span></div>
+          <a href="../../posts/ai/html/大模型原理与工程实践/02-LLM架构.html" class="skill-read-more" aria-label="阅读全文：第二部分：LLM 架构">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/大模型原理与工程实践/03-模型训练.html">第三部分：模型训练</a></h2>
+        </div>
+        <div class="skill-excerpt">串联预训练、指令微调、RLHF/DPO/GRPO 与 LoRA/QLoRA，说明各阶段解决什么问题、怎么选择以及常见坑。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-10-19">2026-10-19</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>提示学习与模型微调</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">预训练</span> <span class="skill-tag">SFT</span> <span class="skill-tag">RLHF</span> <span class="skill-tag">DPO</span> <span class="skill-tag">GRPO</span> <span class="skill-tag">LoRA</span> <span class="skill-tag">QLoRA</span></div>
+          <a href="../../posts/ai/html/大模型原理与工程实践/03-模型训练.html" class="skill-read-more" aria-label="阅读全文：第三部分：模型训练">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/大模型原理与工程实践/04-模型推理.html">第四部分：模型推理</a></h2>
+        </div>
+        <div class="skill-excerpt">拆解 Prefill 与 Decode 两阶段计算、KV Cache 的显存来源、采样策略以及首 token 延迟等关键性能指标。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-11-03">2026-11-03</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>推理与部署</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">Prefill</span> <span class="skill-tag">Decode</span> <span class="skill-tag">KV Cache</span> <span class="skill-tag">Sampling</span> <span class="skill-tag">延迟</span></div>
+          <a href="../../posts/ai/html/大模型原理与工程实践/04-模型推理.html" class="skill-read-more" aria-label="阅读全文：第四部分：模型推理">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/大模型原理与工程实践/05-模型部署优化.html">第五部分：模型部署优化</a></h2>
+        </div>
+        <div class="skill-excerpt">先诊断瓶颈再选优化：量化、GQA/MLA、FlashAttention、KV Cache、连续批处理、投机解码与 TP/PP，并给出验收清单。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-11-11">2026-11-11</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>推理与部署</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">量化</span> <span class="skill-tag">GQA</span> <span class="skill-tag">MLA</span> <span class="skill-tag">FlashAttention</span> <span class="skill-tag">Continuous Batching</span> <span class="skill-tag">投机解码</span> <span class="skill-tag">张量并行</span></div>
+          <a href="../../posts/ai/html/大模型原理与工程实践/05-模型部署优化.html" class="skill-read-more" aria-label="阅读全文：第五部分：模型部署优化">阅读全文 →</a>
+        </div>
+      </article>
+      <article class="article-card skill-card">
+        <div class="skill-header">
+          <h2 class="skill-title"><a href="../../posts/ai/html/大模型原理与工程实践/06-LLM应用.html">第六部分：LLM 应用</a></h2>
+        </div>
+        <div class="skill-excerpt">从 RAG 索引与在线检索链路讲到 Agent、MCP 与多 Agent 协作，给出可控、可评测的企业级应用架构与上线检查清单。</div>
+        <div class="skill-meta">
+            <div class="skill-meta-item"><time datetime="2026-11-11">2026-11-11</time></div>
+            <div class="skill-meta-item"><span class="label">类别：</span><span>RAG 与智能体</span></div>
+
+        </div>
+        <div class="skill-card-footer">
+          <div class="skill-tags"><span class="skill-tag">RAG</span> <span class="skill-tag">Agent</span> <span class="skill-tag">MCP</span> <span class="skill-tag">Multi-Agent</span> <span class="skill-tag">企业落地</span></div>
+          <a href="../../posts/ai/html/大模型原理与工程实践/06-LLM应用.html" class="skill-read-more" aria-label="阅读全文：第六部分：LLM 应用">阅读全文 →</a>
+        </div>
+      </article>
+
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+
+  <script>
+    window.musicFiles = ["/./../images/music/M500000UVmc64Qhwgk.mp3","/./../images/music/background.mp3"];
+  </script>
+  <audio id="backgroundMusic" src="/./../images/music/M500000UVmc64Qhwgk.mp3" autoplay muted loop></audio>
+  <script src="../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
