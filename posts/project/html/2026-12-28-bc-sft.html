@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BC-SFT：大模型微调与部署管理平台 | 北辰</title>
+  <link rel="stylesheet" href="../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../index.html">首页</a>
+  <a href="../../../html/project/project.html">项目</a>
+  <a href="../../../html/skill/skill.html">技术</a>
+  <a href="../../../html/ai/ai.html">AI</a>
+  <a href="../../../html/daily/daily.html">日常</a>
+  <a href="../../../about.html">关于</a>
+  <a href="../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>BC-SFT：大模型微调与部署管理平台</h1>
+        <div class="post-meta">发布日期：2026-12-28</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">AI 工程</span>
+          <span class="post-tag">监督微调</span> <span class="post-tag">LoRA</span> <span class="post-tag">QLoRA</span> <span class="post-tag">Transformers</span> <span class="post-tag">vLLM</span> <span class="post-tag">GPU 调度</span>
+          <span class="post-tag language">Python</span> <span class="post-tag language">TypeScript</span> <span class="post-tag language">Vue</span>
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <h1 id="bc-sft大模型微调与部署管理平台">BC-SFT：大模型微调与部署管理平台</h1>
+<blockquote class="markdown-blockquote">
+<p>给模型的要求是“请只回答数字：37 加 26 等于多少？”。微调后的服务返回了 <code>37 + 26 = 63</code>。它算对了，但如果下游只接受一个整数，这条结果依然无法直接使用。</p>
+</blockquote>
+<p>我从 0 到 1 独立完成了 BC-SFT 的产品设计、前后端开发、训练执行、模型评估、推理部署和运维验证。平台把一次微调实验从数据集版本追踪到实际运行的模型服务，让我能回答三个问题：这次训练用了什么数据？效果比基座好在哪里？切换失败后怎样恢复原服务？</p>
+<h3 id="模型微调全流程演示">模型微调全流程演示</h3>
+<video controls playsinline preload="metadata" width="1600" style="display:block;max-width:100%;height:auto;border-radius:8px" aria-label="模型微调全流程演示" src="../md/assets/bc-sft-demo.mp4">
+  <a href="../md/assets/bc-sft-demo.mp4">打开演示视频</a>
+</video><p>00:22 数据集版本 · 00:59 创建 LoRA 任务 · 01:23 监控训练 · 01:34 评估与模型版本 · 02:01 部署 vLLM · 02:32 对话验证</p>
+<p><a href="../md/assets/bc-sft-demo.mp4">单独播放视频（MP4，无声）</a></p>
+<h2 id="一从数据集版本追到实际运行的模型">一、从数据集版本追到实际运行的模型</h2>
+<h3 id="架构设计把实验配置和-gpu-执行分开">架构设计：把实验配置和 GPU 执行分开</h3>
+<p>提交实验时，用户希望立刻拿到任务编号。训练进程还要等显卡空闲，加载模型、分配显存，再逐步写入检查点。即使浏览器关闭，训练也应该继续。因此，我把模型、数据集、训练三个业务模块放在同一个 FastAPI 应用里，共用权限和事务管理，再把耗时的计算交给独立 Worker 进程。</p>
+<pre><code class="language-text">Vue 3 实验工作台
+    │  提交配置 / 通过 SSE 接收事件
+    ▼
+FastAPI ── 模型管理 / 数据集管理 / 训练管理
+    │
+    ├── MySQL：版本、配置快照、任务状态、事件序号
+    └── Redis：投递任务 ID
+                   ↓
+         Worker 领取任务并申请 GPU
+                   ↓
+         Transformers + PEFT 训练与评估
+                   ↓
+         文件存储：Checkpoint、Adapter、制品清单
+                   ↓
+         选择已就绪制品 → Docker 托管 vLLM
+</code></pre>
+<p>我把训练任务 ID 作为排查入口。MySQL 记录任务用了哪个数据版本、当前在哪个阶段、产出了哪些文件。权重和检查点存放在文件存储中，Redis 队列只传任务 ID。这样一来，即使重新投递，Worker 取到的仍是提交时保存的配置。</p>
+<h3 id="实现思路如何固定一次实验的输入">实现思路：如何固定一次实验的输入</h3>
+<p>假设我提交任务时选了数据集 v1，排队期间又发布了 v2。Worker 如果按数据集名称取最新版本，页面显示的实验配置就会和真正参与训练的数据不一致。我在创建任务时先固定输入，再按状态推进执行。</p>
+<ol class="markdown-ordered-list">
+<li><strong>提交前校验。</strong> 后端检查模型与数据集的访问权限、训练目标与更新方法的组合、引擎支持情况和可用设备。比如 SFT 决定训练目标，LoRA 决定更新哪些参数，两者分别校验。通过后，把基座修订号、数据集版本、训练参数、执行引擎和设备类型写入配置快照。</li>
+<li><strong>按状态执行。</strong> Worker 领到任务并取得资源后，依次进入准备、训练和评估阶段。写入新状态前，服务端加行锁重读任务，检查状态转换是否合法。用户已经取消任务时，迟到的训练完成回调无法把它改回成功。</li>
+<li><strong>按序号恢复监控。</strong> 状态变更和对应事件在同一事务里提交。浏览器断线后带上最后收到的事件编号 <code>Last-Event-ID</code>，服务端按序号补发后续记录。比如页面收到了第 120 条，重连就从第 121 条开始读取，训练进程照常运行。</li>
+</ol>
+<h3 id="一次真实训练如何关联数据任务与制品">一次真实训练如何关联数据、任务与制品</h3>
+<p>以一次本地实录为例，我选择 Qwen3-0.6B 和含 40 条样本的 <code>sft-demo-cn v1</code>，提交了 <strong>8 步 SFT + LoRA</strong> 训练。任务完成后，从评估记录进入模型版本页，按来源任务找到 Adapter，再用这个制品创建托管推理服务。</p>
+<p><img src="../md/assets/bc-sft-training.png" alt="BC-SFT 真实训练任务监控，展示基座、数据版本、训练损失和学习率"></p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>阶段</th>
+<th>平台保留的信息</th>
+<th>复查时能回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据处理</td>
+<td>数据集版本、切分、去重与样本预览</td>
+<td>验证集里是否混入了训练样本？</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>基座、配置快照、环境信息、日志与 Checkpoint</td>
+<td>任务中断后能否沿用原配置恢复？</td>
+</tr>
+<tr>
+<td>评估</td>
+<td>基座与候选结果、指标、逐条输出</td>
+<td>哪些样本有改善，哪些仍然不符合要求？</td>
+</tr>
+<tr>
+<td>发布</td>
+<td>来源任务、Adapter、制品校验结果与服务模型名</td>
+<td>当前请求究竟打到了哪个版本？</td>
+</tr>
+</tbody></table>
+<p>这次实录的 4 条验证样本上，平均 Loss 从 2.7067 降到 2.4654。我把这组结果用于核对训练和评估流程。要判断模型能否替换基座，还需要在独立测试集上比较业务指标。</p>
+<h2 id="二单卡训练中怎样避免两个任务争抢同一张卡">二、单卡训练中，怎样避免两个任务争抢同一张卡？</h2>
+<h3 id="数据库已提交队列却没收到任务怎么办">数据库已提交，队列却没收到任务怎么办？</h3>
+<p>我选择先提交 MySQL，再向 Redis 投递任务 ID。先提交可以让 Worker 立即读到任务，也留下了一个故障窗口：写库成功后，进程可能在入队前退出。</p>
+<p>我在任务上分别记录<strong>执行状态</strong>和<strong>投递状态</strong>。Redis 写入失败时，任务仍处于排队状态，投递状态标为待补发。恢复程序还会扫描已标记投递、但心跳超过 5 分钟未更新的排队任务，覆盖进程在两步之间退出的情况。</p>
+<p>补发可能让同一个 ID 多次进入队列。Worker 领取时只查询仍在排队的任务，用 <code>FOR UPDATE SKIP LOCKED</code> 跳过其他进程正在锁定的记录。如果此时显卡正在忙，Worker 将任务标为待补发，等下一轮调度再尝试领取。</p>
+<h3 id="任务领到之后怎样防止旧进程继续占卡">任务领到之后，怎样防止旧进程继续占卡？</h3>
+<p>训练可能持续很久，用户却可以随时取消任务，Worker 也可能失去连接。我把任务状态和设备占用分开管理，给每次 GPU 分配签发一个租约令牌。</p>
+<ol class="markdown-ordered-list">
+<li><strong>领取任务。</strong> Worker 申请空闲卡槽，记录任务 ID 和本次租约令牌。训练期间持续续租。</li>
+<li><strong>取消与回收。</strong> 取消任务时释放对应卡槽。旧 Worker 再次续租时，任务 ID 和令牌必须同时匹配。租约失效就中止旧任务，避免它继续占用已经重新分配的资源。</li>
+<li><strong>恢复执行。</strong> Redis 队列丢失时，管理员可以依据 MySQL 中的任务状态重建队列，再核对领取记录。要从 Checkpoint 继续训练，还要确认基座、数据集版本与原任务一致，并检查文件是否保留。</li>
+</ol>
+<h3 id="显存估算为什么会偏低">显存估算为什么会偏低</h3>
+<p>在 RTX 4050 Laptop 6 GB 上，我分别跑了 2 步 LoRA 和 QLoRA 训练。第一次估算明显偏低，尤其是 QLoRA。量化能缩小基座权重，计算损失时仍可能把整个词表的 logits 转为更高精度。</p>
+<p>我把序列长度、单卡批量、词表大小和每个元素的字节数纳入估算，再为运行时工作区预留空间。下表用同一组实测值回看调整前后的估算，单位为十进制 GB。</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>训练方式</th>
+<th align="right">原估算</th>
+<th align="right">PyTorch 实测分配峰值</th>
+<th align="right">校准后估算</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LoRA</td>
+<td align="right">1.84</td>
+<td align="right">3.17</td>
+<td align="right">3.40</td>
+</tr>
+<tr>
+<td>QLoRA</td>
+<td align="right">0.84</td>
+<td align="right">2.51</td>
+<td align="right">2.65</td>
+</tr>
+</tbody></table>
+<p>这组数据让我把资源检查放在提交阶段。预算过低时，用户能在启动前调整批量和序列长度。运行时仍要观察真实峰值，特别是同一张卡上还有推理服务时。</p>
+<h2 id="三用独立测试集比较微调效果">三、用独立测试集比较微调效果</h2>
+<p>另一次本地实验中，我在同一张 6 GB 显卡上用 Qwen3-0.6B 分别完成中文结构化抽取、知识问答和文本分类三组 <strong>90 步 SFT + LoRA</strong> 训练。训练前固定验证集基线和最低提升目标，最终测试集只用于比较基座与候选版本。</p>
+<p>其中，中文分类使用了 120 条公开训练样本和 2 条合成训练样本，另有 20 条验证样本和 24 条测试样本。Macro F1 先分别计算各类别的 F1，再对类别取平均，便于观察样本较少的类别。</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>中文分类实验</th>
+<th align="right">实测结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基座测试集 Macro F1</td>
+<td align="right">0.5872</td>
+</tr>
+<tr>
+<td>微调后测试集 Macro F1</td>
+<td align="right">0.9545</td>
+</tr>
+<tr>
+<td>绝对提升</td>
+<td align="right">0.3673</td>
+</tr>
+<tr>
+<td>训练耗时</td>
+<td align="right">92.12 秒</td>
+</tr>
+</tbody></table>
+<p>这次基座在测试集上的得分已经超过了训练前按验证集冻结的门槛。如果只看“达到门槛”，基座一样能通过。因此我在验收时同时对照<strong>同一批测试样本上的基座结果</strong>。这 24 条样本反映了本轮小规模实验的差异，跨领域效果还需要扩大样本验证。</p>
+<h2 id="四量化制品要能加载也要能回答问题">四、量化制品要能加载，也要能回答问题</h2>
+<p>我把三个场景的 Adapter 分别与基座合并，再各自导出 GGUF Q4_K_M、AWQ 和 GPTQ，共得到 <strong>9 个量化制品</strong>。每个制品都做了格式校验、实际加载和生成测试。GGUF 走 CPU，AWQ 和 GPTQ 走 CUDA，每种格式在对应场景复用相同的 8 条独立测试样本。</p>
+<p>实际部署时，三个格式起初都遇到了 vLLM 启动失败。AWQ 和 GPTQ 改用单进程前端后通过。GGUF 还需要指定基座的分词器和模型配置，我另外构建了兼容镜像，处理 vLLM 0.8.5 加载 Qwen3 GGUF 张量时多出一个单例维度的问题。</p>
+<p>我把加载验证和服务验证分开记录。三个场景的基座与微调版本共完成 <strong>12 次流式请求</strong>。结构化抽取场景又单独验证了三种量化制品的托管部署，每种各有 2 次请求成功。这轮测试覆盖了启动、生成和停止清理，持续并发能力还需要单独压测。</p>
+<h2 id="五切换服务之后怎样确认用对了模型">五、切换服务之后，怎样确认用对了模型？</h2>
+<p>单卡环境下，新旧服务要共用显存和端口。我先记录原服务的制品和模型名，等在途请求结束后停掉原服务。平台在临时目录合并 Adapter 与基座，再用 Docker 启动 vLLM。健康检查通过后，我核对 <code>/v1/models</code> 返回的模型名，最后发出探测题。</p>
+<p><img src="../md/assets/bc-sft-chat.png" alt="BC-SFT 托管 vLLM 服务与对话测试，数值题多输出了算式，城市抽取符合格式"></p>
+<p>开头那道算术题就在这次验证中。另一道题要求从“杭州周三有雨”中只提取城市名，服务返回了“杭州”。两条回答分别保留原始输出，按内容和格式独立判定。对于需要程序解析的字段，这个区别会直接影响调用方能否使用结果。</p>
+<p>验证结束后，我停止候选服务，重新启动原版本，再核对健康状态、模型名和实际回复。这样，从一条回答出发，就能沿着<strong>服务 → 模型制品 → 训练任务 → 数据集版本</strong>查到它是怎样产生的，也能在候选版本表现不符合预期时切回原版本。</p>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  

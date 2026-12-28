@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知序：内网多智能体知识服务平台 | 北辰</title>
+  <link rel="stylesheet" href="../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../index.html">首页</a>
+  <a href="../../../html/project/project.html">项目</a>
+  <a href="../../../html/skill/skill.html">技术</a>
+  <a href="../../../html/ai/ai.html">AI</a>
+  <a href="../../../html/daily/daily.html">日常</a>
+  <a href="../../../about.html">关于</a>
+  <a href="../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>知序：内网多智能体知识服务平台</h1>
+        <div class="post-meta">发布日期：2026-12-28</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">AI 工程</span>
+          <span class="post-tag">RAG</span> <span class="post-tag">LangGraph</span> <span class="post-tag">Milvus</span> <span class="post-tag">Neo4j</span> <span class="post-tag">多智能体</span> <span class="post-tag">Text-to-SQL</span>
+          <span class="post-tag language">Python</span> <span class="post-tag language">TypeScript</span> <span class="post-tag language">Vue</span>
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <h1 id="知序内网多智能体知识服务平台">知序：内网多智能体知识服务平台</h1>
+<blockquote class="markdown-blockquote">
+<p>同样问“去杭州出差，每人每晚的住宿限额是多少？”，选中白鹭计划时答案是 420 元，换成青岚计划就是 480 元。两份制度都写着杭州，检索时把哪份文件交给模型，直接决定了答案能不能用。</p>
+</blockquote>
+<p>我从 0 到 1 独立设计并实现了知序（BC-Agent），负责知识库和对话界面、文档入库、混合检索、多智能体编排、业务查询、服务部署与故障恢复。平台面向内网知识服务，用户可以在对话中限定资料范围、查看原文，也可以对业务库提问，核对查询过程并下载报表。</p>
+<h3 id="知序知识问答与运维实录">知序知识问答与运维实录</h3>
+<video controls playsinline preload="metadata" width="1600" style="display:block;max-width:100%;height:auto;border-radius:8px" aria-label="知序知识问答与运维实录" src="../md/assets/bc-agent-demo.mp4">
+  <a href="../md/assets/bc-agent-demo.mp4">打开演示视频</a>
+</video><p>00:58 检索测试 · 01:29 限定文件问答 · 04:07 追问与业务查数 · 05:09 导出报表 · 05:29 多智能体并行检索</p>
+<p><a href="../md/assets/bc-agent-demo.mp4">单独播放视频（MP4，无声）</a></p>
+<h2 id="一让用户能从答案回到原文">一、让用户能从答案回到原文</h2>
+<p>我用虚构的“星桥差旅”知识库做了一组对照。两次分别新建对话，选择不同的制度文件，再问杭州住宿限额。验收时，我从回答点开来源，逐项核对文件、版本、片段和附加条件。</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>选中的文件</th>
+<th>杭州住宿限额</th>
+<th>原文里的审批要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>白鹭差旅.md</td>
+<td>每人每晚 420 元</td>
+<td>出差前向负责人申请审批</td>
+</tr>
+<tr>
+<td>青岚差旅.md</td>
+<td>每人每晚 480 元</td>
+<td>超限需事先取得项目负责人书面批准</td>
+</tr>
+</tbody></table>
+<p><img src="../md/assets/bc-agent-origin-detail.png" alt="知序来源证据抽屉，展示白鹭差旅的文件版本、片段和报销原文"></p>
+<p>这组问题让我把<strong>资料范围</strong>和<strong>相关性排序</strong>放在两个不同的步骤处理。先根据用户权限、知识库、指定文件与可见版本确定候选范围，再在这个范围里找最相关的条款。这样，即使另一份制度的措辞更接近问题，也不能靠更高的相似度进入本次回答。</p>
+<p><strong>这次对照还暴露了一个引用错位问题。</strong> 青岚回答里的 480 元标着 <code>[3]</code>，点开第三项却是交接说明。真正的住宿标准在列表第一项，对应原文件的第 3 个片段。排查这类问题时，我把回答编号、列表位置和文档片段号分别记录，沿着文件版本回查原文。只检查金额是否正确，就会漏掉这个问题。</p>
+<h2 id="二一次问答如何找到证据">二、一次问答如何找到证据</h2>
+<h3 id="架构设计把一次提问和一次连接分开">架构设计：把一次提问和一次连接分开</h3>
+<p>用户提交问题后，后台已经开始检索，浏览器却因网络波动重新发起请求。如果每次连接都启动一轮推理，同一个问题可能查两次库、生成两份回答。因此，我把<strong>一次问答的执行过程</strong>建模为一条独立的运行记录（Run），用它关联用户消息、资料范围、执行计划和最终结果。</p>
+<pre><code class="language-text">Vue 3 工作台 / Java 客户端
+    │  提交问题、选择文件、接收回答
+    ▼
+FastAPI ── 校验身份、资料范围和幂等键
+    │
+    ├── MySQL：会话、Run、任务、待投递记录
+    │                ↓ 调度进程投递
+    │           Celery Worker
+    │                ↓ 按问题选择执行路径
+    │           检索 / 业务工具 / 多智能体协作
+    │                ↓
+    └── SSE ← Redis 临时正文 / MySQL 最终结果
+</code></pre>
+<p><strong>接收请求时，我把用户消息、运行记录、后台任务和待投递记录放进同一个 MySQL 事务。</strong> 这张待投递表就是事务发件箱（Outbox）。如果数据库提交后队列暂时不可用，调度进程仍能找到待发任务。调用方携带相同幂等键和相同请求内容重试时，服务端返回已有的 Run，避免再创建一轮问答。</p>
+<p><strong>生成回答时，我让 Redis 保存正在增长的正文，FastAPI 按已发送的字符位置通过 SSE 推送新增内容。</strong> 完整结果和最终状态写入 MySQL。流式缓存丢失时，页面可能要等到生成结束才能看到完整回答。用户重新打开会话，仍能从持久化记录里读到已完成的结果。</p>
+<h3 id="实现思路根据问题复杂度选择执行路径">实现思路：根据问题复杂度选择执行路径</h3>
+<p>如果用户只问白鹭计划的住宿限额，让模型先制订计划、再拆任务、最后做汇总，会多出几次模型调用。我把路由放在任务规划之前，让需要查证的问题和可以直接回答的问题走不同的路径。</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>执行路径</th>
+<th>典型请求</th>
+<th>后端如何处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FAST</td>
+<td>简单寒暄</td>
+<td>满足快速回答条件后直接生成</td>
+</tr>
+<tr>
+<td>SIMPLE</td>
+<td>只查白鹭计划的住宿限额</td>
+<td>在已授权范围内完成一次检索，再根据证据生成回答</td>
+</tr>
+<tr>
+<td>COMPLEX</td>
+<td>分别查限额、报销时限和材料，再汇总</td>
+<td>规划子任务、按依赖调度、合并证据、评估并生成回答</td>
+</tr>
+</tbody></table>
+<p>这里有两层调度。Celery 把整轮问答交给 Worker，也负责文档入库等耗时工作。进入复杂问答后，Worker 内部的线程池直接调度同一轮的子任务。这样，调度器可以在一项检索结束时立即检查哪些后续任务已具备执行条件，省去每个子任务往返队列的开销。</p>
+<h3 id="检索实现先限定范围再排序">检索实现：先限定范围，再排序</h3>
+<p>我把文档入库和在线问答分成两条流程。入库时预先计算片段向量，并保留它与文档版本、父片段的对应关系。在线查询时，系统可以用短片段匹配“住宿限额”，再沿着父片段找到紧邻金额的审批要求。如果只把命中的一句话交给模型，用户可能看到了 480 元，却漏掉了超限前要先拿到书面批准。</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>环节</th>
+<th>实现方式</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文档入库</td>
+<td>解析、切分、嵌入并写入索引，版本就绪后异步补充图谱</td>
+<td>图谱构建失败时可以单独重试，已就绪的文本仍可检索</td>
+</tr>
+<tr>
+<td>多路召回</td>
+<td>Milvus 向量检索、关键词检索、可选的 Neo4j 图谱检索</td>
+<td>同时处理自然语言改写、项目编号和实体关系</td>
+</tr>
+<tr>
+<td>结果融合</td>
+<td>用 RRF 按各路排名合并候选，再按父片段聚合</td>
+<td>避免直接相加不同量纲的分数，补回命中条款的上下文</td>
+</tr>
+<tr>
+<td>重排与生成</td>
+<td>本地重排模型筛选证据，按上下文预算组装原文</td>
+<td>保留金额对应的适用条件，限制送入模型的文本量</td>
+</tr>
+<tr>
+<td>引用交付</td>
+<td>服务端复核访问权限与版本，前端按来源定位片段</td>
+<td>用户能检查引用内容，也能发现引用错位</td>
+</tr>
+</tbody></table>
+<p>例如试查“住宿限额”时，工作流记录了 <strong>10 条多路命中，最终有 5 个父片段进入重排</strong>。排查漏答时，我先看目标条款有没有被召回，再看它在哪一步被过滤。只有确认原文进入了上下文，才去查回答生成和引用映射。</p>
+<h2 id="三把多条件问题拆成有依赖的任务">三、把多条件问题拆成有依赖的任务</h2>
+<p>用户还会一次问完住宿限额、报销时限和所需材料。三个问题可以分别查证，最后的汇总却依赖三份结果。我把这种依赖写进任务计划，由调度器并行派发可执行的任务，汇总节点等待前置结果，再由评估器检查交付情况。</p>
+<p><img src="../md/assets/bc-agent-timeline.png" alt="知序实录时间轴，三个检索任务并行，随后启动汇总任务"></p>
+<p>这次运行中，三个同类型检索 Agent 分别用时 23.13、35.59 和 29.40 秒，三者同时工作的时间为 <strong>23.03 秒</strong>。最后一项检索结束后，汇总任务才启动。时间轴来自本次运行的起止记录。</p>
+<p>界面显示四项任务全部完成，同时提示语义评估已回退到规则评估。我又打开白鹭制度原文，核对了返程后 <strong>5 个工作日内</strong>提交，以及电子发票、行程单和项目编号三项材料。把任务执行状态与评估方式分别展示，用户就能判断哪些结论还需要人工复核。</p>
+<h2 id="四从一句模糊需求到可复算的报表">四、从一句模糊需求到可复算的报表</h2>
+<p>在担保业务模拟库里，我用“帮我看看担保业务情况”测试追问流程。系统先请求澄清，用户补充“2025 年各季度放款金额是多少？请引用数据来源。”这时指标、时间范围和分组维度都已确定，工作流继续执行查询。</p>
+<p>我把业务指标定义、SQL 校验和数据库执行分开实现。指标定义约束金额和统计口径，服务端用 SQLGlot 解析语法树，检查查询类型和允许访问的表，再通过只读账号执行，并限制返回行数和执行时间。用户可以从分析卡展开查询轨迹。</p>
+<p><img src="../md/assets/bc-agent-sqlcard.png" alt="模拟担保库的只读查询轨迹，按季度汇总已完成的放款"></p>
+<p>这次查询只统计状态为 <code>completed</code> 的记录。第四季度放款金额为 <strong>1,832,496.91 元</strong>。我下载 Excel，把四个季度的金额重新求和，得到 <strong>6,459,824.55 元</strong>，与报表概览一致。这里的金额来自模拟数据，复核的是查询、图表和导出文件采用的统计口径。</p>
+<h2 id="五故障复盘文件显示就绪为什么问答找不到">五、故障复盘：文件显示就绪，为什么问答找不到？</h2>
+<p>一次本地环境恢复时，登录和资料预览都能打开，新问题却在安全网关中断。排查过程中我先后遇到三个问题，每一步都有不同的验收条件。</p>
+<ol class="markdown-ordered-list">
+<li><strong>API 存活，依赖未就绪。</strong> 存活探针返回 200，就绪探针返回 503。我分别从容器内和宿主机探测服务，定位到端口映射异常，逐项恢复连接，再看 Worker 能否实际发起请求。</li>
+<li><strong>模型服务能连接，模型列表却是空的。</strong> 我检查挂载目录，从本机缓存恢复模型清单和权重，逐层核对摘要，再分别验证对话、嵌入和视觉模型。重排服务另外用真实请求核验。</li>
+<li><strong>模型标签一致，文件仍留在旧集合。</strong> 两个集合都标着 bge-m3，但记录的模型清单摘要不同。我核对向量维度和摘要，保留历史版本，复用已有片段重建两份演示文件的向量。首轮检查发现白鹭仍指向旧集合，单独重建后再次核对活动版本。</li>
+</ol>
+<p>最终，我重新发起两次限定文件的提问，从新回答打开原文，分别核实 420 元和 480 元。这次排障也明确了平台的数据恢复顺序。<strong>MySQL 保存文档和版本关系，Milvus 与 Neo4j 承载可重建的索引。</strong> 恢复时先确认应当生效的版本和模型，再重建受影响的索引，最后用能区分两份制度的问题验收。</p>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  
