@@ -1,0 +1,817 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitLab 与 Jenkins 双向集成配置实战 | 北辰</title>
+  <link rel="stylesheet" href="../../../css/common.css?v=a6e09352fd">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    .post-content {
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.9;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-header h1 {
+      display: block;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.45;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .post-tag {
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    .post-tag.category {
+      background: rgba(72, 187, 120, 0.1);
+      color: #48bb78;
+    }
+    .post-tag.language {
+      background: rgba(237, 137, 54, 0.1);
+      color: #ed8936;
+    }
+    .post-body {
+      margin-bottom: 2rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    .post-body h1,
+    .post-body h2,
+    .post-body h3,
+    .post-body h4 {
+      display: block;
+      line-height: 1.5;
+      scroll-margin-top: 1.5rem;
+    }
+    .post-body h1 {
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem;
+    }
+    .post-body h2 {
+      font-size: 1.5rem;
+      margin: 2rem 0 1rem;
+      color: var(--text);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body h3 {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.8rem;
+      color: var(--text);
+    }
+    .post-body h4 {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.6rem;
+      color: var(--primary);
+    }
+    .post-body h5 {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    .post-body p {
+      margin-bottom: 1.2rem;
+    }
+    .post-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-body a:hover {
+      text-decoration: underline;
+    }
+    .post-body ul,
+    .post-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+    }
+    .post-body li {
+      margin-bottom: 0.5rem;
+    }
+    .post-body pre {
+      background: #f8f9fa;
+      color: #333333;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+    }
+    .post-body code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+    }
+    [data-theme="dark"] .post-body pre {
+      background: #1e1e1e;
+      color: #e6e6e6;
+    }
+    [data-theme="dark"] .post-body code {
+      color: #e6e6e6;
+    }
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .post-original-link {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      color: #6c757d;
+    }
+    .post-original-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .post-original-link a:hover {
+      text-decoration: underline;
+    }
+    .post-body table.markdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-body table.markdown-table thead {
+      background: linear-gradient(135deg, var(--primary), #3a0ca3);
+      color: white;
+    }
+    .post-body table.markdown-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border: none;
+    }
+    .post-body table.markdown-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .post-body table.markdown-table td:last-child {
+      border-right: none;
+    }
+    .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(67, 97, 238, 0.03);
+    }
+    .post-body table.markdown-table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.08);
+    }
+    [data-theme="dark"] .post-body table.markdown-table {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .post-body table.markdown-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .post-body blockquote.markdown-blockquote {
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(67, 97, 238, 0.05);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #666;
+    }
+    [data-theme="dark"] .post-body blockquote.markdown-blockquote {
+      background: rgba(255, 255, 255, 0.05);
+      color: #aaa;
+    }
+    .post-body hr.markdown-hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 2rem 0;
+    }
+    .post-body li.task-list-item {
+      list-style: none;
+      margin-left: -1.5rem;
+    }
+    .post-body li.task-list-item input[type="checkbox"] {
+      margin-right: 0.5rem;
+      cursor: default;
+    }
+    .post-body .image-placeholder {
+      transition: var(--transition);
+    }
+    .post-body .image-placeholder:hover {
+      border-color: var(--primary) !important;
+      background: rgba(67, 97, 238, 0.05) !important;
+    }
+    @media (max-width: 768px) {
+      .post-content {
+        padding: 0;
+      }
+      .post-header h1 {
+        font-size: 1.65rem;
+      }
+      .post-body h1 { font-size: 1.5rem; }
+      .post-tags {
+        gap: 0.5rem;
+      }
+      .post-tag {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      .post-body pre {
+        padding: 1rem;
+      }
+      .post-body table.markdown-table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+      }
+      .post-body table.markdown-table th,
+      .post-body table.markdown-table td {
+        padding: 0.6rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="article-page">
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <button class="music-toggle" id="musicToggle" aria-label="控制音乐">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+  </button>
+
+  <header>
+    <h1>🌱 北辰的博客</h1>
+    <p class="subtitle">记录思考，分享成长 | 一个热爱技术的探索者</p>
+    <nav>
+  <a href="../../../index.html">首页</a>
+  <a href="../../../html/project/project.html">项目</a>
+  <a href="../../../html/skill/skill.html">技术</a>
+  <a href="../../../html/ai/ai.html">AI</a>
+  <a href="../../../html/daily/daily.html">日常</a>
+  <a href="../../../about.html">关于</a>
+  <a href="../../../archives.html">归档</a>
+  <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+</nav>
+  </header>
+
+  <main class="post-content">
+    <article>
+      <div class="post-header">
+        <h1>GitLab 与 Jenkins 双向集成配置实战</h1>
+        <div class="post-meta">发布日期：2026-12-23</div>
+        
+        <div class="post-tags">
+          <span class="post-tag category">架构与工程</span>
+          <span class="post-tag">GitLab</span> <span class="post-tag">Jenkins</span> <span class="post-tag">CI/CD</span> <span class="post-tag">Webhook</span>
+          
+        </div>
+        
+      </div>
+      <div class="post-body">
+        <link rel="stylesheet" href="../md/assets/git-jenkins/guide.css"><p><em>CI/CD · 实战操作手册</em></p>
+<p>GitLab Webhook 自动触发 Jenkins 构建，以及 Jenkins 拉取 GitLab 仓库与 API 连接配置</p>
+<blockquote class="markdown-blockquote">
+<p><strong>适用环境</strong>：GitLab 自建实例、Jenkins Freestyle Job（也说明 Pipeline 方式），采用 GitLab Plugin 和 Git Plugin。本文结合三段原始对话整理，使用实际内网地址、仓库和 Job 进行配置讲解，附带原始截图（已截去敏感令牌区域）及补充操作示意图。历史记录已证实 Jenkins 接口认证和 GitLab HTTP clone 的部分环节，完整的 GitLab Webhook 自动构建、SSH 公钥认证及 API 状态回写仍需要实际验收。</p>
+</blockquote>
+<ul class="markdown-list">
+<li><a href="#overview">集成原理</a></li>
+<li><a href="#gitlab">一、GitLab 配置 Webhook</a></li>
+<li><a href="#jenkins">二、Jenkins 配置 GitLab</a></li>
+<li><a href="#walkthrough">完整图文流程</a></li>
+<li><a href="#troubleshoot">故障排查</a></li>
+</ul>
+<h2 id="overview">集成原理与参数准备</h2><p>GitLab 保存源代码。开发人员向仓库推送提交后，GitLab 通过 Webhook 将事件发送给 Jenkins。Jenkins 收到请求并确认触发条件后启动对应任务，再使用仓库凭据拉取代码、执行构建。若需要在 GitLab 合并请求中查看构建状态，可另外配置 GitLab API 连接。</p>
+<figure class="ci-guide"><div class="diagram"><div class="flow"><div class="node">开发人员<small>git push main</small></div><div class="arrow">→</div><div class="node">GitLab<small>代码仓库 / Push Event</small></div><div class="arrow">→<small>POST Webhook</small></div><div class="node">Jenkins<small>接收事件 / 调度 Job</small></div></div><hr class="divider"><div class="flow"><div class="node">GitLab<small>仓库 / API</small></div><div class="arrow">←<small>Git fetch / clone<br>可选：状态回写</small></div><div class="node">Jenkins Agent<small>检出代码 / 测试 / 构建</small></div></div></div><figcaption>图 1　双向集成架构，Webhook 通知与 Git 代码检出是两条连接。</figcaption></figure><table class="markdown-table">
+<thead>
+<tr>
+<th>参数</th>
+<th>案例配置</th>
+<th>实际填写依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitLab HTTP 服务地址</td>
+<td><code>http://192.168.0.72</code></td>
+<td>GitLab 实例根地址</td>
+</tr>
+<tr>
+<td>仓库 HTTP URL</td>
+<td><code>http://192.168.0.72/zhaojie/aicode.git</code></td>
+<td>项目 Code → Clone with HTTP/HTTPS</td>
+</tr>
+<tr>
+<td>Jenkins 服务地址</td>
+<td><code>http://192.168.0.230:8080</code></td>
+<td>GitLab 服务器应能够访问的 Jenkins 地址（含实际上下文路径），本案例出站策略待放行</td>
+</tr>
+<tr>
+<td>Jenkins Job</td>
+<td><code>tag</code></td>
+<td>实际 Jenkins 任务名称</td>
+</tr>
+<tr>
+<td>构建分支</td>
+<td><code>main</code></td>
+<td>仓库真实分支，如 master、develop</td>
+</tr>
+</tbody></table>
+<h3 id="实际环境与历史验证状态">实际环境与历史验证状态</h3>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>项目</th>
+<th>实际值 / 记录</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitLab HTTP</td>
+<td><code>http://192.168.0.72/</code></td>
+<td>HTTP clone 已由用户确认成功</td>
+</tr>
+<tr>
+<td>GitLab SSH</td>
+<td><code>192.168.0.72:35072</code></td>
+<td>SSH 握手及主机密钥验证通过，用户公钥认证未通过</td>
+</tr>
+<tr>
+<td>仓库</td>
+<td><code>zhaojie/aicode</code>（源码检出）；<code>zhaojie/ai-test</code>（Webhook 调试）</td>
+<td>两个项目按实际业务选择</td>
+</tr>
+<tr>
+<td>Jenkins</td>
+<td><code>http://192.168.0.230:8080/</code>，Docker 环境；Job <code>tag</code></td>
+<td>Job 后续明确为 Freestyle；原对话较早页面也提到 Pipeline from SCM</td>
+</tr>
+<tr>
+<td>Jenkins 用户</td>
+<td><code>admin</code></td>
+<td>普通 API 查询和 Job 构建 API 已验证</td>
+</tr>
+<tr>
+<td>Webhook URL</td>
+<td><code>http://192.168.0.230:8080/project/tag</code></td>
+<td>Job Secret Token 手工 POST 测试 HTTP 200</td>
+</tr>
+<tr>
+<td>GitLab 出站策略</td>
+<td>内网 Webhook 被拒，管理员网络设置访问 404</td>
+<td>待管理员配置并重新验证实际投递</td>
+</tr>
+</tbody></table>
+<h3 id="四种凭据如何使用">四种凭据如何使用</h3>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>凭据</th>
+<th>生成位置</th>
+<th>填入位置</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Jenkins 用户 API Token</td>
+<td>Jenkins 用户 Configure → API Token</td>
+<td>GitLab Jenkins Integration 的 Username / Password</td>
+<td>Basic Auth 调用 Jenkins API 或插件全局认证</td>
+</tr>
+<tr>
+<td>Webhook Secret Token</td>
+<td>Jenkins Job 的触发器高级设置</td>
+<td>GitLab Webhook 的 Secret token</td>
+<td>验证从 GitLab 发来的请求</td>
+</tr>
+<tr>
+<td>仓库读取 Token / SSH 私钥</td>
+<td>GitLab Access Token / 部署密钥</td>
+<td>Jenkins Credentials，Job SCM 选择对应 ID</td>
+<td>clone、fetch、checkout</td>
+</tr>
+<tr>
+<td>GitLab API Token（可选）</td>
+<td>GitLab Access Token，按插件要求授予 api 权限</td>
+<td>Jenkins 全局 GitLab 连接</td>
+<td>API Test Connection、构建状态回写</td>
+</tr>
+</tbody></table>
+<h2 id="gitlab">一、GitLab 配置 Jenkins 的 Webhook</h2><p><strong>连接方向　GitLab → Jenkins</strong></p>
+<h3 id="11-jenkins-安装插件并创建-job">1.1 Jenkins 安装插件并创建 Job</h3>
+<ol class="markdown-ordered-list">
+<li>进入 Jenkins → Manage Jenkins → Plugins，确认已安装 GitLab Plugin、Git Plugin 和 Credentials 相关插件。若需要 Pipeline，再确认 Pipeline 插件已安装。</li>
+<li>案例中已有 <code>tag</code> 任务，后续确认其类型为 Freestyle Project。新建时可选择 Freestyle project，使用 Pipeline 的项目按相应配置项操作。</li>
+<li>进入 Job → Configure → Build Triggers，启用由 GitLab 事件触发构建的选项。复制插件页面显示的 webhook URL。</li>
+<li>选择 Push Events，按业务需要选择 Merge Request 等事件。示例只使用 main 分支的 Push Events。若支持分支过滤，选择按名称过滤并填写 main。</li>
+<li>展开 Advanced，在 Secret Token 处生成令牌，立即复制并保存 Job。</li>
+</ol>
+<p>普通 GitLab Plugin 的 Job 触发入口采用 <code>/project/</code> 路径。若 Jenkins 位于反向代理路径 <code>/jenkins</code> 下，则入口也应包含该路径；以 Job 页面显示的 URL 为准。<a href="https://plugins.jenkins.io/gitlab-plugin/">官方配置说明</a></p>
+<h3 id="12-在-gitlab-新建-webhook">1.2 在 GitLab 新建 Webhook</h3>
+<p>在 GitLab 项目 ai-test 内进入 Settings → Webhooks → Add new webhook。项目通常需要 Maintainer 或 Owner 权限。输入以下参数，保存。</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>GitLab 字段</th>
+<th>填写示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>URL</td>
+<td><code>http://192.168.0.230:8080/project/tag</code></td>
+<td>直接复制 Jenkins Job 的 webhook URL</td>
+</tr>
+<tr>
+<td>Name / Description</td>
+<td>Jenkins tag CI / main 自动构建</td>
+<td>用于识别用途，按版本选填</td>
+</tr>
+<tr>
+<td>Secret token</td>
+<td>Job 高级设置生成的 Token</td>
+<td>与 Jenkins 一致。兼容本文 GitLab Plugin 的认证方式</td>
+</tr>
+<tr>
+<td>Trigger</td>
+<td>Push events，过滤 main（可选）</td>
+<td>只触发所需事件，GitLab 与 Jenkins 过滤需一致</td>
+</tr>
+<tr>
+<td>SSL verification</td>
+<td>HTTP 场景不适用</td>
+<td>正式 HTTPS 环境使用受信任的证书和完整证书链</td>
+</tr>
+</tbody></table>
+<p>较新 GitLab 版本还可能提供 Signing token。本文使用 Jenkins GitLab Plugin 文档所述的 Secret token 认证模式，其他签名机制需确认接收插件版本的支持情况。<a href="https://docs.gitlab.com/user/project/integrations/webhooks/">GitLab Webhook 文档</a></p>
+<h3 id="13-测试-webhook">1.3 测试 Webhook</h3>
+<p>保存后在 Webhooks 列表选择 Test → Push events，查看请求结果。返回 2xx 表示事件请求成功送到 Jenkins；然后查看 Jenkins Job 的 Build History、队列和 Console Output，确认确实触发任务。测试事件可能使用现有分支，分支过滤不匹配时可能不会调度构建。完成第二部分的仓库配置后，再进行实际提交测试。</p>
+<h3 id="14-实际排障过程jenkins-集成与-webhook-的认证差异">1.4 实际排障过程：Jenkins 集成与 Webhook 的认证差异</h3>
+<p>在「解释填写方式」对话中，用户先使用 GitLab 项目 Settings → Integrations → Jenkins。页面的服务器地址、Project name、用户名与新建 API Token 均已核对，但测试仍失败。</p>
+<figure class="ci-guide"><div class="panel"><div class="panel-title">GitLab · Jenkins Integration（根据原对话字段重绘）</div><div class="body"><p class="crumb">项目 / Settings / Integrations / Jenkins</p><div class="field"><span>Active / Trigger</span><div class="input">☑ Active　☑ Push</div></div><div class="field"><span>Jenkins Server URL</span><div class="input on">http://192.168.0.230:8080</div></div><div class="field"><span>Project name</span><div class="input on">tag</div></div><div class="field"><span>Username</span><div class="input">admin（Jenkins 用户）</div></div><div class="field"><span>Password</span><div class="input">Jenkins 用户 API Token（已脱敏）</div></div><div class="field"><span>SSL verification</span><div class="input">HTTP 场景不适用</div></div><span class="button">Test settings</span></div></div><figcaption>案例图 A　GitLab Jenkins Integration 的表单配置。Server URL 使用 Jenkins 根地址，Project name 填 tag。</figcaption></figure><p>为排除网络、API Token 与 Job 权限问题，先执行以下测试。使用 <code>-u admin</code> 时 curl 会交互提示输入 API Token。第三条可能实际触发构建。</p>
+<pre><code class="language-bash">curl -i -u admin http://192.168.0.230:8080/api/json
+curl -i -u admin http://192.168.0.230:8080/job/tag/api/json
+curl -i -u admin -X POST http://192.168.0.230:8080/job/tag/build
+curl -i -u admin -X POST \
+  -H &#39;Content-Type: application/json&#39; \
+  -H &#39;X-Gitlab-Event: Push Hook&#39; -d &#39;{}&#39; \
+  http://192.168.0.230:8080/project/tag
+</code></pre>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>接口</th>
+<th>实际返回</th>
+<th>诊断结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/api/json</code></td>
+<td>200</td>
+<td>Jenkins 用户 API 认证成功</td>
+</tr>
+<tr>
+<td><code>/job/tag/api/json</code></td>
+<td>200</td>
+<td>Job 可读取</td>
+</tr>
+<tr>
+<td><code>/job/tag/build</code></td>
+<td>201</td>
+<td>构建请求已接受</td>
+</tr>
+<tr>
+<td><code>/project/tag</code>（Basic Auth）</td>
+<td>401 Invalid token</td>
+<td>GitLab Plugin 专用入口认证未通过</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">HTTP/1.1 401 Unauthorized
+HTTP ERROR 401 Invalid token
+URL: /project/tag
+MESSAGE: Invalid token
+SERVLET: Stapler
+</code></pre>
+<p>处理步骤为 Jenkins → tag → Configure → Build Triggers → 启用 GitLab trigger → Advanced → Secret Token → Generate → Save，改用 Job 专属 Token 验证。以下复现原对话测试（输入时隐藏 Token，命令适用于 Bash）：</p>
+<pre><code class="language-bash">read -rs -p &#39;Job Secret Token: &#39; JOB_SECRET; echo
+curl -i -X POST \
+  -H &#39;Content-Type: application/json&#39; \
+  -H &#39;X-Gitlab-Event: Push Hook&#39; \
+  -H &quot;X-Gitlab-Token: $JOB_SECRET&quot; \
+  -d &#39;{}&#39; \
+  http://192.168.0.230:8080/project/tag
+unset JOB_SECRET
+</code></pre>
+<p>实际响应为 <code>HTTP/1.1 200 OK</code>、<code>Server: Jetty(12.1.14)</code>、<code>Content-Length: 0</code>，证明专用端点接受了 Job Token 认证请求。空 JSON 仅用于端点和认证验证，真实 Push Hook 事件调度和构建成功仍须在 GitLab 端测试。</p>
+<figure class="ci-guide"><img src="../md/assets/git-jenkins/jenkins-1.png" alt="Jenkins webhook HTTP 200 响应"><figcaption>案例图 B　原对话截图节选（去除令牌所在区域）：/project/tag 返回 HTTP 200。</figcaption></figure><h3 id="15-实际排障过程webhook-网络异常与-gitlab-内网访问限制">1.5 实际排障过程：Webhook 网络异常与 GitLab 内网访问限制</h3>
+<p>「Jenkins Git连接排查」与「解释填写方式」对话均记录 GitLab 项目 Webhook 出现以下错误，且一度显示 <code>Project Hooks: 0</code>：</p>
+<pre><code class="language-text">Url is blocked: Requests to the local network are not allowed
+</code></pre>
+<p>普通 curl 可达 Jenkins，Job Secret Token 的手工 POST 也返回 200，但 GitLab 应用仍可能在保存或投递前按其出站请求策略拒绝私有地址。GitLab 管理员应从 Admin Area → Settings → Network → Outbound requests，将目标 <code>192.168.0.230:8080</code> 加入 Webhook 和 integrations 可访问的本地 IP/域名允许列表（如版本支持带端口的精确规则），保存并重新测试。</p>
+<figure class="ci-guide"><div class="panel"><div class="panel-title">GitLab · 出站请求管理（操作示意，待管理员配置）</div><div class="body"><p class="crumb">Admin Area / Settings / Network / Outbound requests</p><div class="field"><span>Local IP addresses and domain names that hooks and integrations can access</span><div class="input on">192.168.0.230:8080</div></div><div class="field"><span>Allow requests to the local network</span><div class="input">按组织策略评估，仅放行必要目标</div></div><span class="button">Save changes</span></div></div><figcaption>案例图 C　仅允许 Jenkins 所在目标的建议配置。</figcaption></figure><p>实际访问 <code>http://192.168.0.72/admin/application_settings/network</code> 出现 404。账号 <code>zhaojie</code> 是否具备 GitLab 实例管理员权限尚未确认，应检查 Admin Area 入口，并由有权限的管理员按当前版本配置。原对话截至此处没有管理员放行成功后的回测结果。</p>
+<h3 id="16-为什么-gitlab-json-文件地址能被保存">1.6 为什么 GitLab JSON 文件地址能被保存？</h3>
+<p>原对话另一轮曾发现 Project Hooks 已变为 1，记录的目标地址是：</p>
+<pre><code class="language-text">http://192.168.0.72/zhaojie/ai-test/-/blob/main/pipeline-projects.json
+</code></pre>
+<p>这是 GitLab 的文件浏览地址。保存成功只表明表单接受了该 URL，无法证明事件到达 Jenkins，GitLab 允许该地址的具体规则在历史中也未核实。正确的触发 URL 是 Jenkins 插件显示的 <code>http://192.168.0.230:8080/project/tag</code>。如果 <code>pipeline-projects.json</code> 用于项目路由，Jenkins 可在构建时检出并解析它。<code>Jenkinsfile</code> 负责定义流水线阶段。</p>
+<h2 id="jenkins">二、Jenkins 配置 GitLab 仓库与 API 连接</h2><p><strong>连接方向　Jenkins → GitLab</strong></p>
+<h3 id="21-在-gitlab-中获取仓库地址与读取凭据">2.1 在 GitLab 中获取仓库地址与读取凭据</h3>
+<p>打开仓库首页的 Code 菜单，复制 Clone with HTTP/HTTPS 地址。案例中 HTTP clone 已经成功，以下以经典 Personal Access Token 说明如何在 Jenkins 中配置私有仓库的 HTTP/HTTPS 读取凭据。正式环境建议部署 HTTPS，确保令牌和代码传输加密。</p>
+<ol class="markdown-ordered-list">
+<li>打开 GitLab 用户头像菜单 → Edit profile / Preferences → Access → Personal access tokens（不同版本菜单略有差异）。</li>
+<li>新建 Token，填写名称 <code>jenkins-repo-read</code>、有效期，并勾选 <code>read_repository</code>。</li>
+<li>生成后立即保存 Token。令牌所在账号需对该仓库具备读取权限。也可以采用项目级访问令牌或只读 Deploy Token，后者须使用生成时提供的用户名。</li>
+</ol>
+<p>对于 SSH 接入方式，在 Jenkins 执行环境的安全位置生成专用 SSH 密钥并将公钥添加到 GitLab 项目的 Settings → Repository → Deploy keys，私钥存入 Jenkins 的 SSH Username with private key 凭据，用户名通常为 <code>git</code>，同时确保 SSH host key 已可信配置。<a href="https://docs.gitlab.com/user/profile/personal_access_tokens/">Personal access tokens</a> · <a href="https://docs.gitlab.com/user/project/deploy_keys/">Deploy keys</a></p>
+<h3 id="22-jenkins-添加仓库凭据">2.2 Jenkins 添加仓库凭据</h3>
+<p>进入 Manage Jenkins → Credentials → System → Global credentials → Add Credentials。HTTP/HTTPS 的凭据类型选择 Username with password，使用 GitLab 用户名和刚生成的仓库读取 Token，凭据 ID 填写 <code>gitlab-aicode-read</code>。范围 Global 使 Job 能够使用该凭据；使用文件夹凭据时则在对应目录中创建。</p>
+<table class="markdown-table">
+<thead>
+<tr>
+<th>字段</th>
+<th>填写内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kind</td>
+<td>Username with password</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global</td>
+</tr>
+<tr>
+<td>Username</td>
+<td>GitLab 账号用户名 / Deploy Token 指定用户名</td>
+</tr>
+<tr>
+<td>Password</td>
+<td>仓库读取 Token</td>
+</tr>
+<tr>
+<td>ID</td>
+<td><code>gitlab-aicode-read</code></td>
+</tr>
+<tr>
+<td>Description</td>
+<td>GitLab aicode repository read</td>
+</tr>
+</tbody></table>
+<p>Jenkins Git Plugin 对 HTTP/HTTPS 使用用户名密码型凭据，对 SSH 使用私钥型凭据。Token 放在凭据管理器中，仓库 URL 保持为正常 clone 地址。<a href="https://plugins.jenkins.io/git/">Git Plugin</a> · <a href="https://www.jenkins.io/doc/book/using/using-credentials/">Jenkins 凭据说明</a></p>
+<h3 id="23-在-job-配置-git-仓库">2.3 在 Job 配置 Git 仓库</h3>
+<p><strong>Pipeline Job</strong>：进入 Job → Configure → Pipeline，选择 Pipeline script from SCM，SCM 选择 Git，填写 Repository URL、Credentials、Branch Specifier 和 Script Path。示例分支填写 <code>*/main</code>，脚本路径填写仓库根目录的 <code>Jenkinsfile</code>。如果 Jenkinsfile 放在子目录，填写相对于仓库根目录的路径，如 <code>ci/Jenkinsfile</code>。</p>
+<p><strong>Freestyle Job</strong>：进入 Configure → Source Code Management，选择 Git，设置同样的 URL、Credentials、分支，然后在 Build Steps 添加 shell / batch 等构建命令。</p>
+<p>本文的示例 Jenkinsfile 仅验证源码检出流程，实际项目可在 Checkout 后增加 Maven、Gradle、npm、Docker 等构建和测试阶段。</p>
+<pre><code class="language-groovy">pipeline {
+    agent any
+    options { skipDefaultCheckout() }
+    stages {
+        stage(&#39;Checkout&#39;) {
+            steps {
+                checkout scm
+            }
+        }
+        stage(&#39;Verify&#39;) {
+            steps {
+                echo &#39;Repository checkout completed.&#39;
+                sh &#39;git rev-parse --short HEAD&#39;
+            }
+        }
+    }
+}
+</code></pre>
+<p>此脚本适用于 Linux / Unix Agent 上的 Pipeline script from SCM；Windows Agent 将 <code>sh</code> 改为 <code>bat</code>。保存后先执行一次 Build Now，检查 Console Output 是否完成检出。<a href="https://www.jenkins.io/doc/book/pipeline/pipeline-as-code/">Pipeline as Code</a></p>
+<h3 id="24-可选配置-jenkins-全局-gitlab-api-连接">2.4 可选：配置 Jenkins 全局 GitLab API 连接</h3>
+<p>需要通过插件验证 GitLab API 或回写构建状态时，在 GitLab 创建另外一个用于 API 的令牌，按插件要求选择 <code>api</code> 权限并确保账号有相应项目权限。进入 Jenkins Manage Jenkins → System → GitLab。</p>
+<ol class="markdown-ordered-list">
+<li>连接名称填 <code>gitlab-server</code>，GitLab host URL 填 <code>http://192.168.0.72</code>。</li>
+<li>Credentials 下新增 GitLab API token 类型凭据，输入 API Token，ID 示例为 <code>gitlab-api-token</code>。</li>
+<li>选择该凭据后点击 Test Connection，成功后保存全局设置。</li>
+<li>进入 Job 配置的 GitLab connection 字段选择 <code>gitlab-server</code>。需要状态回写时，在 Freestyle 添加相应构建后操作，或在 Pipeline 按插件说明调用 <code>gitlabCommitStatus</code> 等步骤。</li>
+</ol>
+<p>API Test Connection 验证 Jenkins 访问 GitLab REST API 的能力；仓库检出是否成功，通过 Job 的 Build Now / Checkout 日志确认。<a href="https://plugins.jenkins.io/gitlab-plugin/">GitLab Plugin API 与状态回写说明</a></p>
+<h3 id="25-实际排障过程ssh-自定义端口主机验证与公钥认证">2.5 实际排障过程：SSH 自定义端口、主机验证与公钥认证</h3>
+<p>「Jenkins Git连接排查」最初使用的仓库地址为 <code>git@192.168.0.72:zhaojie/aicode.git/</code>，Jenkins 在表单校验仓库时返回 status code 128，并提示 22 端口被拒绝。</p>
+<figure class="ci-guide"><img src="../md/assets/git-jenkins/jenkins-2.webp" alt="Jenkins Repository URL 红色报错，SSH port 22 Connection refused"><figcaption>案例图 D-1　原对话截图：Repository URL 校验时 SSH 22 端口连接被拒。</figcaption></figure><pre><code class="language-text">ssh: connect to host 192.168.0.72 port 22: Connection refused
+fatal: Could not read from remote repository.
+</code></pre>
+<p>随后用户明确 SSH 端口为 35072，一度填写 <code>git@192.168.0.72:35072/zhaojie/aicode.git</code>，但 Git 将冒号后内容解析为仓库路径，仍连接默认 22 端口。因此正确写法为：</p>
+<figure class="ci-guide"><img src="../md/assets/git-jenkins/jenkins-3.webp" alt="SSH 简写地址误将 35072 当作路径"><figcaption>案例图 D-2　原对话截图：在 SSH 简写中插入 35072 后仍连接 22 端口。</figcaption></figure><pre><code class="language-text">ssh://git@192.168.0.72:35072/zhaojie/aicode.git
+</code></pre>
+<figure class="ci-guide"><div class="panel"><div class="panel-title">Jenkins · Git SCM（SSH 配置操作示意）</div><div class="body"><p class="crumb">tag / Configure / Source Code Management / Git</p><div class="field"><span>Repository URL</span><div class="input on">ssh://git@192.168.0.72:35072/zhaojie/aicode.git</div></div><div class="field"><span>Credentials</span><div class="input on">gitlab-ssh-key（SSH Username with private key）</div></div><div class="field"><span>Branches to build</span><div class="input">*/main（按实际仓库分支）</div></div><span class="button">Save</span></div></div><figcaption>案例图 E　使用完整 SSH URL 显式指定 35072 端口。</figcaption></figure><p><strong>SSH 密钥与凭据配置。</strong> 实际在 Jenkins Docker 容器 Exec 中发现相对路径文件不存在，随后在 <code>/tmp/jenkins_gitlab_ed25519</code> 生成 ED25519 密钥。原对话确认用户级 SSH Keys 中已有 <code>jenkins-gitlab</code>，且公钥指纹一致。生成时建议在受限目录保存私钥，录入 Jenkins Credentials 后妥善清理临时文件。</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -C &#39;jenkins-gitlab&#39; \
+  -f /tmp/jenkins_gitlab_ed25519
+ssh-keygen -E md5 -lf /tmp/jenkins_gitlab_ed25519.pub
+</code></pre>
+<figure class="ci-guide"><img src="../md/assets/git-jenkins/jenkins-4.png" alt="ED25519 密钥生成终端记录"><figcaption>案例图 F　原对话截图节选：容器中的 ED25519 密钥生成与指纹输出。</figcaption></figure><p>GitLab → 用户设置 → SSH Keys，添加 <code>.pub</code> 公钥，或在项目 Settings → Repository → Deploy Keys 添加只读部署密钥。Jenkins → Manage Jenkins → Credentials → System → Global credentials → Add Credentials，Kind 选 <strong>SSH Username with private key</strong>，Username 为 <code>git</code>，Private Key 录入对应私钥，ID 建议 <code>gitlab-ssh-key</code>。此 ID 为 Jenkins 自定义名称。原对话还确认 Job 的 Credentials 下拉框已显示 <code>git (gitlab-ssh-key)</code>，但校验仍报公钥认证失败。</p>
+<p><strong>Host Key Verification。</strong> 用户在 Job 配置页找不到此项。实际入口在 Manage Jenkins → Security → Git Host Key Verification Configuration。选择 Manually provided keys，把从可信渠道核验后的 GitLab SSH 主机公钥添加进去。示例格式如下：</p>
+<pre><code class="language-bash">ssh-keyscan -p 35072 192.168.0.72
+# 核验后填入类似：
+[192.168.0.72]:35072 ssh-ed25519 &lt;verified-host-key&gt;
+</code></pre>
+<p><strong>公钥认证继续失败。</strong> 容器 SSH debug 日志表明已验证主机密钥、加载并发送正确公钥，但服务器拒绝。</p>
+<pre><code class="language-text">Offering public key: /tmp/jenkins_gitlab_ed25519 ED25519 ...
+we sent a publickey packet, wait for reply
+receive packet: type 51
+Authentications that can continue: publickey
+Permission denied (publickey)
+</code></pre>
+<figure class="ci-guide"><img src="../md/assets/git-jenkins/jenkins-5.png" alt="SSH debug 日志显示 Offering public key 及 Permission denied"><figcaption>案例图 G　原对话截图节选：客户端发送公钥后收到 type 51，SSH 公钥认证失败。</figcaption></figure><p>已排除端口连接失败和已核对的公钥不一致。尚需在 GitLab 服务器确认 35072 是否映射到 GitLab Shell 实际使用的 SSH 服务，以及 GitLab SSH 授权日志是否正常。该根因在历史对话中仍未确认。</p>
+<pre><code class="language-bash"># Jenkins 容器/Agent：强制公钥认证
+ssh -vvv -p 35072 -i /tmp/jenkins_gitlab_ed25519 \
+  -o IdentitiesOnly=yes -o PreferredAuthentications=publickey \
+  -o PasswordAuthentication=no git@192.168.0.72
+
+# GitLab 宿主机：检查监听与 Docker 端口映射（如适用）
+sudo ss -lntp | grep 35072
+docker ps --format &#39;table {{.Names}}\t{{.Ports}}&#39;
+</code></pre>
+<p><strong>临时接入路径：HTTP + PAT。</strong> 用户纠正说实际成功执行过 <code>git clone http://192.168.0.72/zhaojie/aicode.git</code>。因此可先使用 HTTP 仓库 URL 配置 Jenkins，加上 GitLab 用户 <code>zhaojie</code> 和 <code>read_repository</code> PAT（需要认证时），以 Build Now 验证 Jenkins 自身的检出能力。</p>
+<blockquote class="markdown-blockquote">
+<p><strong>当前结论：</strong> HTTP clone 已明确成功。SSH 公钥认证、Jenkins Job 的 HTTP Checkout 和完整自动触发构建仍需验证。</p>
+</blockquote>
+<h3 id="26-实际排障过程jenkins-gitlab-connections-两个必填项">2.6 实际排障过程：Jenkins GitLab Connections 两个必填项</h3>
+<p>「填写 GitLab 必填项」记录 Jenkins 全局 GitLab 配置缺少 Connection name 与 Credentials。按当时建议，Connection name 填 <code>gitlab-server</code>，GitLab host URL 填 <code>http://192.168.0.72/</code>，API-Level 选择 autodetect（若该版本提供），GitLab 中创建 <code>jenkins-api-token</code> 且 scope 为 <code>api</code> 的 PAT，Jenkins 凭据 ID 建议 <code>gitlab-api-token</code>。后续另一个页面提及已有凭据 <code>git-token</code>；其具体值和 Test Connection 的成功结果未见确认。此处按 GitLab Plugin 官方说明使用 GitLab API token 凭据类型，安装版本下拉框只显示兼容类型时以插件实际支持为准。</p>
+<h2 id="walkthrough">完整图文操作演示</h2><p>按下列图文流程完成配置。界面字段的位置会因版本、语言及插件变化，图中使用案例参数和英文原始字段，原对话中的页面读取、截图及补充示意图分别标注。</p>
+<figure class="ci-guide"><div class="panel"><div class="panel-title">01　Jenkins · Job 触发器设置</div><div class="body"><p class="crumb">Dashboard / tag / Configure / Build Triggers</p><div class="field"><span>GitLab trigger</span><div class="input on">☑ Build when a change is pushed to GitLab</div></div><div class="field"><span>Webhook URL</span><div class="input on">http://192.168.0.230:8080/project/tag</div></div><div class="field"><span>Events</span><div class="input">☑ Push Events　☐ Merge Request Events</div></div><div class="field"><span>Branch filter</span><div class="input">main</div></div><div class="field"><span>Advanced / Secret Token</span><div class="input on">••••••••••••　［Generate］ → 复制 Token</div></div><span class="button">Save</span></div></div><figcaption>图 2　启用 GitLab 触发器后复制 URL，生成 Secret Token，再保存。</figcaption></figure><figure class="ci-guide"><div class="panel"><div class="panel-title">02　GitLab · 新建 Webhook</div><div class="body"><p class="crumb">ai-test / Settings / Webhooks / Add new webhook</p><div class="field"><span>URL *</span><div class="input on">http://192.168.0.230:8080/project/tag</div></div><div class="field"><span>Name</span><div class="input">Jenkins tag CI</div></div><div class="field"><span>Secret token</span><div class="input on">粘贴图 2 生成的 Token</div></div><div class="field"><span>Trigger</span><div class="input on">☑ Push events　 branch filter: main</div></div><div class="field"><span>Enable SSL verification</span><div class="input">☐ HTTP 场景不适用</div></div><span class="button">Add webhook</span></div></div><figcaption>图 3　URL、Secret token、触发事件是 Webhook 的核心配置（原对话参数重绘）。</figcaption></figure><figure class="ci-guide"><div class="panel"><div class="panel-title">03　GitLab · 创建仓库读取 Token</div><div class="body"><p class="crumb">User settings / Access tokens / Add new token</p><div class="field"><span>Token name *</span><div class="input">jenkins-repo-read</div></div><div class="field"><span>Expiration date</span><div class="input">按组织规定设置有效期</div></div><div class="field"><span>Scopes</span><div class="input on">☑ read_repository　☐ write_repository　☐ api</div></div><span class="button">Create token</span><p class="result">创建成功后立即复制 Token，下一步录入 Jenkins 凭据。</p></div></div><figcaption>图 4　仅供读取 Git 仓库使用的经典 Access Token 设置。</figcaption></figure><figure class="ci-guide"><div class="panel"><div class="panel-title">04　Jenkins · 录入 Git 仓库凭据</div><div class="body"><p class="crumb">Manage Jenkins / Credentials / System / Global credentials / Add Credentials</p><div class="field"><span>Kind</span><div class="input on">Username with password</div></div><div class="field"><span>Scope</span><div class="input">Global</div></div><div class="field"><span>Username</span><div class="input">zhaojie（案例账号）</div></div><div class="field"><span>Password</span><div class="input on">粘贴图 4 的仓库读取 Token</div></div><div class="field"><span>ID</span><div class="input on">gitlab-aicode-read</div></div><div class="field"><span>Description</span><div class="input">GitLab aicode repository read</div></div><span class="button">Create</span></div></div><figcaption>图 5　凭据类型选 Username with password，ID 用于在 Job 中引用。</figcaption></figure><figure class="ci-guide"><div class="panel"><div class="panel-title">05　Jenkins · 配置 Pipeline SCM</div><div class="body"><p class="crumb">Dashboard / tag / Configure / Pipeline</p><div class="field"><span>Definition</span><div class="input">Pipeline script from SCM</div></div><div class="field"><span>SCM</span><div class="input">Git</div></div><div class="field"><span>Repository URL</span><div class="input on">http://192.168.0.72/zhaojie/aicode.git</div></div><div class="field"><span>Credentials</span><div class="input on">gitlab-aicode-read</div></div><div class="field"><span>Branch Specifier</span><div class="input">*/main</div></div><div class="field"><span>Script Path</span><div class="input">Jenkinsfile</div></div><span class="button">Save</span> <span class="button">Build Now</span></div></div><figcaption>图 6　Pipeline SCM 配置示意。实际 tag Job 后续确认为 Freestyle，在 Source Code Management → Git 配置对应字段即可。</figcaption></figure><figure class="ci-guide"><div class="panel"><div class="panel-title">06　Jenkins · 全局 GitLab API 连接（可选）</div><div class="body"><p class="crumb">Manage Jenkins / System / GitLab</p><div class="field"><span>Connection name</span><div class="input">gitlab-server</div></div><div class="field"><span>GitLab host URL</span><div class="input on">http://192.168.0.72/</div></div><div class="field"><span>Credentials</span><div class="input on">gitlab-api-token（GitLab API token）</div></div><span class="button">Test Connection</span> <span class="button">Save</span><p class="result">待验证：点击 Test Connection 后检查实际返回结果。</p></div></div><figcaption>图 7　使用 API Token 测试 Jenkins 与 GitLab 实例的 API 连接（按原对话建议值绘制）。</figcaption></figure><figure class="ci-guide"><div class="panel"><div class="panel-title">07　Jenkins / GitLab · 联调验证</div><div class="body"><div class="chain"><div class="step"><b>① Jenkins</b>Build Now<br><small>Console Output 检出成功</small></div><div class="step"><b>② GitLab</b>Webhooks → Test → Push events<br><small>Recent events 返回 2xx</small></div><div class="step"><b>③ Jenkins</b>Build History 出现新构建<br><small>核对触发来源及提交 SHA</small></div></div><p class="result">预期结果示例：Started by GitLab push → Checkout → Verify → Finished: SUCCESS</p></div></div><figcaption>图 8　通过手动构建、Webhook 测试和真实提交逐步验证。</figcaption></figure><h3 id="真实推送验证待验收">真实推送验证（待验收）</h3>
+<p>在已签出 main 且允许测试的仓库中执行以下命令。若 main 为受保护分支，应改用团队允许的测试分支并调整 Webhook 与 Job 的过滤条件，或通过合并请求完成推送。</p>
+<pre><code class="language-bash">git status
+git branch --show-current
+git commit --allow-empty -m &quot;test: Jenkins webhook trigger&quot;
+git push origin main
+</code></pre>
+<p>确认 GitLab 项目的提交记录中存在本次提交，Webhook 投递成功，Jenkins 自动新增一次构建。若触发仓库与检出仓库相同，再核对 Console Output 中检出的提交 SHA 是否与本次提交一致。若 ai-test 负责触发、aicode 负责构建，则需按各自仓库和任务设计核对提交。最终构建结果应为 SUCCESS。若配置了状态回写，则同时检查 GitLab 提交或合并请求的状态。</p>
+<h2 id="troubleshoot">连接失败与常见问题排查</h2><table class="markdown-table">
+<thead>
+<tr>
+<th>现象</th>
+<th>排查方向</th>
+<th>处理办法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Webhook URL 填写后报 URL 无效或 local network blocked</td>
+<td>GitLab 服务器出站网络与安全策略</td>
+<td>核对真实 Jenkins URL、DNS、端口和路径。自建 GitLab 由管理员检查 Admin → Settings → Network → Outbound requests，按实际版本使用最小范围的目标允许列表。</td>
+</tr>
+<tr>
+<td>连接超时 / Connection refused</td>
+<td>服务监听、网络策略、反向代理</td>
+<td>从发起请求的一端测试对端域名、端口和 HTTPS，检查防火墙及代理路由。</td>
+</tr>
+<tr>
+<td>Webhook 返回 401 / 403</td>
+<td>触发器认证或反向代理权限</td>
+<td>确认 Job Secret Token 与 GitLab 一致、GitLab 触发器已保存，代理允许请求到达插件端点。</td>
+</tr>
+<tr>
+<td>Webhook 返回 404</td>
+<td>Job 名、上下文路径、端点类型</td>
+<td>直接复制 Jenkins 页面显示的 webhook URL。检查 Job 是否移动、重命名，插件是否匹配。</td>
+</tr>
+<tr>
+<td>Webhook 2xx，但 Job 没有构建</td>
+<td>事件、分支过滤、任务状态</td>
+<td>检查 Push Events、分支过滤、Job 是否启用、队列和 GitLab 插件日志；确认测试事件分支匹配。</td>
+</tr>
+<tr>
+<td>Git 报 Authentication failed / HTTP Basic: Access denied</td>
+<td>SCM 认证</td>
+<td>检查 Jenkins 选中的凭据类型、Token 过期情况及 read_repository 权限，确认账号可以读取仓库。</td>
+</tr>
+<tr>
+<td>Git 报 repository not found / HTTP 404</td>
+<td>地址或项目访问权限</td>
+<td>从 GitLab Code 菜单重新复制 Clone URL，检查 namespace、项目名称、凭据权限。</td>
+</tr>
+<tr>
+<td>Couldn&#39;t find any revision to build</td>
+<td>构建分支或 refspec</td>
+<td>确认远端实际存在 main / master 等目标分支，检查 Branch Specifier 与 Refspec。</td>
+</tr>
+<tr>
+<td>SSL certificate problem / PKIX 错误</td>
+<td>证书信任</td>
+<td>部署有效证书链，把内部 CA 安装到相应 GitLab、Jenkins JVM 或 Agent 的信任存储。</td>
+</tr>
+<tr>
+<td>API Test Connection 成功，Checkout 失败</td>
+<td>API 与 SCM 使用不同凭据</td>
+<td>检查 Job 的 Git Credentials 和 Agent 到 GitLab 的网络，执行手动构建观察日志。</td>
+</tr>
+<tr>
+<td>Jenkinsfile not found</td>
+<td>目标分支与脚本路径</td>
+<td>确认目标分支存在 Jenkinsfile，文件名及路径大小写正确。</td>
+</tr>
+</tbody></table>
+<h3 id="连通性检查命令">连通性检查命令</h3>
+<p>分别在 GitLab 服务器运行第一组，在 Jenkins controller / 实际构建 Agent 或对应容器运行第二组。<code>curl</code> GET 只用于检查网络与 HTTP 响应，真正的 Webhook 测试应通过 GitLab Test 发起 POST 请求。</p>
+<pre><code class="language-bash"># GitLab 侧：能否连接 Jenkins
+curl -I --connect-timeout 5 http://192.168.0.230:8080/
+
+# Jenkins controller / Agent 侧：能否连接 GitLab 与读取仓库
+curl -I --connect-timeout 5 http://192.168.0.72/
+git --version
+git ls-remote http://192.168.0.72/zhaojie/aicode.git
+</code></pre>
+<p>私有仓库执行 git ls-remote 时使用授权的凭据，在提示中输入 Token；避免把 Token 写在命令行或仓库地址中。涉及 GitLab 对内网目标的出站限制时，应由管理员根据环境配置允许规则。<a href="https://docs.gitlab.com/security/webhooks/">GitLab 出站请求过滤</a></p>
+<h3 id="最终验收清单">最终验收清单</h3>
+<ul class="markdown-list">
+<li>☐ Jenkins Job 已启用 GitLab 触发器，Webhook URL 与 Secret Token 配对（手工 POST 已返回 200）。</li>
+<li>☐ GitLab Webhook 已保存，Test → Push events 投递成功（历史未证实，待验证）。</li>
+<li>☐ Jenkins Job 的仓库地址、凭据 ID、分支及 Jenkinsfile 路径准确，Build Now 执行成功。</li>
+<li>☐ 实际 git push 可自动触发目标 Job，检出的提交 SHA 与预期一致。</li>
+<li>☐ 如配置 API 回写，Test Connection 成功且 GitLab 显示构建状态。</li>
+</ul>
+<blockquote class="markdown-blockquote">
+<p><strong>插件适用范围</strong>：本文针对普通 Job 的 GitLab Plugin。若使用 GitLab Branch Source 与 Multibranch Pipeline，其 webhook 常见入口为 <code>/gitlab-webhook/post</code>，需要采用对应插件的分支发现与触发配置。<a href="https://plugins.jenkins.io/gitlab-branch-source/">GitLab Branch Source</a></p>
+</blockquote>
+<h2 id="原始对话与参考资料">原始对话与参考资料</h2><ul class="markdown-list">
+<li><a href="https://chatgpt.com/c/6b2b6fdb-9a38-83ec-91ea-75a13e370d08">解释填写方式</a> — Integration 字段、Jenkins API 测试、Job Token 认证与管理员设置 404</li>
+<li><a href="https://chatgpt.com/c/6b2a224d-5e08-83ec-9372-0d09d3b8ae55">Jenkins Git连接排查</a> — SSH 自定义端口、主机密钥、公钥拒绝、HTTP clone、Webhook 内网限制与 JSON 文件误用</li>
+<li><a href="https://chatgpt.com/c/6b2b6c84-c538-83ec-a0b5-953b13f4af38">填写 GitLab 必填项</a> — Jenkins 全局 GitLab Connection name 和 Credentials</li>
+</ul>
+<h3 id="官方技术文档">官方技术文档</h3>
+<ul class="markdown-list">
+<li><a href="https://plugins.jenkins.io/gitlab-plugin/">Jenkins GitLab Plugin</a> — 任务触发、认证、GitLab API 连接与状态回写</li>
+<li><a href="https://plugins.jenkins.io/git/">Jenkins Git Plugin</a> — 源码检出与凭据类型</li>
+<li><a href="https://docs.gitlab.com/user/project/integrations/webhooks/">GitLab Webhooks</a> — 项目 Webhook 配置与投递验证</li>
+<li><a href="https://docs.gitlab.com/security/webhooks/">GitLab Filtering outbound requests</a> — 自建实例内网访问控制</li>
+<li><a href="https://www.jenkins.io/doc/book/using/using-credentials/">Jenkins Using credentials</a> — 凭据管理</li>
+<li><a href="https://docs.gitlab.com/user/profile/personal_access_tokens/">GitLab Personal access tokens</a> — 令牌权限及认证</li>
+</ul>
+
+      </div>
+    </article>
+    
+    <div id="comments" style="max-width: 800px; margin: 3rem auto; padding: 0 1rem;">
+      <div style="width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin-bottom: 2rem;"></div>
+      <h3 style="margin-bottom: 1.5rem; color: var(--primary);">💬 评论区</h3>
+      <script src="https://giscus.app/client.js" 
+           data-repo="jonny-dr/jonny-dr.github.io" 
+           data-repo-id="R_kgDORKkzfg" 
+           data-category="Announcements" 
+           data-category-id="DIC_kwDORKkzfs4C2Wdq" 
+           data-mapping="pathname" 
+           data-strict="0" 
+           data-reactions-enabled="1" 
+           data-emit-metadata="0" 
+           data-input-position="bottom" 
+           data-theme="preferred_color_scheme" 
+           data-lang="zh-CN" 
+           crossorigin="anonymous" 
+           async> 
+     </script>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 北辰 · 保持好奇，持续成长</p>
+    <p style="margin-top: 6px; font-size: 0.9rem; color: #aaa;">
+      本博客采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: var(--primary);">CC BY-NC 4.0</a> 许可 | 
+      源码托管于 <a href="https://github.com/" style="color: var(--primary);">GitHub</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="../../../js/theme.js?v=f0cf82dafc"></script>
+</body>
+</html>
+  

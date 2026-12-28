@@ -1,0 +1,91 @@
+/* 配置示意图沿用文章主题色，样式仅作用于本组教程。 */
+.post-body:has(.ci-guide) {
+  overflow-wrap: anywhere;
+}
+.post-body:has(.ci-guide) table.markdown-table {
+  table-layout: fixed;
+}
+.ci-guide {
+  margin: 1.75rem 0;
+  font-size: .95rem;
+  line-height: 1.65;
+}
+.ci-guide figcaption {
+  margin-top: .65rem;
+  text-align: center;
+  font-size: .875rem;
+  color: var(--muted);
+}
+.post-body .ci-guide img {
+  display: block;
+  margin: 0 auto;
+}
+.ci-guide :is(.diagram, .panel, .step, .node) {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  padding: 1rem;
+}
+.ci-guide .panel { padding: 0; overflow: hidden; }
+.ci-guide .panel-title {
+  background: linear-gradient(135deg, var(--primary), #3a0ca3);
+  color: white;
+  font-weight: 600;
+  padding: .75rem 1rem;
+}
+.ci-guide .body { padding: 1rem; }
+.ci-guide .crumb, .ci-guide small {
+  display: block;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.ci-guide .field {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: .75rem;
+  align-items: center;
+  margin-bottom: .85rem;
+}
+.ci-guide .input {
+  background: var(--bg);
+  padding: .45rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.ci-guide .on { border-color: var(--primary); }
+.ci-guide .button {
+  display: inline-block;
+  padding: .3rem .9rem;
+  color: white;
+  background: #4361ee;
+  border-radius: 6px;
+}
+.ci-guide .flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  text-align: center;
+}
+.ci-guide .node {
+  flex: 1;
+  background: var(--bg);
+  padding: .65rem;
+  font-weight: 600;
+}
+.ci-guide .arrow { color: var(--primary); font-size: 1.35rem; }
+.ci-guide .divider { margin: 1rem 0; border: 0; border-top: 1px dashed var(--border); }
+.ci-guide .chain { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.ci-guide .step { background: var(--bg); }
+.ci-guide .step b { display: block; color: var(--primary); }
+.post-body .ci-guide .result { margin: .8rem 0 0; font-weight: 600; }
+@media (max-width: 640px) {
+  .ci-guide .chain, .ci-guide .field { grid-template-columns: 1fr; gap: .3rem; }
+  .ci-guide .flow { flex-direction: column; }
+  .ci-guide .node { width: 100%; }
+  .ci-guide .arrow { font-size: 0; }
+  .ci-guide .arrow::before { content: "↓"; font-size: 1.3rem; }
+  .ci-guide .flow:last-child { flex-direction: column-reverse; }
+  .post-body:has(.ci-guide) table.markdown-table { table-layout: auto; }
+  .post-body:has(.ci-guide) table.markdown-table :is(th, td) { min-width: 8rem; }
+}
